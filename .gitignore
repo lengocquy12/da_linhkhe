@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+/HOI-THOAI/
+/SKILLS-TUY-CHON/
+/sessions/
+/archived_sessions/
+/LinhKhe-Ve-Nha-*.zip
+/LinhKhe-3-Phien-Codex-Goc.zip
+/.codex/*
+!/.codex/agents/
+/.codex/agents/*
+!/.codex/agents/*.toml

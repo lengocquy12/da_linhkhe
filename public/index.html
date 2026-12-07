@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101919">
+  <title>Linh Khê · Cốc Lam Vụ</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/game.js" type="module"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="site-head">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✧</span>
+        <div>
+          <h1>Linh Khê</h1>
+          <p>Tu tiên đồng hành</p>
+        </div>
+      </div>
+      <a class="tab-link" href="/" target="_blank" rel="noopener">Thêm người chơi <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <div class="game-layout">
+      <section class="game-panel" aria-label="Bản đồ Cốc Lam Vụ">
+        <div class="field" id="field">
+          <canvas id="scene" width="1440" height="960" aria-label="Bản đồ chiến đấu"></canvas>
+          <div class="map-label">
+            <span class="map-icon" aria-hidden="true">◇</span>
+            <div><span>VÙNG TU LUYỆN</span><strong>Cốc Lam Vụ</strong></div>
+          </div>
+          <span class="connection" id="connection"><i></i> Chưa kết nối</span>
+          <div class="target" id="target" hidden></div>
+          <div class="callout" id="defeat" hidden></div>
+          <div class="entry" id="entry">
+            <form class="join" id="join-form">
+              <span class="crest" aria-hidden="true">✧</span>
+              <h2>Vào Cốc Lam Vụ</h2>
+              <p>Gặp đạo hữu, hợp sức trấn giữ cốc.</p>
+              <label for="name">Đạo danh</label>
+              <input id="name" name="name" required minlength="2" maxlength="20" autocomplete="off" placeholder="Ví dụ Mộc An">
+              <button type="submit">Vào cốc <span aria-hidden="true">→</span></button>
+              <p class="error" id="error" role="status" hidden></p>
+            </form>
+          </div>
+        </div>
+
+        <section class="hud" aria-label="Thông tin và kỹ năng nhân vật">
+          <div class="character">
+            <div class="character-icon" aria-hidden="true"></div>
+            <div class="character-info">
+              <strong id="rank">Luyện Khí · Tầng 1</strong>
+              <div class="vital hp"><i id="hp-fill"></i><span id="hp-text">Sinh lực</span></div>
+              <div class="vital qi"><i id="qi-fill"></i><span id="qi-text">Linh lực</span></div>
+              <div class="vital xp"><i id="xp-fill"></i><span id="xp-text">Tu vi</span></div>
+            </div>
+          </div>
+          <div class="skills" aria-label="Kỹ năng">
+            <button type="button" class="skill" data-skill="strike" disabled title="Lạc Diệp · Đòn kiếm tầm gần">
+              <span class="slot-icon strike" aria-hidden="true">╱</span><kbd>1</kbd><span>Lạc Diệp</span><b class="cooldown" hidden></b>
+            </button>
+            <button type="button" class="skill" data-skill="pulse" disabled title="Tinh Xuyên · Đòn tầm xa lan vùng">
+              <span class="slot-icon pulse" aria-hidden="true">✷</span><kbd>2</kbd><span>Tinh Xuyên</span><b class="cooldown" hidden></b>
+            </button>
+            <button type="button" class="skill" data-skill="heal" disabled title="Dưỡng Tức · Hồi sinh lực">
+              <span class="slot-icon heal" aria-hidden="true">✚</span><kbd>3</kbd><span>Dưỡng Tức</span><b class="cooldown" hidden></b>
+            </button>
+          </div>
+        </section>
+        <p class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc chạm đất để di chuyển <span>·</span> Chọn quái rồi dùng <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></p>
+      </section>
+
+      <aside class="sidebar" aria-label="Thông tin phòng">
+        <section class="side-card map-card">
+          <div class="card-head"><h2>Bản đồ nhỏ</h2></div>
+          <canvas id="minimap" width="224" height="135" aria-label="Vị trí trong Cốc Lam Vụ"></canvas>
+        </section>
+        <section class="side-card mission">
+          <p class="eyebrow">NHIỆM VỤ</p>
+          <h2>Trấn cốc</h2>
+          <p>Hạ 5 quái trong Cốc Lam Vụ. Đạo hữu cùng gây sát thương đều nhận kinh nghiệm.</p>
+          <div class="quest-meta"><span id="progress-text">0 / 5 đã hạ</span><span id="essence">0 tinh phách</span></div>
+          <div class="quest-bar"><i id="progress-fill"></i></div>
+        </section>
+        <section class="side-card">
+          <div class="card-head"><h2>Đạo hữu</h2><span id="player-count">0</span></div>
+          <ul class="players" id="players"><li class="muted">Chưa có kết nối</li></ul>
+        </section>
+        <section class="side-card">
+          <div class="card-head"><h2>Nhật ký</h2></div>
+          <ul class="feed" id="feed"><li class="muted">Vào cốc để xem hoạt động.</li></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

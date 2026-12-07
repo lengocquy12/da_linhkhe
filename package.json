@@ -1,0 +1,13 @@
+{
+  "name": "linh-khe-online",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=16.20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/motion.mjs && node tests/entrance.mjs && node tests/combat.mjs && node tests/online.mjs"
+  }
+}

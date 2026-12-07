@@ -1,0 +1,10 @@
+import { createWorld } from '../world.mjs';
+import assert from 'node:assert/strict';
+const world = createWorld();
+const player = world.addPlayer('An');
+world.connect(player);
+const start = Date.now();
+for (let i = 1; i <= 160; i++) world.step(start + i * 65, 0.065);
+const self = world.snapshot(player).players[0];
+assert.equal(self.hp, self.maxHp, 'Waiting at the entrance should not draw enemy attacks.');
+console.log('A player can safely wait at the entrance.');
