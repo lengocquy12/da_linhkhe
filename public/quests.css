@@ -1,0 +1,184 @@
+.quest-launch {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(248px, calc(100vw - 30px));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid #4f5142;
+  border-left: 2px solid #a88a5e;
+  border-radius: 3px;
+  color: #e9dfc4;
+  background: #1c2220;
+  text-align: left;
+  cursor: pointer;
+}
+.quest-launch > span {
+  flex: 0 0 7px;
+  height: 7px;
+  border: 1px solid #9b8a6a;
+  transform: rotate(45deg);
+  font-size: 0;
+}
+.quest-launch[data-pinned="true"] > span { border-color: #97bd9f; background: #97bd9f; }
+.quest-launch > strong {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.quest-launch:is(:hover, [aria-expanded="true"]) { border-color: #b39465; color: #f1e6cc; }
+
+#close-journey, #dismiss-dialogue { min-width: 44px; min-height: 44px; }
+.dossier[data-view="journal"] {
+  --journal-paper: #e9dfc7;
+  --journal-muted: #b7b9a7;
+  --journal-jade: #a7c7ac;
+  --journal-brass: #c6a775;
+  --journal-line: #43463a;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border: 1px solid #6a6351;
+  border-radius: 4px;
+  background: #1c2220;
+  color: var(--journal-paper);
+  box-shadow: 0 9px 18px #141a14a8;
+}
+.dossier[data-view="journal"] :is(.dossier-tabs, .dossier-footer) { display: none; }
+.dossier[data-view="journal"] .journey-head {
+  min-height: 46px;
+  padding: 0 5px 0 15px;
+  border-bottom: 1px solid var(--journal-line);
+}
+.dossier[data-view="journal"] .journey-head h2 { color: var(--journal-paper); font-size: 19px; }
+.dossier[data-view="journal"] .journey-head button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--journal-muted);
+  font-size: 22px;
+}
+.dossier[data-view="journal"] .journey-head button:hover { background: #2b322b; color: var(--journal-paper); }
+#panel-journal {
+  gap: 10px;
+  max-height: 100%;
+  padding: 10px 15px 12px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-color: #72725d transparent;
+}
+.journal-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 2px 9px;
+  border-top: 1px solid var(--journal-line);
+  background: #212723;
+}
+.journal-actions .action-button,
+#panel-journal .action-button,
+.dialogue-choices .action-button { min-height: 44px; min-width: 44px; padding-inline: 9px; }
+.journal-actions .action-button,
+#panel-journal .action-button {
+  border-color: transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--journal-muted);
+}
+.journal-actions .action-primary,
+#panel-journal .action-primary { color: var(--journal-brass); }
+.journal-actions .action-primary::after { content: "›" / ""; margin-left: 8px; font-size: 16px; line-height: .7; }
+.journal-actions .action-button:hover:enabled,
+#panel-journal .action-button:hover:enabled { border-color: #595a48; background: #2a332a; color: var(--journal-paper); }
+.journal-actions .action-button:disabled,
+#panel-journal .action-button:disabled { color: #9a9e91; }
+
+#panel-journal .quest-group { gap: 4px; }
+.quest-group .section-title {
+  margin: 0;
+  color: var(--journal-jade);
+  font-size: 11px;
+  letter-spacing: .035em;
+}
+#panel-journal :is(.objective, .detail-row, .final-card, .quest-history) {
+  border: 0;
+  border-radius: 0;
+  padding: 7px 0 1px;
+  background: transparent;
+}
+#panel-journal .objective {
+  position: relative;
+  padding-left: 14px;
+}
+#panel-journal .objective + .objective,
+#panel-journal :is(.detail-row, .quest-history) { border-top: 1px solid var(--journal-line); }
+.objective::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border: 1px solid #a9a68a;
+  transform: rotate(45deg);
+}
+.objective[data-status="active"]::before { border-color: #97bd9f; background: #97bd9f; }
+.objective[data-pinned="true"]::after {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 4px;
+  left: 3px;
+  width: 1px;
+  background: #635e48;
+  pointer-events: none;
+}
+.objective .quest-card-head { align-items: start; }
+.quest-heading { min-width: 0; }
+.objective .quest-card-head h3 { margin: 2px 0; color: var(--journal-muted); font: 500 11px/1.25 "Segoe UI", sans-serif; }
+.quest-step { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.objective .quest-next { color: var(--journal-paper); font: 700 16px/1.22 Cambria, "Times New Roman", serif; }
+.objective .quest-condition { margin-top: 4px; color: var(--journal-brass); }
+.objective .quest-rewards { margin-top: 4px; color: var(--journal-muted); }
+.objective .quest-count { margin-top: 5px; font-variant-numeric: tabular-nums; }
+.quest-card-controls, .quest-choices, .dialogue-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+#panel-journal .quest-card-controls .action-button:not(.action-primary) { padding-left: 0; }
+.quest-choice { flex: 1 1 130px; min-width: 0; display: grid; gap: 3px; }
+.quest-choice button { width: 100%; }
+.quest-clue { margin-top: 4px; }
+.quest-clue summary, .quest-history summary { color: var(--journal-jade); cursor: pointer; min-height: 26px; padding-block: 3px; }
+.quest-clue p { margin: 2px 0 5px; max-width: 52ch; }
+.quest-history-list li { display: block; }
+.quest-history-list .quest-rewards { color: var(--journal-muted); font-size: 11px; }
+.journal-current-dialogue {
+  padding: 4px 0 4px 10px;
+  border-left: 1px solid #8c7755;
+  color: var(--journal-paper);
+  font-size: 12px;
+}
+.journal-current-dialogue strong { color: var(--journal-brass); }
+
+.walking-guide { display: flex; align-items: center; gap: 4px; }
+.field-interact button { min-height: 44px; }
+.walking-guide button { color: var(--gold); min-width: 44px; }
+.dialogue-choices .action-primary { background: #d7b77c; color: #17241d; border-color: #e5c98f; }
+.dialogue-choices .action-primary:hover { background: #edcf94; color: #17241d; }
+.field:has(.dialogue-choices:not([hidden])):has(.dialogue:not([hidden])) .field-interact { bottom: 220px; }
+
+@media (max-width: 720px) {
+  .quest-launch { max-width: min(190px, 52vw); }
+  .dossier[data-view="journal"] {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    max-height: min(320px, 65%);
+  }
+}

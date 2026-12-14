@@ -1,0 +1,67 @@
+const active = (id, name, realm, description, shape, aim, range, cost, cooldown, windup, damage, splash) => ({
+  id, name, realm, description, shape, aim, range, cost, cooldown, windup, damage, splash, kind: 'active',
+});
+const passive = (id, name, realm, description) => ({ id, name, realm, description, kind: 'passive' });
+
+export const LATE_SKILLS = {
+  kiem_tu: [
+    active("xuyen_khich_kiem", "Xuyên Khích Kiếm", 5, "Lướt theo một đường ngắn qua cạnh địch đã khóa, dừng tại điểm đất hợp lệ phía sau và lướt kiếm một lần nếu ngay mép tầm. Dùng thời gian lướt thật, vẫn chịu đòn đã chạm.", "lane", "target", 197, 15, 4100, 280, 66, 24),
+    passive("hoi_bo_giau_kiem", "Hồi Bộ Giấu Kiếm", 5, "Bước lùi khỏi tầm cận chiến ngay sau một đòn kiếm cận cấp một nhịp giảm linh lực cho chiêu trực tiếp tầm vừa kế tiếp. Nhịp hết sau 2 giây và có hồi riêng."),
+    active("song_phong_hop_kiem", "Song Phong Hợp Kiếm", 6, "Phóng hai lưỡi vòng hai bên đến điểm đã khóa dưới địch. Dồn lực khi hai mũi tới cùng nhịp và địch còn ở tâm. Nếu chỉ còn ở mép, mục tiêu nhận lực của một lưỡi. Tính một lần.", "lane", "target", 229, 21, 5300, 520, 89, 58),
+    passive("tang_kiem_ho_mach", "Tàng Kiếm Hộ Mạch", 6, "Khi hộ thuẫn do chính mình tạo hấp thụ hết một đòn, lưu một nhịp hộ mạch. Đòn kiếm đơn kế tiếp trong 2 giây đổi nhịp lấy lực cộng. Chỉ cấp một nhịp trên một hộ thuẫn."),
+    active("tam_phong_doan_mach", "Tam Phong Đoạn Mạch", 7, "Ba nhát lên cùng mục tiêu, chốt ID ở nhát đầu. Sau mỗi nhát người dùng có một nhịp bước nhỏ chỉnh cự ly. Mục tiêu ra khỏi tầm ở nhịp nào thì hụt nhịp đó. Nhát cuối hưởng sơ hở nếu tới đúng lúc.", "lane", "target", 151, 23, 6200, 280, 44, 25),
+    passive("nhat_tam_kiem_y", "Nhất Tâm Kiếm Ý", 7, "Sau hai kỹ năng khác nhau gây sát thương trên cùng một mục tiêu trong 4 giây, chiêu đơn khác hoặc lặp lại kế tiếp tiêu nhịp để xuyên một phần giáp. Trúng địch khác xóa nhịp, kể cả khi đánh diện."),
+    active("dan_loi_nhap_kiem", "Dẫn Lôi Nhập Kiếm", 8, "Thu thế kiếm trong 0,6 giây rồi phóng vào một địch. Nếu lần dùng bắt đầu ngay sau khi đã né hợp lệ một đòn báo nguy, đòn hưởng thêm uy lực và kéo dài tầm. Người dùng vẫn phải giữ mục tiêu trong tầm lúc phóng.", "lane", "target", 229, 26, 6800, 600, 109, 23),
+    passive("tich_loi_tang_phong", "Tịch Lôi Tàng Phong", 8, "Trong 5 giây sau khi né hợp lệ một đòn báo nguy, né thêm một đòn khác sẽ nạp một nhịp. Lần trúng đơn tiếp theo trong 3 giây tiêu nhịp để hoàn một phần linh lực. Mỗi đòn chỉ ghi một lần."),
+  ],
+  phap_tu: [
+    active("liet_khong_loi", "Liệt Không Lôi", 5, "Chọn góc tạo hai dải sét song song, chừa hành lang trống ở giữa. Dải thứ nhất nổ sau 0,45 giây, dải thứ hai sau thêm 0,4 giây. Lối trống giữ nguyên.", "lane", "ground", 288, 20, 5700, 450, 72, 24),
+    passive("chuyen_mach", "Chuyển Mạch", 5, "Khi tự bước ra ngoài một vùng báo trước sau lúc đã chốt, nhận một lần cho phép kết ấn chiêu đặt đất khi đi bộ. Hiệu lực bỏ qua gián đoạn do bước thường trong chiêu kế tiếp, hết sau 3 giây."),
+    active("tinh_hoa_giao_lien", "Tinh Hỏa Giao Liên", 6, "Gọi một trận hỏa ở điểm đất, rồi chỉ định điểm thứ hai khác điểm đầu trong cửa sổ 1,2 giây. Hai tâm trong tầm nối thành thấu kính, địch giữa hai vòng chịu một nhịp cộng. Bỏ điểm thứ hai thì vòng đầu nổ một lần.", "circle", "ground", 296, 24, 6200, 1200, 67, 68),
+    passive("hop_mach_hoi_khi", "Hợp Mạch Hồi Khí", 6, "Chiêu đất gây hai nhịp trở lên hoàn một phần linh lực nếu trước nhịp cuối bản thân đã di chuyển sang phía kia của tâm mà vẫn trong tầm. Có hồi riêng."),
+    active("thien_hoa_luu_tinh", "Thiên Hỏa Lưu Tinh", 7, "Sau 0,6 giây vận ấn, chốt ba vòng dọc hướng nhắm. Ba vòng nổ nối tiếp từ gần ra xa, cùng một địch chỉ ăn vòng sớm nhất. Người dùng có thể rời chỗ sau khi tọa độ đã chốt.", "circle", "ground", 320, 27, 6800, 600, 103, 65),
+    passive("tan_tinh", "Tán Tinh", 7, "Nếu chiêu vùng tốn linh lực chạm đúng một địch, để lại một mảnh tinh nhỏ ở giữa vùng trong 2 giây. Địch thứ hai chạm mới làm mảnh nổ nhẹ. Một mảnh mỗi người, có hồi riêng."),
+    active("cuu_tieu_giang_loi", "Cửu Tiêu Giáng Lôi", 8, "Giữ ấn 1 giây để lần lượt chốt ba điểm sét trên một tam giác xa. Rời vị trí trước khi xong vẫn gọi phần điểm đã chốt. Mỗi điểm có bán kính riêng, một địch nhận tối đa hai nhịp dù ba điểm giao nhau.", "triangle", "ground", 335, 31, 7600, 1000, 69, 61),
+    passive("du_loi", "Dư Lôi", 8, "Đòn diện trúng địch ở sát rìa có thể để lại một vệt lôi gọn cắt ngang hướng đi của địch. Vệt chốt ngay, lóe sau 0,5 giây và chỉ đánh địch bước vào từ phía ngoài. Có hồi riêng."),
+  ],
+  the_tu: [
+    active("thon_bo_san_than", "Thốn Bộ Sấn Thân", 5, "Chọn một điểm sát cạnh địch, bước lách ngắn và đánh ngang điểm đã chốt. Địch đi qua bên kia vẫn có thể tránh bằng phạm vi. Đường bị chắn cho dừng ở điểm hợp lệ gần nhất.", "lane", "ground", 125, 15, 3900, 290, 69, 47),
+    passive("thoat_tan", "Thoát Tấn", 5, "Sau khi một cửa sổ thủ tự khép, bước ra khỏi hướng vừa thủ trong 1 giây để nhận một nhịp di chuyển nhanh. Trúng một cú đánh mạnh hủy nhịp trước khi bước. Có hồi riêng."),
+    active("ho_mach_lien_than", "Hộ Mạch Liên Thân", 6, "Chọn bản thân hoặc một đồng đội gần. Dựng thế chắn chung trong 0,65 giây, hấp thụ phần có trần của đòn trực diện đầu tiên lên người được chọn nếu cả hai vẫn ở gần nhau. Người dùng thấp tấn và di chuyển chậm trong lúc giữ.", "guard", "ally", 122, 18, 4900, 0, 0, 78),
+    passive("chuyen_kinh", "Chuyển Kình", 6, "Khi một hiệu ứng của bản thân thực sự giảm sát thương cho bản thân hoặc đồng đội, giữ phần lực đã hấp thụ vào một nhịp. Đòn thường cận kế tiếp trong 2 giây dùng một phần lực đó để thêm sát thương, có trần và hồi riêng."),
+    active("khai_nham_trong_quyen", "Khai Nham Trọng Quyền", 7, "Nén lực 0,75 giây, đấm một địch và phá một phần giáp thường. Đấm trúng đúng sơ hở của boss gây thưởng sát thương cho riêng người ra đòn. Đánh sớm giữ lực gốc, đứng nén sai chỗ vẫn chịu đòn.", "mark", "target", 112, 24, 5900, 750, 116, 34),
+    passive("du_kinh_tru_dia", "Dư Kình Trụ Địa", 7, "Nếu thủ trúng đòn nặng mà vẫn còn ít nhất nửa sinh lực, giữ chân thêm 0,4 giây cấp một lớp giáp mỏng cho đòn gối tiếp theo. Di chuyển trong nhịp chờ bỏ lớp giáp. Có hồi riêng."),
+    active("thua_loi_tran_bo", "Thừa Lôi Trấn Bộ", 8, "Giữ chân ngay trước một đòn báo nguy. Nếu đòn trực tiếp chạm khi thế đang mở, hấp thụ một phần có trần rồi đạp xuống đất tạo phản chấn nhỏ một lần. Mở sai nhịp vẫn mất thời gian trụ.", "guard", "self", 120, 24, 6000, 0, 65, 92),
+    passive("kim_cot_hoi_luc", "Kim Cốt Hồi Lực", 8, "Sau một đòn báo nguy đã được giảm bởi thủ đúng nhịp, giữ lực dùng trong 3 giây. Lần kế tiếp đánh vào hồi đòn của chính kẻ gây đòn tiêu lực để tạo thuẫn ngắn. Hồi riêng theo người."),
+  ],
+  phu_tu: [
+    active("tieu_truyen_tong_phu", "Tiểu Truyền Tống Phù", 5, "Chọn điểm đất khô hợp lệ gần trong cùng đấu trường, kết lá trong 0,45 giây rồi rút tới đó. Máy chủ thử điểm, vách và chốt nhiệm vụ trước khi tiêu linh lực. Chiêu hủy nếu người dùng gục hoặc điểm đến đổi trạng thái trước lúc chuyển.", "lane", "ground", 164, 15, 5000, 450, 0, 19),
+    passive("giai_trien", "Giải Triện", 5, "Khi đã gỡ hiệu ứng làm chậm bằng phù, 2 giây sau đó vẫn giữ một lượt chống giảm tốc nhẹ nếu người dùng đã đi được 40 đơn vị bản đồ. Có hồi riêng."),
+    active("song_phu_lien_an", "Song Phù Liên Ấn", 6, "Chọn một địch, dán phù chính và để phù phụ xuống đất cạnh địch đó. Địch thứ hai chạm phù phụ trước khi hết hạn sẽ nhận bản phụ yếu hơn. Đòn trực tiếp đầu tiên của chủ trên mỗi địch tiêu đúng lá trên địch ấy.", "mark", "target", 204, 18, 5100, 290, 38, 47),
+    passive("hoi_van", "Hồi Văn", 6, "Khi một đòn trực tiếp tiêu dấu do mình dán, giữ một nét dự phòng. Đòn có thể đến từ mình hoặc đồng đội. Dùng một phù hỗ trợ thành công trong 3 giây tiêu nét để hoàn nhẹ linh lực. Có hồi riêng."),
+    active("lien_hoan_pha_an", "Liên Hoàn Phá Ấn", 7, "Kích nổ dấu phù của mình trên tối đa ba địch có dấu trong tầm. Nếu vùng giao nhau, mỗi địch chỉ nhận vụ nổ đầu tiên. Khi chỉ có một địch, có thể thi triển ở lực gốc và đặt dấu mồi để dựng nhịp tiếp.", "circle", "target", 228, 25, 6100, 470, 73, 62),
+    passive("the_an", "Thế Ấn", 7, "Nếu dấu phù đơn hết hạn mà chưa kích và mục tiêu còn sống, trả lại một phần linh lực đã dùng để dán. Có hồi riêng. Nét báo mờ ở lá cuối hạn cho biết sắp hoàn."),
+    active("giai_ach_phu", "Giải Ách Phù", 8, "Rải dải phù lên đất. Trong 1,6 giây, bản thân và tối đa hai đồng đội đầu tiên tự bước qua được gỡ một hiệu ứng bất lợi thường hoặc nhận phù tịnh ngắn. Mỗi người kích một lần, giữ nguyên đòn chạm của kiếp.", "lane", "ground", 198, 21, 5900, 300, 0, 29),
+    passive("quy_tinh", "Quy Tịnh", 8, "Gỡ thành công hiệu ứng do một đòn báo nguy gây ra tạo một tầng tịnh cho chính người được gỡ. Nếu người đó tự né hợp lệ đòn khác trong 4 giây, tầng tiêu để hồi một phần sinh lực nhỏ. Có hồi riêng."),
+  ],
+  tran_tu: [
+    active("hoan_nhan_tran", "Hoán Nhãn Trận", 5, "Lần đầu đặt một trận tam giác nhỏ có hai nhịp làm chậm. Lần hai trong 3 giây dời đúng một đỉnh tới điểm hợp lệ. Hai đỉnh kia giữ nguyên, số nhịp và thời hạn dùng phần còn lại. Khi cạnh dời hiện trước 0,35 giây, cạnh cũ tắt rồi cạnh mới hoạt động.", "triangle", "ground", 230, 19, 5000, 280, 28, 66),
+    passive("ky_bo", "Kỳ Bộ", 5, "Bước vào cạnh trận khi nó vừa phát xung, rồi ra khỏi vùng ở cạnh khác, nhận một nhịp giúp lần đặt cọc kế tiếp từ xa hơn một đoạn. Mỗi trận kích một lần, nhịp hết sau 3 giây."),
+    active("am_duong_ho_tran", "Âm Dương Hộ Trận", 6, "Hai vùng cạnh nhau trong 5 giây. Một bên cấp một lớp chắn mỏng cho mỗi người vào, bên kia làm chậm địch thường theo nhịp. Bên hộ có bước giữa mở để thoát, lớp chắn chỉ một lần mỗi người trong toàn trận.", "circle", "ground", 227, 22, 5900, 360, 30, 61),
+    passive("tran_tuc", "Trận Tức", 6, "Bản thân đứng qua hai nhịp hiệu lực trong trận của mình rồi bước khỏi cạnh sẽ giữ lại một lớp chắn mỏng trong 1,5 giây. Chỉ cấp một lần mỗi trận."),
+    active("bat_mon_tran_vuc", "Bát Môn Trấn Vực", 7, "Dựng vành tám cạnh 5 giây, mở hai cửa đối diện. Cạnh kín làm chậm quái thường cắt qua. Khi người dùng đứng ở mắt trận đủ một nhịp, hai cửa chuyển sang cặp đã báo trước. Có thể dẫn quái qua lối vừa trống.", "octagon", "ground", 237, 25, 6500, 410, 39, 94),
+    passive("tru_nhan", "Trụ Nhãn", 7, "Giữ vị trí tại mắt trận trọn một nhịp hiệu lực cho phép tạo một nhịp dự phòng. Nếu chủ rời mắt, nhịp kế tiếp của đúng trận đó giữ tác động hiện có lâu thêm 0,3 giây ở phần bán kính gần mắt. Mỗi trận một lần, vẫn theo thời hạn gốc."),
+    active("dan_kiep_hoan_tran", "Dẫn Kiếp Hoàn Trận", 8, "Chôn ba cọc tạo vòng hở 5 giây. Khi một hình báo đã chốt chạm một cọc, cọc bắt dao động ở nhịp tác động, một lần mỗi trận. Sau 0,6 giây, trận phát phản xung nhỏ vào địch trong vòng. Người chơi đọc và né đòn gốc như thường.", "triangle", "ground", 235, 27, 7100, 420, 75, 88),
+    passive("tang_ky", "Tàng Kỳ", 8, "Né hợp lệ một đòn báo nguy trong lúc có trận của mình còn hiệu lực và đứng sát cọc còn lại sau khi né để giữ một lần giảm giá đặt trận kế tiếp. Dùng trong 4 giây, có hồi riêng."),
+  ],
+  ngu_thu: [
+    active("dan_lo_lenh", "Dẫn Lộ Lệnh", 5, "Cho linh điêu chạy qua điểm hợp lệ rồi nằm chờ 2 giây. Lần lệnh hai phóng từ điểm chờ vào đúng một địch trong tầm. Kẻ địch lùi khỏi tầm, đổi vùng hoặc chủ đi xa sẽ kết thúc lượt và thú về.", "companion", "ground", 220, 17, 5300, 380, 77, 31),
+    passive("hoi_anh", "Hồi Ảnh", 5, "Khi chủ tự bước khỏi một hình báo đã chốt trong lúc thú đang trở về, thú để lại một bóng né tại điểm chủ rời. Một địch thường tới điểm đó có thể khựng nhẹ trong nhịp chạy. Dấu hết nhanh và có hồi riêng."),
+    active("song_tuyen_hop_vay", "Song Tuyến Hợp Vây", 6, "Chủ đánh gần đồng thời sai thú vào cạnh đối diện của cùng địch. Nếu chủ còn gần và hai điểm chạm nằm ở hai phía, thú gây một nhịp thưởng trên địch gốc. Khi địch chuyển chỗ, nhịp chủ và thú dùng kiểm tra tầm riêng.", "companion", "target", 167, 23, 5650, 320, 60, 42),
+    passive("dong_tam_ho_chu", "Đồng Tâm Hộ Chủ", 6, "Khi thú đã về cạnh chủ, một đòn vào chủ trong 1,2 giây tiếp theo nhận lớp chắn nhỏ do thú tạo nếu đòn vượt ngưỡng sát thương. Dùng một lần mỗi lượt về, có hồi riêng."),
+    active("tam_diem_truy_kich", "Tam Điểm Truy Kích", 7, "Sai linh điêu đánh địch chính, tìm tối đa hai địch phụ đứng gần điểm chạm rồi về. Mỗi địch phụ phải còn trong tầm ở nhịp tới lượt. Bỏ qua điểm đã hết mục tiêu, giữ nguyên thứ tự ưu tiên.", "companion", "target", 229, 25, 6280, 360, 66, 83),
+    passive("trong_lenh", "Trọng Lệnh", 7, "Hai lệnh khác nhau thành công liên tiếp lên một địch trong 4 giây cấp một nhịp tập trung. Lệnh đòn kế tiếp dùng nhịp để tăng lực trên địch chính nếu vẫn cùng mục tiêu. Đổi địch xóa nhịp."),
+    active("dap_loi_hoi_nha", "Đạp Lôi Hồi Nha", 8, "Gọi thú về một điểm hẹn gần an toàn. Nếu chủ vừa né hợp lệ một đòn báo nguy rồi tới điểm hẹn trong nhịp gọi, thú vòng qua chỗ đòn vừa chạm để phản kích một mục tiêu chính trong tầm. Nếu gián đoạn, thú về và cấp một lá chắn nhỏ.", "companion", "ground", 135, 23, 6400, 500, 105, 32),
+    passive("ho_menh_dong_hanh", "Hộ Mệnh Đồng Hành", 8, "Khi chủ né hợp lệ một đòn báo nguy trong lúc thú đang chờ lệnh ở xa, người chơi có 2 giây để gặp thú trên đường nó về. Gặp đúng lúc giảm nhẹ hồi của lệnh thú đã dùng gần nhất. Hồi riêng theo chủ."),
+  ],
+};

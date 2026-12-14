@@ -1,27 +1,233 @@
 import { createRenderer } from './render.mjs';
+import { createProfilePanels, cultivationProgress, profileSkillState } from './profile-panels.mjs';
+import { endgameLedger } from './final-realms-scene.mjs';
+import { mountBestiary } from './bestiary.mjs';
+import { paintSkillIcon } from './skill-art.mjs';
+import { expandFrame, PACKED_ACTORS } from './network-frame.mjs';
+import { fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget } from './quest-guide.mjs';
+import { createLinhLoPanel } from './linh-lo-panel.mjs';
+import { createHudChat } from './hud-chat.mjs';
+import { createFieldHud } from './field-hud.mjs';
+import { isWalkGate } from './motion.mjs';
 
 const byId = id => document.getElementById(id);
 const canvas = byId('scene');
+const field = byId('field');
+const characterHud = byId('character-hud');
+const skillHud = byId('skill-hud');
+const characterName = byId('character-name');
+const mapButton = byId('open-map');
+const settlementTravelButton = byId('settlement-travel');
 const renderer = createRenderer(canvas, byId('minimap'));
 const form = byId('join-form');
 const entry = byId('entry');
 const error = byId('error');
 const connection = byId('connection');
-const skills = [...document.querySelectorAll('button[data-skill]')];
+const profileSelect = byId('saved-profile');
+const tabs = [...document.querySelectorAll('[data-panel]')];
+const fieldNavigation = byId('field-navigation');
+const journeyPanel = byId('journey-panel');
+const journeyOpeners = [...document.querySelectorAll('[data-open-journey]')];
+const questLauncher = byId('open-journey');
+const profileDock = byId('profile-shortcuts');
+const pathChoiceButton = byId('open-path-choice');
+const profileDialog = byId('profile-dialog');
+const profileTabs = [...profileDialog.querySelectorAll('[data-profile-tab]')];
+const profileOpeners = [...document.querySelectorAll('[data-open-profile]')];
+const profileKeys = { KeyC: 'character', KeyI: 'bag', KeyK: 'skills', KeyB: 'bestiary' };
+const hotbar = document.querySelector('.skills');
+const skills = [...hotbar.querySelectorAll('button[data-skill]')];
+const aimPanel = byId('skill-aim');
+const aimLabel = byId('skill-aim-label');
+const aimSelf = byId('skill-aim-self');
 const keys = new Set();
 const movementKeys = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
-const weaponKeys = { Digit1: 'strike', Digit2: 'pulse', Digit3: 'heal' };
+const weaponKeys = Object.fromEntries(skills.filter(button => button.dataset.skill !== 'basic')
+  .map(button => ['Digit' + button.getAttribute('aria-keyshortcuts'), button]));
+const shortcutEditor = byId('shortcut-editor');
+const fieldHud = createFieldHud({
+  renderer, canvas, sendAction, feedback: showFieldFeedback, weaponKeys,
+  prepareEditor() {
+    closeJourney();
+    cancelGroundAim();
+    stopBasic();
+    if (keys.size) {
+      keys.clear();
+      sendDirection();
+    }
+  },
+});
+const fixedChoiceActions = new Set(['chooseSpillRoute', 'chooseDuocThuyenRoute']);
+const retryActions = new Set(['interact', 'pickup', 'startTrial', 'teleport', 'chooseEscortRoute', ...fixedChoiceActions, 'equipMartial', 'learnManual', 'slotManual', 'chooseDivine']);
 const playerColors = ['#c6a87b', '#82cbbb', '#a3b0dc', '#d09382'];
+const fieldRange = 70;
+const markerReach = marker => marker.interactionRange ?? fieldRange;
+const withinMarkerReach = (self, marker) => Boolean(marker && distance(self, marker) <= markerReach(marker));
+const interactionVerbs = { npc: 'Nói chuyện', resource: 'Thu thập', station: 'Mở bàn', shrine: 'Xem',
+  gate: 'Kiểm tra', teleport: 'Mở Truyền Tống Trận', loot: 'Nhặt' };
+const profileStorageKey = 'linh-khe-characters-v1';
+const formatCount = new Intl.NumberFormat('vi-VN');
+const phamGioiLocations = {
+  'loi-te-phong': [53, 8],
+  'thien-mon-dai': [26, 16],
+  'hop-luu-son': [48, 26],
+  'vo-khich-son': [18, 34],
+  'an-vu-linh-khe': [29, 46],
+  'ngoai-hai-thach-than': [83, 32],
+  'hai-tram': [65, 47],
+  'vuc-cuu-trieu': [81, 61],
+  'thon-pham-dang': [59, 68],
+  'tram-tinh-mon': [40, 58],
+  'thanh-vong-tinh': [22, 69],
+  'coc-lam-vu': [42, 82],
+  'lam-vu-thon': [17, 89],
+};
 let token;
 let stream;
+let streamEpoch = 0;
+let streamReady = false;
 let state;
 let seq = 0;
 let selected;
+let groundAim;
+let basicHeld = false;
+let pendingRoute;
+let preferredFieldMarker;
+let pinnedQuestId;
+let closeMarker;
 let lastRoster = '';
 let lastFeed = '';
+let lastFieldEvent = 0;
+let fieldFeedbackTimer;
+let activePanel = 'journal';
+let teleportOrigin;
+let pendingPath;
+let panelSignature = '';
+let dialogueSignature = '';
+let lastDismissedDialogue = '';
+let sending = Promise.resolve();
+let activeProfile = 'character';
+let bestiary;
+let bestiaryRegion;
+let queuedFieldTravel;
+
+const hudChat = createHudChat(byId('game-chat'), {
+  compact: window.matchMedia('(max-width: 959px), (max-height: 530px)'),
+  focusInput: () => {
+    cancelGroundAim();
+    stopBasic();
+    if (keys.size) {
+      keys.clear();
+      sendDirection();
+    }
+  },
+  exitInput: () => canvas.focus({ preventScroll: true }),
+  submit: async text => {
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, text, mapId: state?.map.id }),
+      });
+      if (response.ok) return '';
+      const result = await response.json();
+      return typeof result.error === 'string' ? result.error : 'Chưa gửi được tin nhắn.';
+    } catch {
+      return 'Chưa kết nối được kênh Vùng.';
+    }
+  },
+});
+
+const linhLo = createLinhLoPanel(byId('panel-workshop'), {
+  visible: () => !journeyPanel.hidden && activePanel === 'workshop' && Boolean(state?.campaign?.linhLo),
+  dispatch: send,
+  station: id => {
+    const marker = markerFor(id);
+    if (marker) guideToMarker(marker);
+  },
+  source: guideLinhLoSource,
+  equip: id => sendAction('equip', id),
+});
+
+const profileView = createProfilePanels({
+  character: byId('panel-character'),
+  bag: byId('panel-bag'),
+  skills: byId('panel-skills'),
+}, {
+  paintPortrait: renderer.paintPortrait?.bind(renderer),
+  canOpenJournal: () => !field.classList.contains('quest-danger'),
+  showRequirements: () => {
+    profileDialog.close();
+    setPanel('journal', true);
+  },
+  showPaths: () => {
+    profileDialog.close();
+    setPanel('paths', true);
+  },
+  showBag: () => openProfile('bag', true),
+  showCharacter: () => openProfile('character', true),
+  showSkills: () => openProfile('skills', true),
+  showWorkshop: () => {
+    profileDialog.close();
+    setPanel('workshop', true);
+  },
+  showUpgrade: id => {
+    profileDialog.close();
+    linhLo.select('nang', id, true);
+    setPanel('workshop', true);
+  },
+  sendAction,
+  getVendor: scene => vendorMarker(scene.campaign),
+  gotoVendor: marker => {
+    profileDialog.close();
+    guideToMarker(marker);
+  },
+  gotoSource: guideToSource,
+  useSkill: id => {
+    if (!useSkill(id)) return;
+    profileDialog.close();
+    if (groundAim) canvas.focus({ preventScroll: true });
+  },
+});
+
+function create(tag, className, content) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (content !== undefined) element.textContent = content;
+  return element;
+}
+
+function listHeading(text) {
+  return create('h3', 'section-title', text);
+}
+
+function actionButton(label, action, { disabled = false, primary = false } = {}) {
+  const button = create('button', 'action-button' + (primary ? ' action-primary' : ''), label);
+  button.type = 'button';
+  button.disabled = disabled;
+  button.addEventListener('click', action);
+  return button;
+}
+
+function detailRow(title, note, description, action) {
+  const row = create('article', 'detail-row');
+  const header = create('header');
+  header.append(create('strong', '', title));
+  if (note) header.append(create('small', 'item-count', note));
+  row.append(header);
+  if (description) row.append(create('p', '', description));
+  if (action) row.append(action);
+  return row;
+}
+
+function counts(value) {
+  return formatCount.format(value ?? 0);
+}
 
 function setConnection(text, live = false) {
-  connection.replaceChildren(document.createElement('i'), ' ' + text);
+  byId('profile-connection').hidden = live || streamReady;
+  const label = ' ' + text;
+  if (connection.textContent === label && connection.classList.contains('live') === live) return;
+  connection.replaceChildren(document.createElement('i'), label);
   connection.classList.toggle('live', live);
 }
 
@@ -30,39 +236,286 @@ function showError(text) {
   error.hidden = !text;
 }
 
-function setBar(id, percent) {
-  byId(id).style.width = Math.max(0, Math.min(100, percent)) + '%';
+function setBar(id, ratio) {
+  byId(id).style.width = Math.max(0, Math.min(1, ratio)) * 100 + '%';
 }
 
-function syncHud(scene) {
-  const self = scene.players.find(player => player.id === scene.self);
-  if (!self) return;
-  byId('rank').textContent = 'Luyện Khí · Tầng ' + self.level;
-  byId('hp-text').textContent = self.hp + ' / ' + self.maxHp + ' HP';
-  byId('qi-text').textContent = self.energy + ' / 100 Linh lực';
-  setBar('hp-fill', self.hp * 100 / self.maxHp);
-  setBar('qi-fill', self.energy);
-  setBar('progress-fill', self.kills * 20);
-  byId('progress-text').textContent = self.kills >= 5 ? 'Hoàn thành' : self.kills + ' / 5 đã hạ';
-  byId('essence').textContent = self.essence + ' tinh phách';
-  byId('xp-text').textContent = self.xp + ' / ' + (self.level * 58) + ' Tu vi';
-  setBar('xp-fill', self.xp * 100 / (self.level * 58));
-  byId('player-count').textContent = scene.players.length;
+function profilesFromStorage() {
+  try {
+    const profiles = JSON.parse(localStorage.getItem(profileStorageKey) || '[]');
+    return Array.isArray(profiles) ? profiles.filter(profile =>
+      typeof profile?.name === 'string' && typeof profile?.saveKey === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
-  const roster = scene.players.map(player => [player.id, player.name, player.level]).join('|');
+let profiles = profilesFromStorage();
+
+function showProfiles() {
+  byId('saved-character').hidden = profiles.length === 0;
+  profileSelect.replaceChildren(...profiles.map((profile, index) => {
+    const option = create('option', '', profile.name);
+    option.value = index;
+    return option;
+  }));
+}
+
+function rememberProfile(joined, name) {
+  if (typeof joined.saveKey !== 'string') return;
+  profiles = [{ name, saveKey: joined.saveKey }, ...profilesFromStorage()
+    .filter(profile => profile.saveKey !== joined.saveKey)].slice(0, 12);
+  try {
+    localStorage.setItem(profileStorageKey, JSON.stringify(profiles));
+  } catch {
+    // Current play still works when the browser blocks local storage.
+  }
+  showProfiles();
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function localPlayer(scene = state) {
+  return scene?.players.find(player => player.id === scene.self);
+}
+
+function clearRoute() {
+  pendingRoute = undefined;
+  preferredFieldMarker = undefined;
+  renderer.selectMarker?.(undefined);
+  byId('walking-guide').hidden = true;
+}
+
+function cancelRoute() {
+  const self = localPlayer();
+  if (pendingRoute && self) send({ destination: { x: self.x, y: self.y } });
+  clearRoute();
+  renderer.markGround(undefined);
+  canvas.focus({ preventScroll: true });
+}
+
+function clearTarget() {
+  stopBasic();
+  selected = undefined;
+  renderer.select(undefined);
+}
+
+function send(command) {
+  if (!token || !state) return;
+  const activeToken = token;
+  const body = JSON.stringify({ seq: ++seq, ...command });
+  sending = sending.then(async () => {
+    if (token !== activeToken) return;
+    const requestEpoch = streamEpoch;
+    const accepted = await fetch('/api/input', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + activeToken },
+      body,
+    }).then(response => response.ok, () => false);
+    if (token === activeToken && !accepted && retryActions.has(command.action)) {
+      const feedback = 'Chưa nhận được phản hồi. Kiểm tra mục tiêu trước khi thử lại.';
+      if (command.action === 'teleport' && teleportOrigin) showTeleportFeedback(feedback);
+      else showFieldFeedback(feedback);
+    }
+    if (token !== activeToken || requestEpoch !== streamEpoch ||
+        !streamReady || stream?.readyState !== EventSource.OPEN) return;
+    setConnection(accepted ? 'Đang chơi' : 'Đang nối lại', accepted);
+    return accepted;
+  });
+  return sending;
+}
+
+function stopBasic() {
+  if (!basicHeld) return;
+  basicHeld = false;
+  const button = skills.find(skill => skill.dataset.skill === 'basic');
+  button.classList.remove('held');
+  send({ basicMode: 'stop' });
+}
+
+function startBasic() {
+  if (basicHeld || localPlayer()?.reviveIn || state.campaign?.trial?.status === 'active') return;
+  cancelGroundAim();
+  clearRoute();
+  basicHeld = true;
+  const button = skills.find(skill => skill.dataset.skill === 'basic');
+  button.classList.add('held');
+  send({ basicMode: 'start', target: selected });
+}
+
+function sendAction(action, target) {
+  if (action === 'interact' || action === 'startTrial') lastDismissedDialogue = '';
+  return send({ action, target });
+}
+
+function trialMarker(scene) {
+  const trial = scene?.campaign?.trial;
+  if (trial?.status !== 'ready') return undefined;
+  return scene.campaign.markers.find(marker =>
+    trial.pointId ? marker.id === trial.pointId : marker.kind === 'shrine');
+}
+
+function actionForMarker(marker) {
+  if (marker.kind === 'loot') return 'pickup';
+  return trialMarker(state)?.id === marker.id ? 'startTrial' : 'interact';
+}
+
+function performInteraction(marker, action) {
+  if (marker.returnArray && marker.kind === 'teleport') return openTeleportMap(marker);
+  if (action === 'interact') {
+    if (marker.kind === 'station') setPanel('workshop');
+    if (marker.merchant === true && marker.kind !== 'station') {
+      openProfile('bag', true);
+      profileView.openTrade();
+    }
+    if (marker.id === 'bia-thu-phai' && state.campaign.pathAvailable) setPanel('paths', true);
+  }
+  sendAction(action, marker.id);
+}
+
+function guideToMarker(marker, action) {
+  const self = localPlayer();
+  if (!self || self.reviveIn || !marker || marker.nonInteractive) return;
+  clearRoute();
+  clearTarget();
+  const walkThrough = isWalkGate(marker);
+  const inRange = walkThrough ? distance(self, marker) <= marker.walkRadius : withinMarkerReach(self, marker);
+  action ??= actionForMarker(marker);
+  if (marker.kind !== 'station' || !inRange) closeJourney(true);
+  if (inRange) {
+    performInteraction(marker, action);
+    return;
+  }
+  keys.clear();
+  const destination = { x: marker.x, y: marker.y };
+  pendingRoute = walkThrough ? { destination, mapId: state.map.id } : { marker, action, mapId: state.map.id };
+  renderer.markGround(marker);
+  renderer.selectMarker?.(marker.id);
+  byId('walking-status').textContent = 'Đang đến ' + marker.name;
+  byId('walking-guide').hidden = false;
+  send({ destination });
+}
+
+function guideToQuestPoint(point) {
+  if (!point || !canNavigate()) return;
+  if (isWalkGate(point)) return guideToMarker(point);
+  const self = localPlayer();
+  cancelRoute();
+  clearTarget();
+  keys.clear();
+  closeJourney(true);
+  const markerId = point.hunt ? undefined : point.id;
+  const stopDistance = point.respawning ? 0 : 68;
+  const command = guideMove(self, point, point.hunt ? { stopDistance, range: stopDistance } : undefined);
+  if (!command) {
+    preferredFieldMarker = point.nonInteractive ? undefined : markerId;
+    renderer.selectMarker?.(preferredFieldMarker);
+    refreshFieldControls(state, self);
+    return;
+  }
+  pendingRoute = { mapId: state.map.id, destination: command.destination,
+    fieldMarker: point.nonInteractive ? undefined : markerId };
+  renderer.markGround(command.destination);
+  renderer.selectMarker?.(markerId);
+  byId('walking-status').textContent = point.label ?? ('Đang đến ' + point.name);
+  byId('walking-guide').hidden = false;
+  send(command);
+}
+
+function refreshFieldControls(scene, self) {
+  if (pendingRoute && (pendingRoute.mapId !== scene.map.id || self.reviveIn)) clearRoute();
+  if (pendingRoute) {
+    if (pendingRoute.destination && distance(self, pendingRoute.destination) <= 4) {
+      const { fieldMarker } = pendingRoute;
+      clearRoute();
+      renderer.markGround(undefined);
+      preferredFieldMarker = fieldMarker;
+      renderer.selectMarker?.(fieldMarker);
+    } else if (pendingRoute.marker && distance(self, pendingRoute.marker) <= markerReach(pendingRoute.marker)) {
+      const { marker, action } = pendingRoute;
+      clearRoute();
+      performInteraction(marker, action);
+    }
+  }
+  const markers = scene.campaign?.trial?.status === 'active' ? [] : scene.campaign?.markers ?? [];
+  let shortest = Infinity;
+  closeMarker = undefined;
+  if (!self.reviveIn && !pendingRoute) {
+    const preferred = markers.find(marker =>
+      marker.id === preferredFieldMarker && !marker.nonInteractive && !isWalkGate(marker));
+    if (preferred && distance(self, preferred) <= markerReach(preferred)) closeMarker = preferred;
+    else if (preferredFieldMarker) clearRoute();
+    if (!closeMarker) {
+      for (const marker of markers) {
+        if (marker.nonInteractive || isWalkGate(marker)) continue;
+        const gap = distance(self, marker);
+        if (gap <= markerReach(marker) && gap <= shortest) {
+          shortest = gap;
+          closeMarker = marker;
+        }
+      }
+    }
+  }
+  const interact = byId('interact');
+  interact.hidden = !closeMarker;
+  if (closeMarker) {
+    const trial = actionForMarker(closeMarker) === 'startTrial';
+    const gate = scene.campaign?.endgame?.nodes?.find(node => node.id === closeMarker.id && node.open === false);
+    const verb = trial ? 'Vào ' + scene.campaign.trial.name
+      : gate ? 'Đang khép' : closeMarker.interactionVerb ||
+        (closeMarker.merchant && closeMarker.kind !== 'station' ? 'Giao dịch' : interactionVerbs[closeMarker.kind]) || 'Tương tác';
+    interact.querySelector('span').textContent = ' ' + (trial || closeMarker.returnArray ? verb : verb + ' · ' + closeMarker.name);
+  }
+  byId('field-interact').hidden = !closeMarker && !pendingRoute;
+
+  const trial = scene.campaign?.trial;
+  const band = byId('trial-band');
+  band.hidden = trial?.status !== 'active';
+  if (!band.hidden) {
+    byId('trial-name').textContent = [trial.name, 'Đợt ' + trial.round + '/' + trial.rounds, trial.rhythm].filter(Boolean).join(' · ');
+    byId('trial-timer').textContent = Number.isFinite(trial.remainingMs)
+      ? Math.ceil(trial.remainingMs / 1000) + ' giây' : '';
+    const hint = byId('trial-hint');
+    const instruction = trial.hint;
+    hint.hidden = !instruction;
+    if (instruction && hint.textContent !== instruction) hint.textContent = instruction;
+  }
+}
+
+function syncDialogue(dialogue) {
+  const signature = dialogue ? JSON.stringify([dialogue.speaker, dialogue.text, dialogue.choices]) : '';
+  const panel = byId('dialogue');
+  panel.hidden = !signature || signature === lastDismissedDialogue;
+  const choices = byId('dialogue-choices');
+  const firstChoice = dialogue?.choices?.[0];
+  const choiceQuest = firstChoice && state.campaign.quests.find(quest => quest.choices?.some(choice =>
+    choice.id === firstChoice.id && choice.action === firstChoice.action));
+  const self = localPlayer();
+  const choicePoint = questChoicePoint(choiceQuest, state, self);
+  choices.hidden = !dialogue?.choices?.length || !withinMarkerReach(self, choicePoint);
+  if (signature === dialogueSignature) return;
+  dialogueSignature = signature;
+  if (dialogue) {
+    byId('dialogue-speaker').textContent = dialogue.speaker;
+    byId('dialogue-text').textContent = dialogue.text;
+  }
+  choices.replaceChildren(...routeChoiceButtons(dialogue?.choices));
+}
+
+function syncRoster(scene) {
+  byId('player-count').textContent = scene.playerCount ?? scene.players.length;
+  const roster = scene.players.map(player => [player.id, player.name, player.realmName, player.level]).join('|');
   if (roster !== lastRoster) {
     lastRoster = roster;
     byId('players').replaceChildren(...scene.players.map(player => {
-      const li = document.createElement('li');
-      li.className = 'player-row';
-      const sigil = document.createElement('span');
-      sigil.className = 'player-sigil';
-      sigil.textContent = '✧';
+      const li = create('li', 'player-row');
+      const sigil = create('span', 'player-sigil', '✧');
       sigil.style.color = playerColors[player.number % playerColors.length];
-      const name = document.createElement('strong');
-      name.textContent = player.name + (player.id === scene.self ? ' (bạn)' : '');
-      const rank = document.createElement('small');
-      rank.textContent = 'Tầng ' + player.level;
+      const name = create('strong', '', player.name + (player.id === scene.self ? ' (bạn)' : ''));
+      const rank = create('small', '', 'Tầng ' + player.level);
+      if (player.realmName) rank.title = player.realmName;
       li.append(sigil, name, rank);
       return li;
     }));
@@ -70,92 +523,1074 @@ function syncHud(scene) {
   const feed = scene.feed.map(event => event.id).join(',');
   if (feed !== lastFeed) {
     lastFeed = feed;
-    byId('feed').replaceChildren(...[...scene.feed].reverse().map(event => {
-      const li = document.createElement('li');
-      li.textContent = event.text;
-      return li;
-    }));
+    byId('feed').replaceChildren(...[...scene.feed].reverse().map(event => create('li', '', event.text)));
+    const latest = scene.feed[scene.feed.length - 1]?.text;
+    byId('activity-preview').textContent = latest ?? 'Chưa có hoạt động.';
+    const notes = scene.feed.filter(event => event.id > lastFieldEvent).reverse();
+    const fieldEvent = notes.find(event => event.code === 'skill-blocked' ||
+      /^(Thu được |Nhặt được |Đến gần để nhặt đồ|Nguồn tài nguyên đang hồi lại|Hãy đến gần|Chọn đường tại |Hoàn thành |Chờ hết giao tranh để chuyển vùng|Hãy dẫn Thợ Nêm|Đợi Thợ Nêm|Quay lại Cọc trắng)/.test(event.text));
+    if (teleportOrigin) {
+      const warning = notes.find(event =>
+        /^(Chờ hết giao tranh để chuyển vùng|Hãy tới gần Truyền Tống Trận|Chỉ truyền tống tới bản đồ đã từng ghé|Hãy dẫn Thợ Nêm)/.test(event.text));
+      if (warning) showTeleportFeedback(warning.text);
+    }
+    if (scene.feed.length) lastFieldEvent = Math.max(lastFieldEvent, scene.feed.at(-1).id);
+    if (fieldEvent) showFieldFeedback(fieldEvent.text);
+  }
+}
+
+function showFieldFeedback(text) {
+  const feedback = byId('field-feedback');
+  feedback.firstElementChild.textContent = text;
+  feedback.hidden = false;
+  clearTimeout(fieldFeedbackTimer);
+  fieldFeedbackTimer = setTimeout(() => { feedback.hidden = true; }, 2700);
+}
+
+function showTeleportFeedback(text = '') {
+  const feedback = byId('teleport-feedback');
+  feedback.textContent = text;
+  feedback.hidden = !text;
+}
+
+function syncWorldBoss(scene, self) {
+  const personalStory = scene.campaign?.duocThuyen?.bossStory ?? scene.campaign?.endgame?.boss?.story;
+  const bosses = scene.monsters.filter(monster => !monster.mirage &&
+    (['world-boss', 'regional-boss'].includes(monster.rank) || monster.story === 'coast-true-guard' ||
+      personalStory && monster.story === personalStory) &&
+    distance(self, monster) <= 430);
+  const boss = bosses.find(monster => personalStory && monster.story === personalStory) ??
+    bosses.reduce((closest, monster) => !closest || distance(self, monster) < distance(self, closest)
+      ? monster : closest, null);
+  byId('world-boss').hidden = !boss || boss.id === selected;
+  if (!boss) return;
+  byId('world-boss-name').textContent = boss.name;
+  const phaseCount = boss.phaseCount || (boss.rank === 'world-boss' ? 3 : 2);
+  const phase = personalStory && boss.story === personalStory && boss.phaseName
+    ? boss.phaseName : 'Pha ' + (boss.phase || 1) + '/' + phaseCount;
+  if (boss.id === selected) return phase;
+  byId('world-boss-phase').textContent = phase + (boss.armored ? ' · Hộ giáp' : boss.exposedFor > 0 ? ' · Sơ hở' : '');
+  byId('world-boss-health').textContent = counts(boss.hp) + ' / ' + counts(boss.maxHp) + ' HP';
+  setBar('world-boss-hp', boss.hp / boss.maxHp);
+}
+
+function syncHud(scene) {
+  const self = localPlayer(scene);
+  if (!self) return;
+  const campaign = scene.campaign;
+  characterHud.hidden = !campaign;
+  skillHud.hidden = !campaign;
+  if (characterName.textContent !== self.name) characterName.textContent = self.name;
+  hudChat.sync(scene.map.id, scene.feed);
+  const portrait = byId('profile-portrait');
+  if (portrait.dataset.portrait !== (self.path || '')) {
+    portrait.dataset.portrait = self.path || '';
+    portrait.hidden = !self.path;
+    portrait.parentElement.classList.toggle('has-portrait', Boolean(self.path));
+    if (self.path) renderer.paintPortrait?.(portrait, self.path);
+  }
+  const { level, xp, ceiling, floor, atCap, nextTierLabel } = cultivationProgress(campaign, self);
+  byId('region-name').textContent = scene.map.name;
+  mapButton.title = 'Bản đồ vùng · ' + scene.map.name;
+  const location = campaign?.realmName ?? 'Phàm giới';
+  byId('field-location').textContent = scene.map.settlement ? 'Khu an toàn · ' + location : location;
+  byId('rank').textContent = (campaign?.realmName ?? 'Luyện Khí') + ' · Tầng ' + level;
+  byId('hp-text').textContent = self.hp + ' / ' + self.maxHp + ' HP';
+  const energyMax = campaign?.attributes?.energyMax ?? 100;
+  byId('qi-text').textContent = self.energy + ' / ' + energyMax + ' Linh lực';
+  byId('xp-text').textContent = atCap ? 'Viên mãn · ' + counts(xp) + ' tu vi' : nextTierLabel;
+  fieldNavigation.hidden = !campaign;
+  syncSettlementTravel(scene, self);
+  profileDock.hidden = !campaign;
+  pathChoiceButton.hidden = !campaign?.pathAvailable;
+  setBar('hp-fill', self.hp / self.maxHp);
+  setBar('qi-fill', self.energy / energyMax);
+  for (const button of profileOpeners) button.disabled = !campaign;
+  setBar('xp-fill', atCap ? 1 : (xp - floor) / Math.max(1, ceiling - floor));
+  syncRoster(scene);
+  const selectedPhase = syncWorldBoss(scene, self);
+  const divine = campaign?.martial?.divine;
+  const divineOpen = Boolean(campaign?.skills?.divine?.name);
+  const divineState = divineOpen ? profileSkillState(scene, self, 'divine') : undefined;
+  const divineReady = divineState?.code === 'ready';
+  const divineCue = byId('divine-cue');
+  const divineStatus = divineReady ? 'Đủ thế phát động · Phím 5' : divineState?.message;
+  divineCue.hidden = !divineOpen;
+  divineCue.dataset.ready = String(divineReady && !(scene.cooldowns.divine > 0));
+  const divineText = divine?.practice ? 'Diễn tập · ' + divineStatus : divineStatus;
+  if (divineCue.textContent !== divineText) divineCue.textContent = divineText;
+  hotbar.classList.toggle('expanded', Boolean(campaign?.martial?.slots?.length));
+  const fifth = weaponKeys.Digit5;
+  const fifthSlot = divineOpen ? 'divine' : 'slot5';
+  if (fifth.dataset.skill !== fifthSlot) {
+    if (groundAim?.slot === fifth.dataset.skill) cancelGroundAim();
+    fifth.dataset.skill = fifthSlot;
+    fifth.classList.toggle('skill-divine', divineOpen);
+    if (divineOpen) fifth.setAttribute('aria-describedby', 'divine-cue');
+    else {
+      fifth.removeAttribute('aria-describedby');
+      delete fifth.dataset.ready;
+    }
   }
   for (const button of skills) {
-    const remaining = scene.cooldowns[button.dataset.skill];
+    const slot = button.dataset.skill;
+    const skill = campaign?.skills?.[slot];
+    const remaining = scene.cooldowns[slot] ?? 0;
     const badge = button.querySelector('.cooldown');
-    button.disabled = Boolean(self.reviveIn || remaining > 0);
-    badge.hidden = remaining <= 0;
-    if (!badge.hidden) badge.textContent = (remaining / 1000).toFixed(1);
+    const icon = button.querySelector('.slot-icon');
+    const name = button.querySelector('.skill-name');
+    if (skill?.recast) button.dataset.recast = 'true';
+    else delete button.dataset.recast;
+    button.hidden = !skill?.name && !campaign?.martial?.slots?.some(entry => entry.id === slot);
+    if (slot === 'divine') button.dataset.ready = String(divineReady && remaining <= 0);
+    const status = skill?.name ? profileSkillState(scene, self, slot) : undefined;
+    button.classList.toggle('empty', !skill?.name);
+    if (skill?.name) {
+      paintSkillIcon(icon, skill.icon);
+      name.textContent = skill.name;
+      button.title = slot === 'basic'
+        ? (skill.technique || skill.name) + ' · Giữ phím cách để đánh liên tục'
+        : skill.name + (skill.cost ? ' · ' + skill.cost + ' linh lực' : '') + (skill.aim === 'ground' ? ' · Chọn điểm thi triển' : skill.aim === 'ally' ? ' · Chọn người nhận' : '');
+      if (skill.healing) button.title += ' · Hồi ' + skill.healing + ' HP';
+      if (slot === 'divine') button.title += ' · ' + divineStatus;
+      else if (status.code !== 'ready') button.title += ' · ' + status.message;
+      if (skill.recast) button.title += ' · ' + secondCastHint(skill);
+    } else if (!button.hidden) {
+      if (icon.dataset.skillIcon) {
+        delete icon.dataset.skillIcon;
+        icon.removeAttribute('style');
+      }
+      name.textContent = campaign.martial.canEdit ? 'Gán chiêu' : 'Ô trống';
+      button.title = 'Ô kỹ năng ' + button.getAttribute('aria-keyshortcuts') + ' · Mở K tại vòng nghỉ để gán chiêu';
+    }
+    const fullHealth = status?.code === 'full-health';
+    button.disabled = status ? status.code !== 'ready' : !campaign?.martial?.canEdit;
+    badge.hidden = !skill?.name || (remaining <= 0 && !fullHealth);
+    badge.classList.toggle('full-health', fullHealth);
+    if (groundAim?.slot === slot && skill?.aim === 'ally') {
+      const targets = scene.skillRestrictions?.healTargets;
+      aimSelf.hidden = skill.id === 'heal' && targets && !targets.includes(self.id);
+    }
+    if (!badge.hidden) badge.textContent = remaining > 0 ? (remaining / 1000).toFixed(1) : 'Đầy HP';
+    if (groundAim?.slot === slot && (button.disabled || skill?.aim !== groundAim.mode || skill.id !== groundAim.id)) cancelGroundAim();
+    if (skill?.aim === 'ground' || skill?.aim === 'ally') button.setAttribute('aria-pressed', String(groundAim?.slot === slot));
+    else button.removeAttribute('aria-pressed');
   }
   const target = scene.monsters.find(monster => monster.id === selected);
+  fieldHud.sync(scene, self, target);
   byId('target').hidden = !target;
-  if (target) byId('target').textContent = target.name + ' · ' + target.hp + ' HP';
-  else { selected = undefined; renderer.select(undefined); }
+  if (target) {
+    const uncertain = (target.mirage || target.mirageHidden) && !(target.revealedFor > 0);
+    byId('target-fill').parentElement.hidden = uncertain;
+    if (!uncertain) setBar('target-fill', target.hp / target.maxHp);
+    const health = counts(target.hp) + ' / ' + counts(target.maxHp) + ' HP';
+    byId('target-health').textContent = uncertain ? target.name : [target.name, target.element, selectedPhase, health].filter(Boolean).join(' · ');
+    const cue = byId('target-intent');
+    const exposed = !uncertain && target.exposedFor > 0;
+    cue.textContent = target.intent ? [target.intent.name, target.intent.hint].filter(Boolean).join(' · ')
+      : uncertain ? 'Chưa rõ thật giả' : exposed ? 'Sơ hở · Phản công' : target.bossHint || '';
+    cue.hidden = !cue.textContent;
+    cue.classList.toggle('exposed', exposed && !target.intent);
+  } else if (selected) clearTarget();
+  if (self.reviveIn || campaign?.trial?.status === 'active') stopBasic();
   byId('defeat').hidden = !self.reviveIn;
-  if (self.reviveIn) byId('defeat').textContent = 'Quay lại lối vào sau ' + Math.ceil(self.reviveIn / 1000) + ' giây';
+  if (self.reviveIn) byId('defeat').textContent = 'Hồi sinh tại lối vào sau ' + Math.ceil(self.reviveIn / 1000) + ' giây';
+  if (campaign) {
+    linhLo.observe(scene);
+    if (teleportOrigin && !canUseTeleportOrigin(scene, self)) closeJourney(true);
+    refreshFieldControls(scene, self);
+    syncDialogue(campaign.dialogue);
+    syncQuestObjective(scene, self, target);
+    renderPanel();
+    renderProfile(scene);
+  }
+}
+
+function setPanel(panel, focusTab = false) {
+  cancelGroundAim();
+  if (!state?.campaign || !entry.hidden) return;
+  const workshop = panel === 'workshop' && Boolean(state.campaign.linhLo);
+  const teleport = panel === 'teleport';
+  if ((panel === 'journal' || workshop) && byId('field').classList.contains('quest-danger')) return;
+  if (journeyPanel.hidden) {
+    stopBasic();
+    if (keys.size) {
+      keys.clear();
+      sendDirection();
+    }
+  }
+  journeyPanel.hidden = false;
+  journeyPanel.dataset.view = panel;
+  journeyPanel.dataset.linhLo = String(workshop);
+  activePanel = panel;
+  if (!teleport) teleportOrigin = undefined;
+  panelSignature = '';
+  for (const opener of journeyOpeners) {
+    opener.setAttribute('aria-expanded', String(opener.dataset.openJourney === panel));
+  }
+  for (const tab of tabs) {
+    const active = tab.dataset.panel === panel;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    byId(tab.getAttribute('aria-controls')).hidden = !active;
+    if (active) byId('journey-title').textContent = workshop ? 'Linh Lô' : tab.textContent;
+    if (active && focusTab && panel !== 'journal') {
+      const focus = tab.getClientRects().length ? tab : byId('close-journey');
+      focus.focus({ preventScroll: true });
+    }
+  }
+  if (panel === 'journal' && focusTab) byId('close-journey').focus({ preventScroll: true });
+  byId('panel-teleport').hidden = !teleport;
+  if (teleport) {
+    byId('journey-title').textContent = 'Bản đồ Phàm giới';
+    if (focusTab) byId('close-journey').focus({ preventScroll: true });
+  } else showTeleportFeedback();
+  if (panel !== 'journal') byId('journal-actions').hidden = true;
+  renderPanel();
+  byId('panel-' + panel).scrollTop = 0;
+}
+
+function closeJourney(focusCanvas = false) {
+  if (journeyPanel.hidden) return;
+  journeyPanel.hidden = true;
+  pendingPath = undefined;
+  teleportOrigin = undefined;
+  showTeleportFeedback();
+  for (const opener of journeyOpeners) opener.setAttribute('aria-expanded', 'false');
+  if (focusCanvas) canvas.focus({ preventScroll: true });
+}
+
+function renderProfile(scene) {
+  if (!profileDialog.open || !scene?.campaign) return;
+  if (activeProfile !== 'bestiary') {
+    profileView.render(activeProfile, scene);
+    return;
+  }
+  if (!bestiary) {
+    bestiaryRegion = scene.map.id;
+    bestiary = mountBestiary(byId('panel-bestiary'), {
+      currentRegion: bestiaryRegion,
+      isRegionOpen,
+      onLocate: locateBestiaryEntry,
+    });
+  } else if (bestiaryRegion !== scene.map.id) {
+    bestiaryRegion = scene.map.id;
+    bestiary.setRegion(bestiaryRegion);
+  } else {
+    bestiary.refresh?.();
+  }
+}
+
+function openProfile(tab, focusTab = false) {
+  if (!state?.campaign || !entry.hidden) return;
+  cancelGroundAim();
+  closeJourney();
+  activeProfile = tab;
+  profileView.closeDetail();
+  for (const button of profileTabs) {
+    const selected = button.dataset.profileTab === tab;
+    button.setAttribute('aria-selected', String(selected));
+    button.tabIndex = selected ? 0 : -1;
+    const panel = byId(button.getAttribute('aria-controls'));
+    panel.hidden = !selected;
+    if (!selected) continue;
+    byId('profile-title').textContent = button.textContent;
+  }
+  if (!profileDialog.open) {
+    stopBasic();
+    if (keys.size) {
+      keys.clear();
+      sendDirection();
+    }
+    profileDialog.showModal();
+  }
+  renderProfile(state);
+  // A closed dialog has no layout box. Reset scrolling once the selected panel is visible.
+  byId('panel-' + tab).scrollTop = 0;
+  if (focusTab) profileTabs.find(button => button.dataset.profileTab === tab)?.focus({ preventScroll: true });
+}
+
+function resetPanels() {
+  if (profileDialog.open) profileDialog.close();
+  closeJourney();
+  fieldNavigation.hidden = true;
+  questLauncher.hidden = true;
+  pinnedQuestId = undefined;
+  profileDock.hidden = true;
+  characterHud.hidden = true;
+  skillHud.hidden = true;
+  delete field.dataset.inGame;
+  fieldHud.reset();
+  hudChat.reset();
+  for (const button of profileOpeners) button.disabled = true;
+  bestiary?.destroy?.();
+  bestiary = undefined;
+  queuedFieldTravel = undefined;
+  profileView.reset();
+}
+
+function isRegionOpen(regionId) {
+  return state?.map.id === regionId || Boolean(state?.campaign.regions.find(region => region.id === regionId)?.open);
+}
+
+function canNavigate() {
+  return Boolean(state && !localPlayer()?.reviveIn && state.campaign?.trial?.status !== 'active');
+}
+
+function canUseTeleportOrigin(scene, self) {
+  if (!teleportOrigin || teleportOrigin.mapId !== scene?.map.id || !self || self.reviveIn ||
+      scene.campaign?.trial?.status === 'active') return false;
+  const point = scene.campaign?.markers.find(marker =>
+    marker.id === teleportOrigin.id && marker.kind === 'teleport' && marker.returnArray);
+  return withinMarkerReach(self, point);
+}
+
+function openTeleportMap(marker) {
+  teleportOrigin = { id: marker.id, mapId: state.map.id };
+  if (!canUseTeleportOrigin(state, localPlayer())) {
+    teleportOrigin = undefined;
+    return;
+  }
+  showTeleportFeedback();
+  setPanel('teleport', true);
+}
+
+function teleportToRegion(mapId) {
+  if (activePanel !== 'teleport' || journeyPanel.hidden) return;
+  if (!canUseTeleportOrigin(state, localPlayer())) return closeJourney(true);
+  const destination = state.campaign.regions.find(region => region.id === mapId);
+  if (!destination?.visited || mapId === state.map.id) return;
+  showTeleportFeedback();
+  sendAction('teleport', mapId);
+}
+
+function settlementDestination(scene) {
+  const { map, campaign } = scene;
+  if (!campaign) return undefined;
+  const id = map.settlement ? map.huntMapId : map.townMapId ?? campaign.homeTownId;
+  return campaign.regions.find(region => region.id === id && region.open && region.id !== map.id);
+}
+
+function syncSettlementTravel(scene, self) {
+  const destination = settlementDestination(scene);
+  settlementTravelButton.hidden = !destination;
+  if (!destination) return;
+  const goingHunting = scene.map.settlement;
+  const label = goingHunting ? 'Ra bãi săn · ' + destination.name : 'Về ' + destination.name;
+  if (settlementTravelButton.title !== label) {
+    settlementTravelButton.title = label;
+    settlementTravelButton.setAttribute('aria-label', label);
+    settlementTravelButton.dataset.mode = goingHunting ? 'hunt' : 'settlement';
+  }
+  settlementTravelButton.disabled = Boolean(self.reviveIn || scene.campaign.trial?.status === 'active');
+}
+
+function useSettlementTravel() {
+  if (!canNavigate()) return;
+  const destination = settlementDestination(state);
+  if (!destination) return;
+  const gate = state.campaign.markers.find(marker => marker.kind === 'gate' && marker.travelTo === destination.id);
+  const escort = gate && state.campaign.quests.find(quest => quest.mapId === state.map.id && quest.target === gate.id);
+  if (escort?.escortRecovery) guideToQuestPoint(questTarget(escort, state, localPlayer()));
+  else if (escort) guideToMarker(gate);
+  else travelToRegion(destination.id);
+}
+
+function walkToPoint(point) {
+  if (!canNavigate() || !Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return false;
+  closeJourney(true);
+  clearRoute();
+  clearTarget();
+  keys.clear();
+  const { x, y } = point;
+  renderer.markGround({ x, y });
+  send({ destination: { x, y } });
+  return true;
+}
+
+function locateBestiaryEntry(point) {
+  if (!canNavigate() || !isRegionOpen(point.regionId)) return;
+  if (state.map.id === point.regionId) {
+    if (walkToPoint(point)) profileDialog.close();
+    return;
+  }
+  travelToRegion(point.regionId, { point });
+}
+
+function guideToSource(source) {
+  if (!source || !canNavigate()) return;
+  const { mapId, id } = source;
+  if (!isRegionOpen(mapId)) {
+    profileDialog.close();
+    showFieldFeedback('Hoàn thành chính tuyến để mở vùng có nguồn võ học.');
+    return;
+  }
+  if (state.map.id !== mapId) {
+    travelToRegion(mapId, { markerId: id });
+    return;
+  }
+  profileDialog.close();
+  const marker = markerFor(id);
+  if (marker) guideToQuestPoint(marker);
+  else showFieldFeedback('Nguồn võ học chưa xuất hiện. Xem bước đang làm trong Nhiệm vụ.');
+}
+
+function guideLinhLoSource(route) {
+  if (!route || !canNavigate()) return;
+  if (state.map.id !== route.mapId) {
+    travelToRegion(route.mapId, { ...route, materialSource: true });
+  } else if (route.point) {
+    guideToQuestPoint(route.point);
+  } else {
+    const marker = markerFor(route.markerId);
+    if (marker) guideToQuestPoint(marker);
+    else showFieldFeedback('Nguồn này chưa xuất hiện. Xem điều kiện trong Nhiệm vụ.');
+  }
+}
+
+function travelToRegion(mapId, destination) {
+  if (!canNavigate() || state.map.id === mapId) return;
+  queuedFieldTravel = destination && { ...destination, mapId, expires: Date.now() + 8000 };
+  profileDialog.close();
+  cancelGroundAim();
+  clearRoute();
+  renderer.markGround(undefined);
+  clearTarget();
+  if (keys.size) {
+    keys.clear();
+    sendDirection();
+  }
+  canvas.focus({ preventScroll: true });
+  sendAction('travel', mapId);
+}
+
+function markerFor(target) {
+  return state.campaign.markers.find(marker => marker.id === target);
+}
+
+function buildTravelAction(mapId, label, destination) {
+  const region = state.campaign.regions.find(region => region.id === mapId);
+  return actionButton(label ?? ('Đến ' + (region?.name ?? 'vùng nhiệm vụ')),
+    () => travelToRegion(mapId, destination), { disabled: !region?.open, primary: true });
+}
+
+function syncQuestObjective(scene, self, selectedEnemy) {
+  const { campaign } = scene;
+  const waterPhase = campaign.story?.water?.phase;
+  const danger = self.reviveIn || campaign.trial?.status === 'active' || selectedEnemy?.intent ||
+    waterPhase === 'warning' || waterPhase === 'active' || campaign.duocThuyen?.wave?.remainingMs > 0 ||
+    scene.monsters.some(monster => monster.intent && distance(self, monster) <= 430);
+  byId('field').classList.toggle('quest-danger', Boolean(danger));
+  for (const opener of journeyOpeners) {
+    const name = opener.dataset.openJourney;
+    if (name === 'journal' || name === 'workshop') opener.disabled = Boolean(danger && (name === 'journal' || campaign.linhLo));
+  }
+  if (danger && (activePanel === 'journal' || (activePanel === 'workshop' && campaign.linhLo))) closeJourney(true);
+  questLauncher.hidden = Boolean(danger);
+  if (danger) return;
+  const quest = pinnedQuest(campaign.quests, pinnedQuestId);
+  const point = questTarget(quest, scene, self);
+  const trial = campaign.trial?.status === 'ready' && pinnedQuestId !== null ? campaign.trial : undefined;
+  const text = point?.label ?? quest?.text ?? (campaign.finished ? 'Ký lục Phàm giới'
+    : trial ? 'Đến nơi bắt đầu ' + trial.name : campaign.endgame?.objective || 'Nhiệm vụ');
+  questLauncher.dataset.pinned = String(Boolean(campaign.finished || quest || trial));
+  const objective = byId('quest-objective');
+  if (objective.textContent !== text) {
+    objective.textContent = text;
+    questLauncher.title = text;
+  }
+  questLauncher.setAttribute('aria-label', quest || trial ? 'Mở Nhiệm vụ · ' + text : 'Mở Nhiệm vụ');
+}
+
+function routeChoiceButtons(choices = []) {
+  return choices.map(choice => {
+    const action = fixedChoiceActions.has(choice.action) ? choice.action : 'chooseEscortRoute';
+    const button = actionButton(choice.label, () => sendAction(action, choice.id), { primary: true });
+    if (choice.description) button.title = choice.description;
+    return button;
+  });
+}
+
+function questRoutePoint(quest, scene, markerId) {
+  return markerId ? scene.campaign.markers.find(marker => marker.id === markerId)
+    : questTarget(quest, scene, localPlayer(scene));
+}
+
+function questAction(quest, scene, markerId) {
+  if (quest.type === 'travel') return buildTravelAction(quest.target);
+  if (quest.mapId && quest.mapId !== scene.map.id) {
+    const region = scene.campaign.regions.find(entry => entry.id === quest.mapId);
+    const label = 'Chỉ đường qua ' + (region?.name ?? 'vùng nhiệm vụ');
+    return buildTravelAction(quest.mapId, label, { quest: { id: quest.id, stepNumber: quest.stepNumber, markerId } });
+  }
+  if (quest.type === 'craft') return actionButton('Mở chế tác', () => setPanel('workshop'), { primary: true });
+  if (quest.id === scene.campaign.linhLo?.starter?.questId) {
+    const station = scene.campaign.markers.find(marker => marker.id === scene.campaign.linhLo.stationId);
+    if (!station) return undefined;
+    const near = withinMarkerReach(localPlayer(scene), station);
+    return actionButton(near ? 'Mở Linh Lô' : 'Đến lò', () => {
+      const current = markerFor(state.campaign.linhLo?.stationId);
+      if (current) guideToMarker(current);
+    }, { primary: true });
+  }
+  const point = questRoutePoint(quest, scene, markerId);
+  if (!point) return undefined;
+  const choosing = quest.choices?.length && (fixedChoicePoint(quest) || !scene.campaign.story?.escort?.route);
+  if (choosing && !quest.escortRecovery && withinMarkerReach(localPlayer(scene), point)) return undefined;
+  const name = point.respawning ? 'bãi ' + point.name : point.name;
+  const label = point.label ?? ('Chỉ đường đến ' + name);
+  return actionButton(label, () => {
+    const fresh = state.campaign.quests.find(entry => entry.id === quest.id);
+    if (fresh && fresh.stepNumber === quest.stepNumber) guideToQuestPoint(questRoutePoint(fresh, state, markerId));
+  }, { primary: !markerId });
+}
+
+function questRewards(reward, title) {
+  if (!reward) return undefined;
+  const rewards = [];
+  if (reward.xp) rewards.push(counts(reward.xp) + ' tu vi');
+  if (reward.coins) rewards.push(counts(reward.coins) + ' linh thạch');
+  for (const item of reward.items ?? []) rewards.push(counts(item.count) + ' × ' + item.name);
+  if (rewards.length) return create('p', 'quest-rewards', title + ' · ' + rewards.join(' · '));
+  return undefined;
+}
+
+function journalDetail(key, title, caption, openDetails) {
+  const details = create('details', 'quest-clue');
+  details.dataset.detail = key;
+  details.open = openDetails.has(key);
+  details.append(create('summary', '', title), create('p', '', caption));
+  return details;
+}
+
+function questCard(quest, scene, isPinned, openDetails) {
+  const card = create('article', 'objective');
+  card.dataset.status = quest.status;
+  card.dataset.pinned = String(isPinned);
+  const point = questTarget(quest, scene, localPlayer(scene));
+  const text = point?.label ?? quest.text;
+  const head = create('header', 'quest-card-head');
+  const heading = create('div', 'quest-heading');
+  if (text) heading.append(create('p', 'quest-next', text));
+  heading.append(create('h3', '', quest.title));
+  head.append(heading);
+  if (quest.stepNumber) {
+    const step = create('small', 'quest-step', quest.stepNumber + '/' + quest.stepTotal);
+    step.setAttribute('aria-label', 'Bước ' + quest.stepNumber + ' trên ' + quest.stepTotal);
+    head.append(step);
+  }
+  card.append(head);
+  if (point?.label && quest.escortRecovery) card.append(create('p', 'quest-condition', 'Thợ Nêm đang đợi ở ' + point.name + '.'));
+  if (point?.respawning || (quest.type === 'kill' && !point && quest.mapId === scene.map.id)) {
+    card.append(create('p', 'quest-condition', (point?.name ?? 'Quái mục tiêu') + ' chưa xuất hiện lại.'));
+  }
+  if (quest.rule) card.append(create('p', 'quest-rule', quest.rule));
+  const cycle = scene.campaign.endgame?.cycle;
+  if (quest.lateBeat && cycle && quest.mapId === scene.map.id) {
+    card.append(create('p', 'quest-timer', cycle.label + ' · đổi nhịp sau ' + Math.ceil(cycle.remainingMs / 1000) + ' giây'));
+  }
+  if (quest.holdRemaining > 0) card.append(create('p', 'quest-timer', 'Giữ vị trí thêm ' + Math.ceil(quest.holdRemaining / 1000) + ' giây'));
+  if (quest.summary) card.append(journalDetail('clue:' + quest.id, 'Manh mối', quest.summary, openDetails));
+  if (quest.choices?.length) {
+    const choicePoint = questChoicePoint(quest, scene, localPlayer(scene));
+    if (withinMarkerReach(localPlayer(scene), choicePoint)) {
+      const choices = create('div', 'quest-choices');
+      for (const [index, button] of routeChoiceButtons(quest.choices).entries()) {
+        const option = create('div', 'quest-choice');
+        option.append(button);
+        if (quest.choices[index].description) option.append(create('p', '', quest.choices[index].description));
+        choices.append(option);
+      }
+      card.append(choices);
+    } else if (choicePoint && (fixedChoicePoint(quest) || !scene.campaign.story?.escort?.route)) {
+      card.append(create('p', 'quest-condition', 'Đến gần ' + choicePoint.name + ' để chọn lối.'));
+    }
+  }
+  if (quest.count > 1) {
+    const countLabel = quest.countLabel ?? (quest.type === 'kill' ? 'Mục tiêu đã hạ' : quest.markerIds?.length ? 'Dấu đã tìm' : 'Lượt đã làm');
+    card.append(create('p', 'quest-count', countLabel + ' ' + (quest.progress ?? 0) + '/' + quest.count));
+    const bar = create('div', 'quest-bar');
+    const fill = create('i');
+    fill.style.width = Math.min(1, (quest.progress ?? 0) / quest.count) * 100 + '%';
+    bar.append(fill);
+    card.append(bar);
+  }
+  const reward = questRewards(quest.reward, 'Thưởng khi xong');
+  if (reward) card.append(reward);
+  const controls = create('div', 'quest-card-controls');
+  if (!isPinned) {
+    const action = questAction(quest, scene);
+    if (action) controls.append(action);
+  }
+  if (quest.markerIds?.length && quest.mapId === scene.map.id) {
+    for (const id of quest.markerIds) {
+      if (id === point?.id) continue;
+      const option = questAction(quest, scene, id);
+      if (option) controls.append(option);
+    }
+  }
+  controls.append(actionButton(isPinned ? 'Gỡ ghim' : 'Ghim mục tiêu', () => {
+    pinnedQuestId = isPinned ? null : quest.id;
+    syncQuestObjective(state, localPlayer(), state.monsters.find(monster => monster.id === selected));
+    renderPanel();
+  }));
+  card.append(controls);
+  return card;
+}
+
+function journalRows(scene) {
+  const campaign = scene.campaign;
+  const opened = new Set([...byId('panel-journal').querySelectorAll('details[open]')].map(details => details.dataset.detail));
+  const tracked = pinnedQuest(campaign.quests, pinnedQuestId);
+  const rows = [];
+  const actions = byId('journal-actions');
+  actions.replaceChildren();
+  if (tracked) {
+    const next = questAction(tracked, scene);
+    if (next) actions.append(next);
+  }
+  const dialogue = campaign.dialogue;
+  if (dialogue && !byId('dialogue').hidden) {
+    const current = create('article', 'journal-current-dialogue');
+    current.append(create('strong', '', dialogue.speaker), create('p', '', dialogue.text));
+    rows.push(current);
+  }
+  const ledger = endgameLedger(campaign);
+  if (ledger) {
+    const ending = create('article', 'final-card');
+    ending.append(create('h3', '', ledger.title), create('p', 'final-passage', ledger.epilogue));
+    const route = create('ol', 'final-route');
+    for (const { name, trial } of ledger.milestones) {
+      const milestone = create('li', '');
+      milestone.append(create('strong', '', name), create('span', '', trial));
+      route.append(milestone);
+    }
+    ending.append(route);
+    rows.push(ending);
+  } else if (campaign.trial?.status === 'ready') {
+    const marker = trialMarker(scene);
+    const go = marker
+      ? actionButton('Chỉ đường đến ' + marker.name, () => guideToQuestPoint(trialMarker(state)), { primary: true })
+      : campaign.trial.mapId && campaign.trial.mapId !== scene.map.id
+        ? buildTravelAction(campaign.trial.mapId, undefined, campaign.trial.pointId && { markerId: campaign.trial.pointId })
+        : undefined;
+    const instruction = marker && distance(localPlayer(scene), marker) <= fieldRange
+      ? 'Bấm E hoặc chọn ' + marker.name + ' ở hiện trường để vào ải.' : 'Đến ' + (marker?.name ?? 'điểm đột phá') + ' để bắt đầu.';
+    rows.push(detailRow(campaign.trial.name, 'Đã sẵn sàng', instruction, tracked ? go : undefined));
+    if (!tracked && go) actions.append(go);
+  } else if (campaign.trial?.status === 'active') {
+    rows.push(detailRow(campaign.trial.name, campaign.trial.rhythm || 'Đang độ kiếp',
+      campaign.trial.hint || 'Quan sát dấu báo trên mặt đất và rời vùng nguy hiểm.'));
+  }
+  const main = campaign.quests.filter(quest => !quest.side && !quest.optional);
+  const sides = campaign.quests.filter(quest => quest.side || quest.optional);
+  for (const [name, group] of [['Chính tuyến', main], ['Việc phụ', sides]]) {
+    if (!group.length) continue;
+    const section = create('section', 'quest-group');
+    section.append(listHeading(name), ...group.map(quest => questCard(quest, scene, tracked?.id === quest.id, opened)));
+    rows.push(section);
+  }
+  if (campaign.trialLocked) {
+    const { name, questTitle, xpMissing } = campaign.trialLocked;
+    const conditions = [];
+    if (questTitle) conditions.push('Hoàn thành ' + questTitle);
+    if (xpMissing > 0) conditions.push('Còn thiếu ' + counts(xpMissing) + ' tu vi');
+    if (conditions.length) rows.push(detailRow(name, 'Điều kiện', conditions.join(' · ')));
+  }
+  if (!rows.length) rows.push(create('p', 'muted', 'Chưa có nhiệm vụ mới.'));
+  if (campaign.completedQuests?.length) {
+    const history = create('details', 'quest-history');
+    history.dataset.detail = 'history';
+    history.open = opened.has('history');
+    history.append(create('summary', '', 'Đã hoàn thành (' + counts(campaign.completedQuests.length) + ')'));
+    const list = create('ul', 'quest-history-list');
+    for (const quest of [...campaign.completedQuests].reverse()) {
+      const item = create('li');
+      item.append(create('strong', '', quest.title));
+      if (quest.summary) item.append(journalDetail('result:' + quest.id, 'Kết quả', quest.summary, opened));
+      const reward = questRewards(quest.reward, 'Đã nhận');
+      if (reward) item.append(reward);
+      list.append(item);
+    }
+    history.append(list);
+    rows.push(history);
+  }
+  actions.hidden = !actions.childElementCount;
+  return rows;
+}
+
+function vendorMarker(campaign) {
+  return campaign.markers.find(marker => marker.merchant || marker.vendor || marker.kind === 'merchant')
+    ?? campaign.markers.find(marker => marker.kind === 'station');
+}
+
+function workshopRows(scene) {
+  const campaign = scene.campaign;
+  const stations = campaign.markers.filter(marker => marker.kind === 'station');
+  const self = localPlayer(scene);
+  const nearest = stations.reduce((best, marker) => !best || distance(self, marker) < distance(self, best) ? marker : best, null);
+  const canCraftHere = Boolean(nearest && distance(self, nearest) <= fieldRange);
+  const rows = [];
+  if (!canCraftHere) rows.push(detailRow('Bàn chế tác', '', nearest ? 'Đến gần bàn để luyện đan hoặc rèn khí.' : 'Tìm bàn chế tác ở vùng đã mở.',
+    nearest ? actionButton('Đến ' + nearest.name, () => guideToMarker(nearest), { primary: true }) : undefined));
+  const recipes = campaign.recipes.filter(recipe => (recipe.realm ?? 0) <= campaign.realm);
+  const groups = [
+    { name: 'Luyện đan', recipes: recipes.filter(recipe => recipe.kind === 'consumable') },
+    { name: 'Rèn khí', recipes: recipes.filter(recipe => recipe.kind !== 'consumable') },
+  ];
+  for (const group of groups) {
+    if (!group.recipes.length) continue;
+    rows.push(listHeading(group.name));
+    for (const recipe of group.recipes) {
+      const createItem = actionButton(group.name, () => sendAction(recipe.questCraft ? 'craftQuest' : 'craft', recipe.id),
+        { disabled: !canCraftHere || !recipe.available, primary: true });
+      const row = detailRow(recipe.name, counts(recipe.coins) + ' linh thạch');
+      const materials = create('ul', 'materials');
+      for (const material of recipe.materials) {
+        materials.append(create('li', material.owned < material.count ? 'missing' : '',
+          material.name + ' ' + material.owned + '/' + material.count));
+      }
+      row.append(materials, createItem);
+      rows.push(row);
+    }
+  }
+  if (!recipes.length) rows.push(create('p', 'muted', 'Chưa học công thức chế tác.'));
+  const refinable = campaign.inventory.filter(item => item.kind === 'gear' && Number.isFinite(item.refineCost));
+  if (refinable.length) {
+    rows.push(listHeading('Tinh luyện'));
+    for (const item of refinable) {
+      const level = item.refineLevel || 0;
+      const refine = actionButton('Tinh luyện lên +' + (level + 1), () => sendAction('refine', item.id),
+        { disabled: !campaign.canRefine || item.refineCost > campaign.coins, primary: true });
+      rows.push(detailRow(item.name + (level ? ' +' + level : ''), counts(item.refineCost) + ' linh thạch', '', refine));
+    }
+  }
+  return rows;
+}
+
+function pathsRows(campaign) {
+  const rows = [];
+  const introduction = campaign.pathLocked
+    ? 'Đường tu đã được xác lập.'
+    : campaign.pathAvailable ? 'Chọn một đường tu để học bộ chiêu riêng và theo đến cuối Phàm giới.'
+      : 'Luyện Khí dùng bộ chiêu Nhập Môn. Đạt Trúc Cơ để chọn một đường tu chính.';
+  rows.push(create('p', 'path-guide', introduction));
+  const trialMarker = campaign.markers.find(marker => marker.id === 'bia-thu-phai');
+  const nearbyTrial = trialMarker && distance(localPlayer(), trialMarker) <= fieldRange;
+  if (campaign.pathPreview) {
+    const stop = actionButton('Kết thúc thử chiêu', () => sendAction('leavePathPreview', 'bia-thu-phai'));
+    rows.push(detailRow('Đang thử ' + campaign.pathPreview.name, '',
+      'Bộ chiêu chỉ dùng trong sân tập. Ra khỏi sân sẽ trở lại bộ đang dùng.', stop));
+  } else if (campaign.pathAvailable && trialMarker && !nearbyTrial) {
+    rows.push(actionButton('Chỉ đường đến Bia Thử Phái', () => guideToQuestPoint(trialMarker)));
+  } else if (campaign.pathAvailable && state.map.id !== campaign.practiceMapId && isRegionOpen(campaign.practiceMapId)) {
+    rows.push(buildTravelAction(campaign.practiceMapId, 'Đến Bia Thử Phái ở Thành Vọng Tinh', { markerId: 'bia-thu-phai' }));
+  }
+  for (const path of campaign.paths) {
+    const active = path.selected || path.id === campaign.path;
+    const canChoose = campaign.pathAvailable && path.available !== false;
+    const confirm = canChoose && pendingPath === path.id;
+    const row = detailRow(path.name, active ? 'Đang theo' : '', path.description);
+    row.classList.add('path-row');
+    row.classList.toggle('is-current', Boolean(active));
+    const portrait = create('canvas', 'path-portrait');
+    portrait.width = 54;
+    portrait.height = 61;
+    portrait.dataset.portrait = path.id;
+    portrait.setAttribute('aria-hidden', 'true');
+    renderer.paintPortrait?.(portrait, path.id);
+    row.prepend(portrait);
+    const preview = create('ul', 'path-skill-preview');
+    for (const skill of Object.values(path.skills ?? {})) {
+      const item = create('li');
+      const icon = create('span', 'path-skill-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      paintSkillIcon(icon, skill.icon);
+      item.append(icon, create('span', '', skill.name));
+      preview.append(item);
+    }
+    if (preview.childElementCount) row.append(preview);
+    if (canChoose) {
+      const actions = create('div', 'path-choice-actions');
+      if (confirm) {
+        const warning = create('p', 'path-choice-note', 'Chỉ được xác nhận đường tu một lần cho nhân vật này.');
+        row.append(warning);
+        const accept = actionButton('Xác nhận ' + path.name, () => {
+          accept.disabled = true;
+          sendAction('choosePath', path.id);
+        }, { primary: true });
+        accept.dataset.pathConfirm = '';
+        actions.append(accept, actionButton('Quay lại', () => {
+          pendingPath = undefined;
+          renderPanel();
+          byId('panel-paths').querySelector('[data-path-choice="' + path.id + '"]')?.focus();
+        }));
+      } else {
+        const choose = actionButton('Chọn ' + path.name, () => {
+          pendingPath = path.id;
+          renderPanel();
+          byId('panel-paths').querySelector('[data-path-confirm]')?.focus();
+        }, { primary: true });
+        choose.dataset.pathChoice = path.id;
+        if (nearbyTrial && campaign.pathPreview?.id !== path.id) {
+          actions.append(actionButton('Thử bộ chiêu', () => {
+            clearTarget();
+            sendAction('previewPath', path.id);
+            closeJourney();
+          }));
+        }
+        actions.append(choose);
+      }
+      row.append(actions);
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function worldRows(scene) {
+  const rows = [listHeading('Điểm đến trong vùng')];
+  for (const district of scene.map.districts ?? []) {
+    const bossType = { arena: 'Boss thế giới', boss: 'Boss vùng' }[district.style];
+    const go = actionButton('Đi tới', () => {
+      const entrance = bossType && state?.campaign.markers.find(marker => marker.id === district.id + '-bia');
+      walkToPoint(district.approach || entrance || district);
+    });
+    rows.push(detailRow(district.name, bossType || '',
+      bossType ? 'Đi tới bia cảnh báo ở ngoài đấu trường.' : district.description, go));
+  }
+  const returnArrays = scene.campaign.markers.filter(marker => marker.returnArray);
+  if (returnArrays.length) {
+    rows.push(listHeading('Truyền tống'));
+    for (const marker of returnArrays) {
+      const go = actionButton('Đi tới', () => guideToQuestPoint(markerFor(marker.id)));
+      go.setAttribute('aria-label', 'Đi tới ' + marker.name);
+      rows.push(detailRow(marker.name, marker.interactionVerb, undefined, go));
+    }
+  }
+  rows.push(listHeading('Chuyển vùng'));
+  return [...rows, ...scene.campaign.regions.map(region => {
+    const current = scene.map.id === region.id;
+    const button = current ? undefined : buildTravelAction(region.id, region.open ? 'Di chuyển' : 'Chưa mở');
+    const status = [current && 'Đang ở', region.settlement && 'Khu an toàn'].filter(Boolean).join(' · ');
+    const row = detailRow(region.name, status, region.description, button);
+    row.classList.toggle('is-current', current);
+    return row;
+  })];
+}
+
+function teleportPin(kind) {
+  const pin = create('span', 'teleport-pin');
+  pin.dataset.kind = kind;
+  pin.setAttribute('aria-hidden', 'true');
+  return pin;
+}
+
+function teleportMap(scene) {
+  const terrain = create('div', 'teleport-atlas');
+  for (const region of scene.campaign.regions) {
+    const location = phamGioiLocations[region.id];
+    if (!location) continue;
+    const [x, y] = location;
+    const current = region.id === scene.map.id;
+    const status = current ? 'Đang ở' : region.visited ? 'Dịch chuyển' : 'Chưa khám phá';
+    const button = create('button', 'teleport-destination');
+    button.type = 'button';
+    button.disabled = current || !region.visited;
+    button.dataset.teleportDestination = region.id;
+    button.dataset.state = current ? 'current' : region.visited ? 'visited' : 'unvisited';
+    button.style.setProperty('--pin-x', x + '%');
+    button.style.setProperty('--pin-y', y + '%');
+    button.title = region.name + ' · ' + status;
+    if (current) button.setAttribute('aria-current', 'location');
+    button.append(teleportPin(region.settlement ? 'settlement' : 'hunt'), create('span', 'teleport-place', region.name),
+      create('span', 'visually-hidden', ' · ' + status));
+    button.addEventListener('click', () => teleportToRegion(region.id));
+    terrain.append(button);
+  }
+  const legend = create('ul', 'teleport-legend');
+  for (const [kind, label] of [
+    ['settlement', 'Thành trấn'], ['hunt', 'Bãi săn'], ['current', 'Đang ở'], ['unvisited', 'Chưa khám phá'],
+  ]) {
+    const item = create('li');
+    item.append(teleportPin(kind), label);
+    legend.append(item);
+  }
+  return [terrain, legend];
+}
+
+function renderPanel() {
+  if (!state?.campaign || journeyPanel.hidden || activePanel === 'community') return;
+  const { campaign, map } = state;
+  const self = localPlayer();
+  if (activePanel === 'workshop' && campaign.linhLo) {
+    const next = JSON.stringify([map.id, campaign.linhLo, campaign.coins, campaign.inventory, campaign.regions]);
+    if (next !== panelSignature) {
+      panelSignature = next;
+      linhLo.render(state);
+    }
+    return;
+  }
+  const signature = {
+    journal: () => [map.id, campaign.quests, campaign.completedQuests, campaign.finished, campaign.epilogue, campaign.endgame?.ending, campaign.trial?.status,
+      campaign.endgame?.cycle?.key, Math.ceil((campaign.endgame?.cycle?.remainingMs ?? 0) / 1000),
+      campaign.trial?.mapId, campaign.trial?.pointId, campaign.markers.map(marker => marker.id),
+      campaign.trialLocked, state.monsters.map(monster => monster.id), campaign.regions.map(region => region.open),
+      pinnedQuestId === null ? false : pinnedQuestId, byId('dialogue').hidden ? null : campaign.dialogue,
+      campaign.quests.filter(quest => quest.choices?.length)
+        .map(quest => withinMarkerReach(self, questChoicePoint(quest, state, self))),
+      trialMarker(state) && distance(self, trialMarker(state)) <= fieldRange],
+    workshop: () => [map.id, campaign.realm, campaign.recipes, campaign.canRefine, campaign.inventory, campaign.coins,
+      campaign.markers.filter(marker => marker.kind === 'station').map(marker => distance(self, marker) <= fieldRange)],
+    paths: () => [map.id, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
+      campaign.practiceMapId, isRegionOpen(campaign.practiceMapId),
+      campaign.markers.some(marker => marker.id === 'bia-thu-phai' && distance(self, marker) <= fieldRange), pendingPath],
+    world: () => [map.id, map.districts, campaign.regions],
+    teleport: () => [map.id, campaign.regions],
+  };
+  const next = JSON.stringify(signature[activePanel]());
+  if (next === panelSignature) return;
+  panelSignature = next;
+  const panels = {
+    journal: () => journalRows(state),
+    workshop: () => workshopRows(state),
+    paths: () => pathsRows(campaign),
+    world: () => worldRows(state),
+    teleport: () => teleportMap(state),
+  };
+  byId('panel-' + activePanel).replaceChildren(...panels[activePanel]());
 }
 
 function connect(joined) {
+  stream?.close();
+  streamReady = false;
+  cancelGroundAim();
+  resetPanels();
+  linhLo.scope(joined.saveKey);
+  fieldHud.scope(joined.saveKey);
   token = joined.token;
   seq = 0;
   state = undefined;
-  selected = undefined;
+  keys.clear();
+  clearTarget();
+  clearRoute();
+  sending = Promise.resolve();
+  lastRoster = '';
+  lastFeed = '';
+  lastFieldEvent = 0;
+  clearTimeout(fieldFeedbackTimer);
+  byId('field-feedback').hidden = true;
+  panelSignature = '';
+  dialogueSignature = '';
+  lastDismissedDialogue = '';
   renderer.reset();
   setConnection('Đang kết nối');
-  stream = new EventSource('/api/events?token=' + encodeURIComponent(token));
-  stream.addEventListener('message', event => {
-    const incoming = JSON.parse(event.data);
-    if (state && incoming.tick <= state.tick) return;
+  const source = new EventSource('/api/events?token=' + encodeURIComponent(token) + '&actors=' + PACKED_ACTORS);
+  stream = source;
+  source.addEventListener('chat', event => {
+    if (stream === source) hudChat.receive(JSON.parse(event.data));
+  });
+  source.addEventListener('message', event => {
+    if (stream !== source) return;
+    const frame = expandFrame(JSON.parse(event.data));
+    if (state && frame.tick <= state.tick) return;
+    if (!frame.campaign && (!state || state.map.id !== frame.map.id)) return;
+    const incoming = frame.campaign ? frame : {
+      ...frame, feed: frame.feed ?? state.feed,
+      campaign: { ...state.campaign, dialogue: frame.dialogue === undefined ? state.campaign.dialogue : frame.dialogue },
+    };
     if (!incoming.players.some(player => player.id === joined.id)) return;
+    if (!streamReady || !connection.classList.contains('live')) {
+      streamReady = true;
+      hudChat.setReady(true);
+      setConnection('Đang chơi', true);
+    }
     if (!state || !entry.hidden) {
       entry.hidden = true;
-      setConnection('Đang ở trong cốc', true);
+      field.dataset.inGame = 'true';
+      byId('scene').focus({ preventScroll: true });
     }
+    const changedMap = state?.map.id !== incoming.map.id;
+    if (state && changedMap) {
+      closeJourney(true);
+      cancelGroundAim();
+      keys.clear();
+      clearRoute();
+      clearTarget();
+      renderer.markGround(undefined);
+    }
+    const justOpenedPath = state?.campaign?.realm === 0 && incoming.campaign?.pathAvailable;
+    if (incoming.campaign?.pathLocked) pendingPath = undefined;
     state = incoming;
     renderer.sync(incoming);
     syncHud(incoming);
+    if (changedMap && incoming.map.settlement && byId('field-feedback').hidden) {
+      showFieldFeedback(incoming.map.name + ' · Khu an toàn');
+    }
+    if (justOpenedPath && !profileDialog.open) setPanel('paths');
+    if (queuedFieldTravel) {
+      const { mapId, point, markerId, materialSource, quest, expires } = queuedFieldTravel;
+      if (Date.now() > expires) queuedFieldTravel = undefined;
+      else if (incoming.map.id === mapId) {
+        queuedFieldTravel = undefined;
+        if (materialSource) guideLinhLoSource({ mapId, point, markerId });
+        else if (quest) {
+          const current = incoming.campaign.quests.find(entry => entry.id === quest.id && entry.stepNumber === quest.stepNumber);
+          if (current?.type === 'craft') setPanel('workshop');
+          else if (current) guideToQuestPoint(questRoutePoint(current, incoming, quest.markerId));
+        } else if (point) walkToPoint(point);
+        else if (markerId) {
+          const marker = markerFor(markerId);
+          if (marker) guideToQuestPoint(marker);
+          else showFieldFeedback('Điểm đến chưa xuất hiện. Xem bước đang làm trong Nhiệm vụ.');
+        }
+      }
+    }
   });
-  stream.addEventListener('open', () => {
-    if (state) setConnection('Đang ở trong cốc', true);
-  });
-  stream.addEventListener('error', () => {
-    if (stream.readyState !== EventSource.CLOSED) {
+  source.addEventListener('error', () => {
+    if (stream !== source) return;
+    streamReady = false;
+    hudChat.setReady(false);
+    cancelGroundAim();
+    streamEpoch++;
+    if (source.readyState !== EventSource.CLOSED) {
       setConnection('Đang nối lại');
       return;
     }
-    stream.close();
+    source.close();
+    stopBasic();
     token = undefined;
     state = undefined;
+    resetPanels();
     renderer.reset();
     entry.hidden = false;
-    form.querySelector('button').disabled = false;
+    setJoinBusy(false);
     setConnection('Chưa kết nối');
-    showError('Phiên chơi bị gián đoạn. Hãy vào lại cốc.');
+    showError('Phiên chơi đã gián đoạn. Hãy vào lại bằng nhân vật đã lưu.');
   });
 }
 
-form.addEventListener('submit', async event => {
-  event.preventDefault();
+function setJoinBusy(busy) {
+  form.querySelector('button').disabled = busy;
+  byId('resume').disabled = busy;
+}
+
+async function join(name, saveKey) {
   showError('');
-  const button = form.querySelector('button');
-  button.disabled = true;
+  setJoinBusy(true);
   try {
     const response = await fetch('/api/join', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: byId('name').value }),
+      body: JSON.stringify({ name, saveKey }),
     });
     const joined = await response.json();
     if (!response.ok) throw new Error(joined.error);
+    rememberProfile(joined, name.trim().replace(/\s+/g, ' '));
     connect(joined);
   } catch (failure) {
     showError(failure.message || 'Chưa kết nối được với máy chủ.');
-    button.disabled = false;
+    setJoinBusy(false);
   }
-});
-
-function send(command) {
-  if (!token || !state) return;
-  fetch('/api/input', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ seq: ++seq, ...command }),
-  }).catch(() => {});
 }
 
 function sendDirection() {
@@ -166,41 +1601,257 @@ function sendDirection() {
   } });
 }
 
-function useSkill(skill) {
-  const button = skills.find(item => item.dataset.skill === skill);
-  if (!button.disabled) send({ skill, target: selected });
+function cancelGroundAim() {
+  if (!groundAim) return;
+  const button = skills.find(skill => skill.dataset.skill === groundAim.slot);
+  button?.setAttribute('aria-pressed', 'false');
+  groundAim = undefined;
+  aimPanel.hidden = true;
+  canvas.classList.remove('aiming');
+  canvas.removeAttribute('aria-describedby');
+}
+
+function secondCastHint(skill) {
+  switch (skill.id.split(':').at(-1)) {
+    case 'tinh_hoa_giao_lien': return 'Chọn tâm thứ hai trong tầm.';
+    case 'hoan_nhan_tran': return 'Chọn vị trí mới cho đỉnh trận.';
+    case 'dan_lo_lenh': return 'Chọn địch trong tầm rồi gọi linh điêu.';
+    default: return 'Chọn điểm để nối trận.';
+  }
+}
+
+function confirmGroundAim(point, ally) {
+  const { slot, mode } = groundAim;
+  const skill = state.campaign.skills[slot];
+  const self = localPlayer();
+  const receiver = mode === 'ally' ? state.players.find(player => player.id === ally) ?? (!point ? self : undefined) : undefined;
+  if (mode === 'ally' && !receiver) {
+    aimLabel.textContent = skill.name + ' · Chạm một đạo hữu hoặc dùng lên mình.';
+    return;
+  }
+  const targets = skill.id === 'heal' && receiver ? state.skillRestrictions?.healTargets : undefined;
+  if (targets && !targets.includes(receiver.id)) {
+    const reason = receiver === self ? state.skillRestrictions.selfHeal?.message : 'Chọn đạo hữu đang bị làm chậm trong tầm.';
+    aimLabel.textContent = skill.name + ' · ' + (reason ?? 'Chọn người nhận.');
+    return;
+  }
+  const checkPosition = receiver ?? point;
+  if (!targets && checkPosition && skill.range > 0 && distance(self, checkPosition) > skill.range) {
+    aimLabel.textContent = skill.name + ' · Chọn điểm gần hơn (tầm ' + counts(skill.range) + ').';
+    return;
+  }
+  cancelGroundAim();
+  clearRoute();
+  renderer.markGround(undefined);
+  if (receiver) send({ skill: slot, target: receiver.id });
+  else send({ skill: slot, target: selected, aim: point });
+}
+
+function useSkill(slot) {
+  const button = skills.find(item => item.dataset.skill === slot);
+  if (!button || button.disabled || button.hidden) return false;
+  const skill = state.campaign?.skills?.[slot];
+  if (!skill) {
+    openProfile('skills', true);
+    return false;
+  }
+  const cancelOnly = groundAim?.slot === slot;
+  cancelGroundAim();
+  if (cancelOnly) return true;
+  if (skill?.aim === 'ground' || skill?.aim === 'ally') {
+    groundAim = { slot, id: skill.id, mode: skill.aim };
+    const targets = skill.id === 'heal' ? state.skillRestrictions?.healTargets : undefined;
+    aimSelf.hidden = skill.aim !== 'ally' || (targets && !targets.includes(state.self));
+    aimPanel.dataset.mode = skill.aim;
+    const instruction = skill.recast ? secondCastHint(skill)
+      : skill.aim === 'ground' ? 'Chọn điểm trong tầm hoặc nhấn Enter.' : 'Chọn người nhận.';
+    aimLabel.textContent = skill.name + ' · ' + instruction;
+    aimPanel.hidden = false;
+    button.setAttribute('aria-pressed', 'true');
+    canvas.classList.add('aiming');
+    canvas.setAttribute('aria-describedby', aimLabel.id);
+    canvas.focus({ preventScroll: true });
+  } else send({ skill: slot, target: selected });
+  return true;
+}
+
+function dismissDialogue() {
+  lastDismissedDialogue = dialogueSignature;
+  byId('dialogue').hidden = true;
+}
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  join(byId('name').value);
+});
+byId('resume').addEventListener('click', () => {
+  const profile = profiles[Number(profileSelect.value)];
+  if (profile) join(profile.name, profile.saveKey);
+});
+for (const opener of journeyOpeners) {
+  opener.addEventListener('click', () => {
+    const panel = opener.dataset.openJourney;
+    if (!journeyPanel.hidden && activePanel === panel) {
+      closeJourney();
+      opener.focus({ preventScroll: true });
+    } else setPanel(panel, true);
+  });
+}
+byId('close-journey').addEventListener('click', () => closeJourney(true));
+byId('cancel-walking').addEventListener('click', cancelRoute);
+byId('cancel-skill-aim').addEventListener('click', () => {
+  cancelGroundAim();
+  canvas.focus({ preventScroll: true });
+});
+aimSelf.addEventListener('click', () => {
+  if (groundAim?.mode !== 'ally') return;
+  confirmGroundAim();
+  canvas.focus({ preventScroll: true });
+});
+pathChoiceButton.addEventListener('click', () => setPanel('paths', true));
+settlementTravelButton.addEventListener('click', useSettlementTravel);
+const pixelQuality = byId('pixel-quality');
+try {
+  const savedQuality = localStorage.getItem('linh-khe-pixel-quality');
+  if (['economy', 'balanced', 'sharp'].includes(savedQuality)) pixelQuality.value = savedQuality;
+} catch {
+  // The game remains usable when browser storage is unavailable.
+}
+renderer.setPixelQuality?.(pixelQuality.value);
+pixelQuality.addEventListener('change', () => {
+  renderer.setPixelQuality?.(pixelQuality.value);
+  try { localStorage.setItem('linh-khe-pixel-quality', pixelQuality.value); } catch { /* Tab-only choice. */ }
+});
+byId('interact').addEventListener('click', () => {
+  if (closeMarker) guideToMarker(closeMarker);
+});
+byId('dismiss-dialogue').addEventListener('click', dismissDialogue);
+byId('leave-trial').addEventListener('click', () => sendAction('leaveTrial'));
+for (const tab of tabs) {
+  tab.addEventListener('click', () => setPanel(tab.dataset.panel));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const visible = tabs.filter(tab => !tab.hidden);
+    const current = visible.indexOf(tab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1
+      : (current + (event.key === 'ArrowLeft' ? -1 : 1) + visible.length) % visible.length;
+    setPanel(visible[next].dataset.panel, true);
+  });
+}
+
+for (const button of profileOpeners) {
+  button.addEventListener('click', () => openProfile(button.dataset.openProfile, true));
+}
+byId('portrait-opener')?.addEventListener('click', () => openProfile('character', true));
+byId('profile-close').addEventListener('click', () => profileDialog.close());
+for (const tab of profileTabs) {
+  tab.addEventListener('click', () => openProfile(tab.dataset.profileTab));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const current = profileTabs.indexOf(tab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? profileTabs.length - 1
+      : (current + (event.key === 'ArrowLeft' ? -1 : 1) + profileTabs.length) % profileTabs.length;
+    openProfile(profileTabs[next].dataset.profileTab, true);
+  });
 }
 
 window.addEventListener('keydown', event => {
-  if (!state || !entry.hidden || event.target instanceof HTMLInputElement) return;
-  if (movementKeys.has(event.code)) {
+  if (!state || !entry.hidden || shortcutEditor.open) return;
+  if (groundAim && event.key === 'Escape') {
     event.preventDefault();
-    if (!keys.has(event.code)) {
+    cancelGroundAim();
+    canvas.focus({ preventScroll: true });
+    return;
+  }
+  if (event.key === 'Escape' && !profileDialog.open && !journeyPanel.hidden) {
+    event.preventDefault();
+    closeJourney(true);
+    return;
+  }
+  if (event.target.closest?.('input, select, textarea, [contenteditable="true"]')) return;
+  if (event.code.startsWith('Arrow') && event.target.closest?.('#panel-teleport')) return;
+  if (event.ctrlKey || event.metaKey) return;
+  if (event.altKey) {
+    if (!profileDialog.open && !event.shiftKey && /^Digit[1-4]$/.test(event.code)) {
+      event.preventDefault();
+      if (!event.repeat) fieldHud.activateShortcut(Number(event.code.at(-1)) - 1);
+    }
+    return;
+  }
+  const profile = profileKeys[event.code];
+  if (profile && !event.repeat) {
+    event.preventDefault();
+    if (profileDialog.open && activeProfile === profile) profileDialog.close();
+    else openProfile(profile, true);
+    return;
+  }
+  if (profileDialog.open || event.target.closest?.('[role="tab"], .linh-lo')) return;
+  if (groundAim && event.key === 'Enter' && !event.target.closest?.('button, a')) {
+    event.preventDefault();
+    if (!event.repeat) confirmGroundAim();
+  } else if (movementKeys.has(event.code)) {
+    event.preventDefault();
+    cancelGroundAim();
+    if (!event.repeat && !keys.has(event.code)) {
       keys.add(event.code);
+      clearRoute();
       renderer.markGround(undefined);
       sendDirection();
     }
+  } else if (event.code === 'Space' && !event.target.closest?.('button, a')) {
+    event.preventDefault();
+    if (!event.repeat) startBasic();
   } else if (weaponKeys[event.code] && !event.repeat) {
     event.preventDefault();
-    useSkill(weaponKeys[event.code]);
+    useSkill(weaponKeys[event.code].dataset.skill);
+  } else if (event.code === 'KeyE' && !event.repeat && closeMarker) {
+    guideToMarker(closeMarker);
+  } else if (event.code === 'Escape') {
+    dismissDialogue();
   }
 });
 window.addEventListener('keyup', event => {
+  if (event.code === 'Space') stopBasic();
   if (keys.delete(event.code)) sendDirection();
 });
 window.addEventListener('blur', () => {
+  stopBasic();
   if (keys.size) {
     keys.clear();
     sendDirection();
   }
 });
-setInterval(() => { if (keys.size) sendDirection(); }, 250);
+setInterval(() => {
+  if (keys.size) sendDirection();
+  if (basicHeld) send({ basicMode: 'keep' });
+}, 250);
 for (const button of skills) button.addEventListener('click', () => useSkill(button.dataset.skill));
 
+canvas.addEventListener('pointermove', event => {
+  if (groundAim) return;
+  if (!state || state.campaign?.trial?.status === 'active') return;
+  const { marker, target } = renderer.pointer(event.clientX, event.clientY);
+  canvas.classList.toggle('has-pointer-target', Boolean(marker || target));
+});
+canvas.addEventListener('pointerleave', () => canvas.classList.remove('has-pointer-target'));
 canvas.addEventListener('pointerdown', event => {
-  if (!state || !entry.hidden) return;
-  const { point, target } = renderer.pointer(event.clientX, event.clientY);
+  if (!state || !entry.hidden || event.button !== 0) return;
+  closeJourney();
+  const { point, target, marker, ally } = renderer.pointer(event.clientX, event.clientY, groundAim?.mode);
+  canvas.focus({ preventScroll: true });
+  if (groundAim) {
+    confirmGroundAim(point, ally);
+    return;
+  }
+  if (marker && state.campaign?.trial?.status !== 'active') {
+    const entry = markerFor(marker);
+    if (entry && !entry.nonInteractive) { guideToMarker(entry); return; }
+  }
+  clearRoute();
   if (target) {
+    if (target !== selected) stopBasic();
     selected = target;
     renderer.select(target);
   } else {
@@ -209,4 +1860,5 @@ canvas.addEventListener('pointerdown', event => {
   }
 });
 
+showProfiles();
 setConnection('Chưa kết nối');

@@ -1,0 +1,87 @@
+# Lộ trình phát triển Linh Khê Online
+
+**Đã triển khai UI-01 và phần mở rộng PvE ngày 14/12/2026. Mốc tiếp theo là P0a.** Xem [ảnh trước và sau UI-01](../hinh-anh/ui-01/README.md) và [cơ chế thuộc tính, kết quả đo sáu phái](THUOC-TINH-PVE.md). Bắt đầu P0a bằng một nhân vật mới ở Lam Vụ Thôn. Đo thời gian đến món đồ đầu tiên và kiểm tra tác dụng của món đó trong giao tranh tại Cốc Lam Vụ.
+
+## Cách dùng tài liệu
+
+- [Thiết kế Tu Tiên 2D v1.0](../Tu_Tien_2D_Agent.md) là nguồn định hướng. Mục 2–5 đặc tả UI-01, mục 6–15 mô tả vòng chơi và hướng mở rộng, mục 16 quy định thứ tự, mục 17 hướng dẫn đo. [Ảnh hiện trạng](../images/hien-trang.webp) và [ảnh mục tiêu](../images/thiet-ke.png) minh họa hai trạng thái trang bị khác nhau. Để cập nhật thiết kế, đối chiếu bản Markdown và ảnh đã giải nén. Tệp ZIP là bản chuyển giao.
+- Bảng dưới ghi mức độ đã có trong dự án. Khi giao việc, tra [kiến trúc](../../KIEN-TRUC.md), đối chiếu mã và ca thử rồi tận dụng phần đã chạy. Mốc có sẵn một số tính năng vẫn cần bằng chứng cho cả lượt chơi. Nếu chủ dự án đổi ưu tiên, cập nhật mốc đang làm và căn cứ ở đây.
+- Giữ [quy tắc nguyên tác](../../QUY-TAC-NGUYEN-TAC.md), đường solo cho nội dung thiết yếu và quyền quyết định của máy chủ. Số trong ảnh, công thức thử, tên mẫu và quy mô 0.1 là giả thuyết. Mọi thay đổi về luật, giá, API hoặc dữ liệu lưu cần có việc triển khai và phép kiểm riêng.
+
+## Thứ tự và điều kiện chuyển mốc
+
+| Mốc | Đã có | Còn thiếu để nghiệm thu | Phụ trách chính |
+| --- | --- | --- | --- |
+| **UI-01** | Đã triển khai bảng Nhân vật, năm ô đồ, sáu chỉ số cập nhật, Chiến đấu, Tu luyện và điều hướng theo trạng thái. Đã kiểm [sáu nhóm ca](../hinh-anh/ui-01/README.md). | Cảm ứng đã thử trên Chromium mô phỏng. Kiểm thêm trên thiết bị thật khi có. Chi phí vật liệu vào ải chưa áp dụng. | Giao diện, hình ảnh, QA |
+| **Mở rộng PvE theo yêu cầu chủ dự án** | Máy chủ tính bạo kích, chính xác, né và Ngũ hành. Bảng có ba nhóm, tốc đánh theo phái và phần xem thêm. | Theo dõi chênh lệch khi săn quái máu thấp, thử thêm trang bị và cảnh giới cao. | Cân bằng, máy chủ, QA |
+| **P0a** | Nhiệm vụ, nguyên liệu, Linh Lô, mặc đồ và lưu | Nối các bước thành một lượt có bằng chứng trên cùng nhân vật. Thấy sức mạnh thay đổi, gửi lại và vào lại đều giữ đúng đồ, tiền, chỉ số. | BA, máy khách, máy chủ, QA |
+| **P0b** | Tinh anh, boss, báo đòn, sáu phái sau đột phá | Thử hai lựa chọn công pháp trước Trúc Cơ. Mỗi lựa chọn có tình huống mạnh, có đánh đổi và hoạt động được khi chơi riêng lẫn chung. | Cân bằng, nội dung, hình ảnh, máy chủ, QA |
+| **P0c** | Luyện đan cơ bản, Đường tu, Thử Mạch | Chứng minh cả hai nhánh chế tác qua được ải solo. Kiểm điều kiện, thử lại và ngắt mạng. Chốt riêng việc có dùng Trúc Cơ Đan hay không trước khi sửa luật. | BA, máy chủ, máy khách, QA |
+| **P1** | Bách khoa, Linh Lô, nhiệm vụ phụ, Hộ Tống Dược Thuyền | Thử một lý do quay lại vùng cũ, một lựa chọn có hệ quả và một lượt bí cảnh có kết thúc rõ. Thưởng một lần, xóa hiệu ứng tạm khi rời. | Nội dung, cân bằng, máy chủ |
+| **P2** | Chơi chung, chat khu, mua bán NPC, chiêu triệu hồi | Thiết kế sở hữu linh thú, tổ đội, giao dịch, tông môn, động phủ. Kiểm quyền, giao dịch đồng thời, khôi phục và tải trước khi mở rộng. | BA, máy chủ, QA |
+| **P3** | Có thử tải nội bộ trên một máy | Lãnh địa và liên máy chủ chờ nhu cầu cộng đồng, thử tải dài, chiến lược đồng bộ và phục hồi. | Vận hành, máy chủ, QA |
+
+Dùng mã mốc của bảng này khi giao việc. Chẳng hạn, P0 trong hồ sơ Linh Lô nói về đợt riêng của Linh Lô. Việc Linh Lô đã chạy chưa chứng minh P0a–P0c đã đạt.
+
+## UI-01 · Các quyết định từ mã và hai ảnh
+
+| Phần | Căn cứ | Quy tắc triển khai |
+| --- | --- | --- |
+| Khung bảng | [HTML](../../public/index.html), [điều khiển](../../public/game.js) với `openProfile`, [CSS](../../public/character-panel.css) | Giữ bốn tab và nút đóng ngoài vùng cuộn. Kiểm vùng cha vì khi chọn tab đã có thao tác đặt lại cuộn. Dùng hai cột 48/52 trên màn rộng, xếp dọc ở khoảng 770 px. |
+| Nhân vật và trang bị | [Tên ô và hành vi](../../public/profile-panels.mjs) với `SLOT_NAMES`, `renderCharacter`, `openSlot` và [chân dung](../../public/render.mjs) | Dùng Vãn Triều khi nhập môn, atlas theo phái khi đã chọn. Bên trái là Binh khí, Pháp y, Linh hài. Bên phải căn giữa Ngọc bội và Pháp bảo bản mệnh, khóa pháp bảo trước Kim Đan. Chọn ô để xem đúng món trong Túi đồ và mở Nâng món này. |
+| Sinh lực và linh lực | [Người chơi trong snapshot](../../world.mjs) và [thuộc tính](../../campaign.mjs) | Lấy `hp`, `maxHp`, `energy` từ người có ID bằng `scene.self`, `energyMax` từ `campaign.attributes`. `updateVitals` cập nhật riêng hai thanh. Khi thiếu số hiện tại, `vitalReading` chỉ ghi mức tối đa và ẩn thanh. |
+| Thuộc tính | [Chỉ số và so sánh đồ](../../public/profile-panels.mjs), [kiểm thử](../../tests/character-stats.mjs) | Sáu trường hiện có là `maxHp`, `energyMax`, `power`, `defense`, `energyRegen`, `moveSpeed`. Giữ “Công kích thêm”, phòng ngự 0 và đơn vị gốc. Tách giải thích khỏi giá trị, dùng `base` và `gear` nếu có. Ẩn nhóm chưa có nguồn. |
+| Tu vi và hành động | [Tiến trình](../../campaign.mjs) với `trialReady`, `startTrial`, [điều hướng](../../public/game.js) với `pathsRows`, `trialMarker` | Dùng `xp`, `cap`, `trialLocked`, `trial`, `pathAvailable` và `finished`. Đường tu hiện giúp chọn phái. Điều kiện còn thiếu nằm trong Nhiệm vụ. Dẫn đúng nơi, để tương tác tại bia bắt đầu ải. Không dùng nút xem điều kiện để gửi lệnh tiêu hao. |
+
+Sau UI-01, chủ dự án giao bổ sung [thuộc tính PvE và kiểm cân bằng](THUOC-TINH-PVE.md). Dùng kết quả máy chủ thay cho số minh họa. Ô Nhẫn chưa có trong game. Phần hình ảnh ghi nguồn mẫu, chi tiết nhận diện và phần Linh Khê vẽ thêm trong [hồ sơ sprite](../hinh-anh/SPRITE-PHAM-GIOI.md).
+
+## Vòng chơi thử tại Cốc Lam Vụ
+
+### P0a · Một món đồ có tác dụng
+
+1. Với nhân vật mới, đi từ **Lam Vụ Thôn** gặp **Mộc Tầm** (`moc-tam`), đo Bia Thử Mạch (`bia-da`) rồi về báo. [Ba tiếng từ khe đá](../../campaign-data.mjs) chỉ thưởng 100 tu vi và 15 linh thạch. Ghi thời gian từ lúc vào chơi tới món đầu tiên. Dùng hồ sơ đã qua `clv_main_02` để lặp nhanh ca dưới, ghi tách khỏi lượt người mới.
+2. Trong **Dược mầm mùa ngược** (`clv_main_03`), gặp Bà Liên, thu mẫu, về bàn rèn. Rèn Phân Lưu Đoản Kiếm bằng 2 Thanh Thiết, 1 Lang Nha và 12 linh thạch. Xem chênh lệch trong túi. Khi ô binh khí trống, mặc kiếm tăng 9 Công kích thêm. So cùng tầng, cùng chiêu và cùng loại mục tiêu, tháo rồi mặc lại. Ghi riêng phần tăng do lên tầng.
+3. Mô phỏng mất phản hồi sau khi rèn, gửi lại cùng mã thao tác, tải lại rồi khởi động lại máy chủ thử. Một giao dịch chỉ trừ tiền và vật tư một lần. Món đang mặc và tổng chỉ số đúng sau khi vào lại. Nếu chọn luyện Hộ Mạch Đan ở bước 2, thử mặc Lam Vụ Y từ thưởng `clv_main_04`.
+
+Đối chiếu [Hồi I](../../tests/act-one.mjs), [Linh Lô](../../tests/linh-lo.mjs), [trang bị](../../tests/character-stats.mjs), [hồ sơ](../../tests/saves.mjs). Cần nối bằng chứng trên cùng hồ sơ xuyên suốt.
+
+### P0b · Hai cách đánh có đánh đổi
+
+Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đọc đòn, né và phản công. [Định nghĩa giao tranh](../../encounters.mjs) và [thử hai phiên](../../tests/world-encounters.mjs) là điểm bắt đầu. Giữ bộ Nhập Môn gồm Lạc Diệp, Tụ Khí Chưởng và Dưỡng Tức theo [máy chủ](../../world.mjs). Tinh Xuyên là tên ở tài liệu cũ, chưa có trong bộ đang chạy.
+
+- Còn thiếu hai công pháp có thể thử ở Luyện Khí. Đề xuất so hướng đánh một mục tiêu với hướng đánh nhiều mục tiêu, cùng tầng, ngân sách đồ, vị trí, nhịp điều khiển và một lượt đối chứng Nhập Môn. Ghi số lượt, thời gian hạ, HP mất, linh lực dùng, số lần né và đóng góp từng người. Kiểm đổi lựa chọn, kích hoạt dây chuyền, vào lại và phần thưởng khi chơi chung.
+- Giữ sáu phái sau Thử Mạch, kể cả Trận Tu, và tối đa tám ô chủ động theo [võ học](../../martial.mjs). Bí tịch về sau chưa thay được hai lựa chọn đầu game. Chốt cách ghi công hồi máu và tạo khiên trước khi dùng chúng để tính thưởng hỗ trợ. Không mặc định người hồi máu đã được tính sát thương.
+
+### P0c · Thử Mạch và mở Trúc Cơ
+
+[Chính tuyến hiện tại](../../campaign-data.mjs) có sáu nhiệm vụ với tổng thưởng 100 + 150 + 220 + 210 + 270 + 290 = **1.240 tu vi**. Kiểm riêng thiếu nhiệm vụ, thiếu tu vi, sai vùng, đứng xa bia, đã sẵn sàng và đang trong ải. Đủ điều kiện thì tới đúng bia, vượt ba đợt, trúng hai đợt thì thử lại. Qua ải đến Thành Vọng Tinh, mở chọn phái. Ngắt trong ải và ngay sau khi thắng để kiểm tiến độ, thưởng và quyền thử lại.
+
+[Luật hiện hành](../../campaign.mjs) kiểm chính tuyến, tu vi, đúng bia và khoảng cách. Ấn Thử Mạch là phần thưởng, chưa bị thu khi vào ải. Hộ Mạch Đan hồi 56 HP. Trúc Cơ Đan và khoản phí mẫu chưa phải điều kiện. Nếu thử công thức mới, phải có nguồn solo trước cổng, phân biệt nguyên liệu chế với chi phí vào ải và thử gửi lặp. Đối chiếu [thử thách](../../tests/campaign.mjs) và [sổ thao tác](../../linh-lo-ledger.mjs).
+
+## Đối chiếu phần mở rộng ở mục 6–17
+
+| Mục | Tình trạng và bằng chứng | Khoảng trống hoặc quyết định cần thử |
+| --- | --- | --- |
+| 6, 11 · Vòng chơi và địa danh | **Một phần.** [Nhiệm vụ và điểm đến](../../campaign-data.mjs) đã nối thôn, bãi săn và bia. | Dùng tên và mã hiện có. Thôn Thanh Trúc, Mộc Tâm, Huyết Lang Vương, biến dị và bảng vật phẩm mẫu chưa thay các địa danh, nhân vật, boss trong game. Chỉ thêm vật liệu khi đã có nơi tiêu. |
+| 7 · Chỉ số | **Một phần.** [Máy chủ](../../world.mjs) đang dùng phòng ngự trừ trực tiếp. | Mô phỏng riêng công thức K, tám thuộc tính gốc và tương khắc. Kiểm sát thương trực tiếp, định kỳ, chiêu nhiều hệ, hiệu ứng và thời gian hạ trước khi đổi công thức. |
+| 8–9 · Tiến trình và công pháp | **Có tuyến chính.** [Chín ải Phàm giới](../../tests/campaign.mjs), [mở và gán chiêu](../../tests/martial-progression.mjs). | Cần thử P0b và P0c. Hệ thuần thục, nhánh Lạc Diệp, cảnh giới và phái bổ sung vẫn là đề xuất. |
+| 10 · Trang bị | **Một phần.** [Đồ rơi](../../ground-loot.mjs), [Linh Lô](../../linh-lo-content.mjs), [lưu tiến độ](../../saves.mjs). | Trước khi thêm dòng ngẫu nhiên hoặc bộ đồ, chốt định danh từng món, cách lưu khi vào lại, đổi đồ cũ, kiểm số ô mặc hợp lệ và so phần hiệu ứng bị mất. |
+| 12 · Bí cảnh, cơ duyên | **Có hoạt động riêng** như [Hộ Tống Dược Thuyền](../../tests/duoc-thuyen-quest.mjs). | Chưa có bằng chứng cho chuỗi bí cảnh ngẫu nhiên và cơ duyên nhánh như mẫu. Thử một lượt P1 có lựa chọn, bỏ cuộc, nối lại, chốt thưởng và dọn hiệu ứng tạm. |
+| 13 · Nghề và kinh tế | **Một phần.** Đã có nghề chế tác, mua bán NPC và [mã giao dịch Linh Lô](../../linh-lo-ledger.mjs). | Theo dõi phát hành, tiêu hao, chuyển tiền và phí riêng. P2 cần kiểm quyền hai bên, sức chứa, tranh chấp và khôi phục nếu một bên mất mạng. |
+| 14 · Cộng đồng | **Một phần.** [Chat khu](../../tests/hud-chat.mjs), [thưởng boss khi nối lại](../../tests/boss-reconnect-reward.mjs), [Bách khoa](../../public/bestiary.mjs). | Còn thiếu quy tắc sở hữu, đội và kho chung. Tách triệu hồi trong trận khỏi nuôi linh thú. Hoạt động nhóm, PK, tự động hóa và lịch sự kiện cần giữ đường solo và vùng an toàn. |
+| 15–17 · Nhịp chơi và đo lường | **Chưa đủ dữ liệu.** [Kế hoạch một năm](PHAM-GIOI-MOT-NAM.md) ghi lượt đã biết đường. | Thiếu mẫu người mới và chuỗi đo xuyên hồ sơ. Dùng các mốc 5–8 phút mặc đồ, 25–30 phút gặp boss và tuần đầu để kiểm nhịp. Không áp khóa ngày, không suy thời lượng chơi từ thời gian chạy test. |
+
+## Đo và bàn giao
+
+- **BA và QA** ghi thủ công trước khi có hệ thống đo. Mỗi hàng gồm mã hồ sơ thử, mốc, lần thử, giờ bắt đầu và kết thúc, phút chủ động, thời gian chờ, săn lặp, bước vướng, kết quả và bằng chứng. Tách lượt mới với lượt đã biết đường, chơi đơn với chơi chung. Hỏi người mới chỉ ra món đang mặc, nguồn Công kích thêm và việc cần làm để đột phá.
+- **Máy khách và máy chủ** đối chiếu tám sự kiện đề xuất ở mục 17 trước khi cài đo. Hiện chưa thấy đủ chuỗi này. Tách mở bảng, mở chi tiết, mặc đồ, hoàn tất bước, thử boss, hạ boss, thử đột phá và kết quả. Dùng mã lượt và mã thao tác để tránh tính trùng sau khi nối lại. Chỉ tính tỷ lệ mặc đồ trên người có món mặc được, tỷ lệ đánh lại trên người đã hạ lần đầu trong cùng cửa sổ quan sát. D1/D7/D30 chỉ dùng nhóm đủ thời gian theo dõi.
+- **Cân bằng và QA** so lựa chọn theo cùng ngân sách, ghi ca thua và trường hợp không có lợi. Đích dài hạn giữ phân vị 25 đạt tối thiểu 260 giờ chủ động trên một nhân vật, một phái, có đường solo. Kiểm tải 1.000 người thực hiện riêng theo [hướng dẫn kiểm thử](../../KIEM-THU.md).
+- **Người phụ trách mốc** cập nhật dòng ưu tiên đầu trang và bảng trạng thái khi có kết quả. Bàn giao mục tiêu, tệp thay đổi, cách chạy, bằng chứng trước/sau, kết quả, phần chưa đo và việc tiếp theo. Phân biệt kết quả đọc mã, tự động và chơi trên trình duyệt.
+
+### Sổ bàn giao
+
+| Ngày | Phạm vi | Kết quả | Việc kế tiếp |
+| --- | --- | --- | --- |
+| 14/12/2026 | BA, hình ảnh, cân bằng và QA rà tài liệu v1.0, hai ảnh, mã và ca thử hiện có | Đã đối chiếu 17 mục. Chưa nghiệm thu UI-01 hay các mốc gameplay theo tài liệu mới. | Giao diện và QA ghi ảnh gốc, trạng thái dữ liệu rồi triển khai UI-01. |
+| 14/12/2026 | UI-01 · Giao diện, hình ảnh và QA | [Bốn cặp ảnh cùng nhân vật](../hinh-anh/ui-01/README.md), kiểm số liệu, trang bị, sáu phái, Thử Mạch, mất kết nối và giao tranh hai phiên. Giữ nguyên luật, API chơi và hồ sơ lưu. | P0a kiểm trọn lượt từ nhiệm vụ đến món đồ và sát thương với một nhân vật mới. |
+| 14/12/2026 | Chủ dự án mở rộng phạm vi sau UI-01 | [Thêm thuộc tính vào giao tranh, đo 720 lượt trước và 720 lượt sau](THUOC-TINH-PVE.md). Mở rộng dữ liệu gửi cho máy khách. Giữ hồ sơ đã lưu. | P0a so sánh các đòn cùng điều kiện, ghi riêng đòn hụt, bạo kích và thuận khắc. |

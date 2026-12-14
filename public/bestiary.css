@@ -1,0 +1,107 @@
+.bestiary {
+  --book-line: #40574a;
+  --book-ink: #efe4c7;
+  --book-muted: #bccbbd;
+  color: var(--book-ink);
+  min-width: 0;
+}
+.bestiary-filters {
+  display: grid;
+  grid-template-columns: minmax(160px, 1.25fr) minmax(125px, .8fr) minmax(140px, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+}
+.bestiary-field { min-width: 0; display: grid; gap: 5px; color: var(--book-muted); font-size: 12px; }
+.bestiary-field :is(input, select) {
+  width: 100%; min-width: 0; min-height: 38px; padding: 6px 9px;
+  color: var(--book-ink); font: inherit; font-size: 13px;
+  background: #11211a; border: 1px solid #627560; border-radius: 5px;
+}
+.bestiary-field input::placeholder { color: #96ac9e; }
+.bestiary :is(button, input, select):focus-visible {
+  outline: 2px solid #90d6bf; outline-offset: 2px;
+}
+.bestiary-button {
+  min-height: 34px; border: 1px solid #6d8268; border-radius: 5px;
+  background: #304738; padding: 5px 10px; color: var(--book-ink);
+  font-size: 12px; font-weight: 650; cursor: pointer;
+}
+.bestiary-clear { min-height: 38px; white-space: nowrap; }
+.bestiary-button:hover:enabled { background: #3f5a46; border-color: #b6ab77; }
+.bestiary-button:disabled { color: #a9baab; background: #25352b; border-color: #4f6051; cursor: default; }
+.bestiary-result-note { min-height: 30px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin: 8px 0 6px; }
+.bestiary-status, .bestiary-empty { color: var(--book-muted); font-size: 13px; }
+.bestiary-body { display: grid; grid-template-columns: minmax(175px, .8fr) minmax(0, 2fr); gap: 13px; align-items: start; }
+.bestiary-list {
+  display: grid; grid-auto-rows: min-content; gap: 5px; max-height: min(56vh, 515px);
+  margin: 0; padding: 7px; list-style: none; overflow: auto;
+  background: #12221a; border: 1px solid var(--book-line); border-radius: 7px;
+  scrollbar-color: #607565 #15261d;
+}
+.bestiary-entry {
+  width: 100%; min-width: 0; display: grid; gap: 3px; text-align: start;
+  padding: 8px 9px; border: 1px solid transparent; border-radius: 5px;
+  background: #1d3227; color: var(--book-ink); cursor: pointer; overflow-wrap: anywhere;
+}
+.bestiary-entry strong { font-size: 13px; }
+.bestiary-entry small { color: #b9c9bb; font-size: 11px; }
+.bestiary-entry:hover { border-color: #617761; background: #2c4334; }
+.bestiary-entry[aria-pressed="true"] { border-color: #b5a26f; background: #2f3d2e; }
+.bestiary-entry:focus-visible { outline-offset: -3px; }
+.bestiary-entry[data-rank="elite"] small { color: #c6d6a2; }
+.bestiary-entry[data-rank$="boss"] small { color: #efc381; }
+.bestiary-detail {
+  min-width: 0; border: 1px solid var(--book-line); border-radius: 7px; padding: 14px;
+  background: linear-gradient(145deg, #24392d, #182c22 75%);
+  overflow-wrap: anywhere;
+}
+.bestiary-detail-head { display: flex; gap: 8px 16px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.bestiary-detail-head h3 { margin: 0; color: #f5d39c; font: 700 clamp(20px, 3vw, 25px)/1.16 Cambria, Georgia, serif; }
+.bestiary-rank { border: 1px solid #6d7360; color: #d0decf; border-radius: 4px; padding: 3px 7px; font-size: 11px; }
+.bestiary-detail-head[data-rank$="boss"] .bestiary-rank { color: #ffe0a6; border-color: #a38b58; background: #403822; }
+.bestiary-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px;
+  margin: 13px 0 0;
+}
+.bestiary-stats > div { min-width: 0; padding: 7px; border-left: 2px solid #607b63; background: #1b3025; }
+.bestiary-stats dt { color: var(--book-muted); font-size: 11px; }
+.bestiary-stats dd { margin: 2px 0 0; color: #f0e4ba; font-size: 13px; font-weight: 650; }
+.bestiary-mechanics { margin-top: 14px; border-left: 2px solid #b49c62; background: #1a2e24; padding: 8px 9px; }
+.bestiary-subhead { color: #eed6a1; font-size: 13px; margin: 13px 0 5px; }
+.bestiary-mechanics .bestiary-subhead { margin-top: 0; }
+.bestiary-mechanics p { margin: 4px 0 0; color: #d4ddd0; font-size: 12px; }
+.bestiary-locations { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bestiary-locations li {
+  display: flex; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; align-items: center;
+  padding: 4px 8px; border-bottom: 1px solid var(--book-line); color: #d7e4d5; font-size: 12px;
+}
+.bestiary-location-actions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.bestiary-location-note { color: #b8b5a1; }
+.bestiary-drops { width: 100%; border-collapse: collapse; font-size: 12px; color: #ebebd9; }
+.bestiary-drops th, .bestiary-drops td { padding: 7px 6px; text-align: start; border-bottom: 1px solid var(--book-line); vertical-align: top; }
+.bestiary-drops thead th { background: #152820; color: var(--book-muted); font-size: 11px; }
+.bestiary-drops thead th:last-child { width: 24%; }
+.bestiary-drop-name { overflow-wrap: anywhere; }
+.bestiary-drop-name small, .bestiary-guaranteed { display: block; margin-top: 2px; font-size: 10px; font-weight: 500; color: var(--book-muted); }
+.bestiary-drops .bestiary-chance, .bestiary-drops .bestiary-quantity { font-variant-numeric: tabular-nums; }
+.bestiary-chance > span { color: #f8dda5; font-weight: 700; white-space: nowrap; }
+.bestiary-drops .bestiary-guaranteed { color: #b4d9b2; }
+.bestiary-rolls { margin-top: 4px; color: var(--book-muted); font-size: 11px; font-weight: 400; }
+.bestiary-rolls summary { width: fit-content; color: #c9dec9; cursor: pointer; }
+.bestiary-rolls ul { margin: 3px 0 0; padding-left: 17px; }
+.bestiary-rolls summary:focus-visible { outline: 2px solid #90d6bf; outline-offset: 2px; }
+.bestiary-rules { margin-top: 9px; color: var(--book-muted); font-size: 11px; }
+@media (max-width: 770px) {
+  .bestiary-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .bestiary-clear { justify-self: start; width: fit-content; }
+  .bestiary-body { grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr); gap: 9px; }
+  .bestiary-detail { padding: 10px; }
+}
+@media (max-width: 555px) {
+  .bestiary-body { grid-template-columns: minmax(0, 1fr); }
+  .bestiary-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: min(29vh, 215px); }
+  .bestiary-filters input, .bestiary-filters select { min-height: 41px; font-size: 16px; }
+  .bestiary-filters .bestiary-field:first-child { grid-column: 1 / -1; }
+  .bestiary-clear { min-height: 34px; justify-self: start; }
+  .bestiary-drops th, .bestiary-drops td { padding-inline: 5px; }
+}

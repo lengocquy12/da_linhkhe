@@ -1,0 +1,479 @@
+/* Keep the login screen in its page frame. Once connected the map fills the viewport. */
+body:has(#field[data-in-game]) { overflow: hidden; }
+.app:has(#field[data-in-game]) { max-width: none; padding: 0; }
+.app:has(#field[data-in-game]) .site-head,
+#field:not([data-in-game]) .field-functions { display: none; }
+.game-panel #field[data-in-game="true"] {
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  --hud-ink: #101926e8;
+  --hud-seam: #635f53;
+  --hud-edge: #9d8961;
+  --hud-inset: 10px;
+  --minimap-width: 138px;
+  --character-width: 210px;
+}
+#field[data-in-game]::after {
+  box-shadow: inset 0 0 70px #10161b70, inset 0 25px 46px -28px #121c22af;
+}
+#field[data-in-game] #scene:focus { outline: 0; }
+#character-hud {
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  background: linear-gradient(115deg,#162d34f7,#101524dd);
+  border-radius: 4px 2px 4px 2px;
+}
+#portrait-opener {
+  width: 40px;
+  height: 47px;
+  border: 1px solid #b09161;
+  background-color: #203438;
+  border-radius: 22px 22px 5px 5px;
+}
+#character-name { font-size: 16px; }
+#rank { line-height: 1.2; }
+.character-vitals { margin-top: 3px; gap: 1px; }
+#character-hud .vital { min-height: 12px; line-height: 10px; border-radius: 3px; }
+#character-hud .hp i { background: linear-gradient(90deg,#872d31,#cf674b); }
+#character-hud .qi i { background: linear-gradient(90deg,#155c76,#359192); }
+#character-hud .xp i { background: linear-gradient(90deg,#704329,#ae7e3c); }
+.field-status .field-quest-actions { max-width: var(--character-width); }
+.field-status #open-journey { font-size: 11px; padding: 6px 8px; min-height: 32px; }
+#map-location {
+  background: linear-gradient(90deg,#1019262b,#101926e8 20%,#101926e8 80%,#1019262b);
+  color: #fff2d2;
+  text-align: center;
+  font: 700 14px/1.4 Cambria,serif;
+  text-shadow: 0 1px 2px black;
+  padding: 2px 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#map-location strong { font-weight: inherit; }
+#open-map { border-radius: 2px; padding: 2px; }
+#settlement-travel:not([hidden]) { top: 28px; width: 32px; height: 32px; border: 1px solid #baa36d; }
+.camera-controls {
+  display: grid;
+  grid-template-columns: 35px 1fr 35px;
+  gap: 2px;
+  margin-top: 3px;
+}
+.camera-controls button {
+  padding: 0;
+  background: var(--hud-ink);
+  border: 1px solid var(--hud-seam);
+  color: #f4d99e;
+  border-radius: 2px;
+  cursor: pointer;
+  font: 700 18px/1 Arial,sans-serif;
+  height: 28px;
+}
+#zoom-default { font: 600 11px/1.1 "Segoe UI",sans-serif; }
+.camera-controls button:disabled { opacity: .6; cursor: default; }
+.camera-controls button:enabled:hover { border-color: #eacc92; }
+.field-functions {
+  position: absolute;
+  z-index: 6;
+  top: var(--hud-inset);
+  right: calc(var(--minimap-width) + var(--hud-inset) + 12px);
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 1px 2px;
+  border-radius: 4px;
+  background: linear-gradient(#1218219c,#0a131b73);
+}
+#profile-shortcuts {
+  border: 0;
+  padding: 0;
+  gap: 3px;
+  background: transparent;
+  box-shadow: none;
+}
+.field-functions > *, #profile-shortcuts button[data-glyph] {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  background: transparent;
+  gap: 2px;
+  width: 47px;
+  min-height: 40px;
+  padding: 1px 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  text-decoration: none;
+  color: #fff4da;
+  font: 600 9px/1.2 "Segoe UI",sans-serif;
+  text-shadow: 0 1px 2px #080e17, 1px 0 3px #080e17, 0 0 6px #080e17;
+  cursor: pointer;
+}
+#profile-shortcuts button[data-glyph] {
+  background: linear-gradient(#24303bc4,#111a27ee);
+  border-color: #86775b;
+  width: 34px;
+  min-width: 34px;
+  min-height: 34px;
+}
+#profile-shortcuts button[data-glyph] > span { display: none; }
+[data-glyph] canvas, .condition canvas {
+  width: 23px;
+  height: 23px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 2px #070b1bba);
+}
+.field-functions > :is(:hover, [aria-expanded="true"]):not(:disabled),
+#profile-shortcuts button[data-glyph]:is(:enabled:hover, [aria-pressed="true"], [aria-expanded="true"]) {
+  background: linear-gradient(#65583ed9,#222c37ed);
+  border-color: #f5d397;
+}
+.field-functions :disabled, #profile-shortcuts button[data-glyph]:disabled { cursor: default; color: #d3cabc; }
+.field-functions :disabled canvas, #profile-shortcuts :disabled canvas { filter: grayscale(.5) brightness(.75); }
+#potion-count {
+  position: absolute;
+  right: 2px;
+  top: 1px;
+  min-width: 13px;
+  border-radius: 2px;
+  background: #101723;
+  color: #ffeabe;
+  font: 700 10px/1.35 "Segoe UI",sans-serif;
+}
+#profile-shortcuts #toggle-functions { display: none; }
+
+/* Four shortcuts point at the same controls and cooldowns as the main HUD. */
+#side-shortcuts {
+  position: absolute;
+  z-index: 6;
+  top: max(145px, calc(50% - 96px));
+  right: calc(var(--hud-inset) + 6px);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+#field:has(#journey-panel:not([hidden]), .field-functions.open) #side-shortcuts { display: none; }
+#side-shortcuts button {
+  display: grid;
+  place-items: center;
+  color: #ffe3ad;
+  cursor: pointer;
+  font: 600 10px/1 "Segoe UI",sans-serif;
+  padding: 0;
+}
+#edit-shortcuts {
+  width: 32px;
+  height: 21px;
+  border: 1px solid #8c805f;
+  border-radius: 4px;
+  background: #101926dc;
+  margin-bottom: 1px;
+}
+.quick-slot { position: relative; gap: 0; border: 0; background: none; }
+.quick-slot > span {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  background: radial-gradient(#314549,#101822 75%);
+  border-radius: 50%;
+  border: 1px solid #d6b77d;
+  outline: 1px solid #151824;
+  box-shadow: 0 2px 6px #070e19a1, inset 0 0 0 2px #0f1723;
+  overflow: hidden;
+}
+.quick-slot .slot-icon, .quick-slot canvas {
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  border-radius: 50%;
+}
+.quick-slot kbd {
+  margin-top: -2px;
+  z-index: 1;
+  color: #ffe9b7;
+  font: 600 9px/11px "Segoe UI",sans-serif;
+  padding: 0 4px;
+  border: 0;
+  background: #101724ee;
+  border-radius: 2px;
+}
+.quick-slot b:not(:empty) {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #080f1aa6;
+  color: white;
+  text-shadow: 0 1px 2px #000;
+  font-size: 11px;
+}
+.quick-slot.quantity b:not(:empty) {
+  inset: 0 -3px auto auto;
+  height: 13px;
+  min-width: 13px;
+  border-radius: 2px;
+  font-size: 9px;
+  background: #101724ee;
+}
+.quick-slot:disabled > span { filter: saturate(.5) brightness(.75); }
+#side-shortcuts .quick-slot:disabled { cursor: default; }
+.quick-slot:is(:hover:enabled,:focus-visible,.aiming) > span, #edit-shortcuts:hover {
+  border-color: #fff2b2;
+  box-shadow: 0 0 7px #ffe190ac;
+}
+#shortcut-editor {
+  width: min(334px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 14px;
+  color: #f7e8c3;
+  background: linear-gradient(140deg,#1d3439,#111c29 70%);
+  border: 1px solid #aa9167;
+  box-shadow: 0 10px 44px #070d16cb;
+  border-radius: 5px;
+}
+#shortcut-editor::backdrop { background: #0a12246b; }
+#shortcut-editor header, #shortcut-editor footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+#shortcut-editor h2 { margin: 0; font: 700 20px Cambria,serif; }
+#shortcut-editor p { margin-block: 8px 13px; font-size: 12px; line-height: 1.45; color: #b1c9c6; }
+#shortcut-fields { display: grid; gap: 7px; margin-bottom: 14px; }
+#shortcut-fields label { display: grid; align-items: center; grid-template-columns: 53px minmax(0,1fr); font-size: 13px; }
+#shortcut-editor :is(button,select) {
+  color: #f8ebcb;
+  font: 600 13px "Segoe UI",sans-serif;
+  min-height: 33px;
+  padding: 5px 9px;
+  border: 1px solid #59716d;
+  border-radius: 3px;
+  background: #192930;
+  cursor: pointer;
+}
+#shortcut-editor button[value="save"] { color: #162326; background: #eed29b; }
+#shortcut-editor button:hover { border-color: #edc786; }
+@media (max-width: 720px) {
+  #side-shortcuts { right: var(--hud-inset); }
+  #shortcut-editor :is(button,select) { min-height: 40px; }
+}
+@media (max-height: 430px) {
+  #side-shortcuts { top: auto; bottom: 64px; gap: 1px; }
+  .quick-slot > span, .quick-slot b:not(:empty) { width: 27px; height: 27px; }
+  .quick-slot.quantity b:not(:empty) { width: auto; }
+  #edit-shortcuts { height: 18px; }
+  .quick-slot kbd { margin-top: -4px; }
+}
+@media (max-height: 375px) {
+  .game-panel #field[data-in-game="true"] { --minimap-width: 111px; --hud-inset: 6px; }
+  #map-location { line-height: 14px; padding-block: 0; font-size: 12px; }
+  #open-map { padding: 0; }
+  #settlement-travel:not([hidden]) { top: 18px; }
+  #field .camera-controls button { height: 22px; }
+  #side-shortcuts { bottom: 56px; }
+}
+#skill-hud .skills {
+  border-radius: 4px;
+  padding: 3px;
+  gap: 2px;
+  background: linear-gradient(#202934ed,#0b111df5);
+  box-shadow: 0 3px 10px #090d1580, inset 0 0 0 1px #34404a;
+}
+#skill-hud .skill {
+  width: 34px;
+  min-height: 34px;
+  grid-template-rows: auto;
+  align-content: center;
+  background: linear-gradient(#182537,#213733);
+  gap: 0;
+  border: 1px solid #645b44;
+  padding: 1px;
+}
+#skill-hud .skill-name {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: max-content;
+  padding: 5px 8px;
+  font: 600 11px/1.2 "Segoe UI",sans-serif;
+  color: #ffedbd;
+  background: #101926fa;
+  border: 1px solid #9d8961;
+  border-radius: 3px;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  #skill-hud .skill:is(:hover,:focus-visible) .skill-name { display: block; }
+  #skill-hud .skill:first-child .skill-name { left: 0; }
+  #skill-hud .skill:last-child .skill-name { right: 0; }
+}
+#skill-hud .cooldown { inset: 1px; height: auto; font-size: 12px; }
+#skill-hud .cooldown.full-health {
+  top: auto;
+  height: 12px;
+  font-size: 8px;
+  color: #d1ffe1;
+  background: #0b251ff2;
+}
+#skill-hud .slot-icon { width: 27px; height: 27px; }
+#skill-hud .skill kbd {
+  top: 0;
+  left: 0;
+  min-width: 11px;
+  font: 700 9px/11px "Segoe UI",sans-serif;
+  background: #101c27e8;
+  color: #ffe3a3;
+  border-color: #776449;
+}
+#skill-hud .skill:disabled { opacity: .78; }
+#skill-hud .skill.empty { background: #101a22; border-style: dashed; border-color: #535643; }
+#skill-hud .skill.empty .slot-icon { background: none; font-size: 20px; }
+#skill-hud .skill:not(:disabled):hover, #skill-hud .skill[aria-pressed="true"] {
+  border-color: #f0cf8e;
+  background: #354442;
+}
+#field .game-chat { background: #0d1725cb; }
+#field .chat-feed { max-height: 80px; }
+#field .chat-toggle { min-height: 28px; }
+#field .target { min-width: min(202px,100%); max-width: 100%; border-color: #a88a66; }
+.target-bar { background: #36262a; border-radius: 1px; height: 5px; margin-top: 4px; }
+#target-fill { display: block; height: 100%; background: linear-gradient(90deg,#b13c35,#f49162); }
+.condition-list {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  max-width: var(--character-width);
+  gap: 3px;
+  pointer-events: auto;
+}
+#target-conditions { justify-content: center; margin: 5px auto 0; }
+.condition {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid #6dc5a8;
+  border-radius: 3px;
+  padding: 1px 4px 1px 1px;
+  background: #122e2cf2;
+  color: #bdffdc;
+  cursor: help;
+  box-shadow: 0 1px 3px #0a1116a3;
+}
+.condition canvas { width: 20px; height: 20px; }
+.condition b { font: 600 11px/1 "Segoe UI",sans-serif; font-variant-numeric: tabular-nums; }
+.condition.harmful { color: #ffd2c1; border-color: #ed7e69; background: #3a1d24ee; }
+.condition[data-condition="burn"] { color: #ffb17a; border-color: #dc7650; }
+.condition[data-condition="poison"] { color: #d6f69a; border-color: #8eba66; background: #223221ee; }
+.condition:is([data-condition="chill"],[data-condition="freeze"]) {
+  color: #d2f7ff;
+  border-color: #80c7e8;
+  background: #1b3342ee;
+}
+.condition:is(:hover,:focus)::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  width: min(212px, 65vw);
+  padding: 7px 10px;
+  background: #111a28fa;
+  border: 1px solid currentColor;
+  box-shadow: 0 3px 10px #0a111678;
+  border-radius: 3px;
+  font: 600 12px/1.4 "Segoe UI",sans-serif;
+  pointer-events: none;
+}
+#target-conditions .condition::after { left: 50%; transform: translateX(-50%); }
+@media (min-width: 960px) {
+  #field .game-chat { position: absolute; left: 0; bottom: 0; }
+  #field .lower-hud:has(.skills.expanded) {
+    grid-template-areas: "chat skills shortcuts";
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  #field .field-combat-status { max-width: min(308px, 100vw - 710px); margin-right: clamp(0px, 1244px - 100vw, 240px); }
+}
+@media (max-width: 959px) {
+  #profile-shortcuts #toggle-functions { display: grid; }
+  #profile-shortcuts button[data-glyph] { width: 36px; min-height: 36px; }
+  #profile-shortcuts #toggle-fullscreen { display: none; }
+  .field-functions { display: none; }
+  .field-functions.open {
+    z-index: 8;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    top: auto;
+    bottom: 68px;
+    right: var(--hud-inset);
+    padding: 6px;
+    border: 1px solid var(--hud-edge);
+    background: #111d2af7;
+  }
+  .field-functions > * { width: 64px; min-height: 46px; font-size: 10px; }
+  #field .lower-hud:has(.skills.expanded) {
+    grid-template-areas: "skills skills" "chat shortcuts";
+    grid-template-columns: minmax(0,1fr) auto;
+  }
+}
+@media (max-width: 720px) {
+  .game-panel #field[data-in-game="true"] {
+    --hud-inset: 6px;
+    --character-width: min(215px, calc(100vw - 130px));
+    --minimap-width: 111px;
+  }
+  #character-hud { padding: 4px; gap: 4px; }
+  #portrait-opener { width: 38px; height: 46px; }
+  #character-name { font-size: 14px; }
+  #character-hud .vital { font-size: 9px; }
+  #rank { font-size: 10px; }
+  #map-location { font-size: 12px; }
+  #settlement-travel:not([hidden]) { top: 22px; width: 32px; height: 32px; }
+  .camera-controls { grid-template-columns: 32px 1fr 32px; }
+  .camera-controls button { height: 32px; }
+  #zoom-default { font-size: 10px; }
+  #field .chat-toggle { min-height: 44px; }
+  #field .lower-hud:has(#chat-body:not([hidden])) {
+    grid-template-areas: "chat chat" "skills skills" ". shortcuts";
+  }
+  #profile-shortcuts button[data-glyph] { width: 39px; min-height: 39px; }
+  #skill-hud .skills { width: min(100%, 176px); }
+  #skill-hud .skills.expanded { width: min(100%, 230px); }
+  #skill-hud .skill { width: 100%; min-height: 38px; }
+  #skill-hud .slot-icon { width: 25px; height: 25px; }
+  .condition canvas { width: 19px; height: 19px; }
+  .condition b { font-size: 10px; }
+  #field .field-overlays { --combat-offset: 115px; }
+  #field:has(#open-journey:not([hidden]), #open-path-choice:not([hidden])) .field-overlays { --combat-offset: 154px; }
+  #field .field-combat-status { max-width: 100%; }
+  .field-tools:has(.dossier:not([hidden])) { grid-template-rows: minmax(0, 1fr); }
+  .field-tools:has(.dossier:not([hidden])) > .field-navigation { display: none; }
+}
+@media (min-width: 365px) and (max-width: 720px) {
+  #skill-hud .skills.expanded { width: min(100%, 376px); grid-template-columns: repeat(9, minmax(0,1fr)); }
+  #skill-hud .skills.expanded [data-skill="basic"] { grid-row: auto; }
+}
+@media (max-height: 530px) and (min-width: 600px) {
+  #field .lower-hud:has(.skills.expanded) {
+    grid-template-areas: "chat skills shortcuts";
+    grid-template-columns: minmax(0,1fr) auto minmax(max-content,1fr);
+  }
+  #field #skill-hud .skills.expanded { display: flex; width: auto; }
+  #field #skill-hud .skills.expanded .skill { width: clamp(31px, calc((100vw - 295px) / 9), 35px); }
+  #field #skill-hud .skills.expanded .slot-icon { width: 26px; height: 26px; }
+  #field .skill-name, #profile-shortcuts span { display: none; }
+  #profile-shortcuts button[data-glyph] { min-width: 32px; width: 34px; min-height: 36px; }
+  #profile-shortcuts button[data-glyph] canvas { width: 26px; height: 26px; }
+  #field .game-chat:has(#chat-body:not([hidden])) { position: absolute; bottom: 58px; left: 0; width: 220px; }
+  #field .game-chat:has(#chat-body[hidden]) #chat-toggle { min-width: 42px; grid-template-columns: auto; }
+  #field .game-chat:has(#chat-body[hidden]) #chat-toggle :is(strong,.chat-caret) { display: none; }
+}

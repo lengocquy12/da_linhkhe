@@ -3,9 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101919">
-  <title>Linh Khê · Cốc Lam Vụ</title>
+  <meta name="theme-color" content="#141f1b">
+  <title>Linh Khê Online · Phàm giới</title>
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/bestiary.css">
+  <link rel="stylesheet" href="/character-panel.css">
+  <link rel="stylesheet" href="/quests.css">
+  <link rel="stylesheet" href="/martial.css">
+  <link rel="stylesheet" href="/linh-lo.css">
+  <link rel="stylesheet" href="/field-hud.css">
   <script src="/game.js" type="module"></script>
 </head>
 <body>
@@ -15,83 +21,256 @@
         <span class="brand-mark" aria-hidden="true">✧</span>
         <div>
           <h1>Linh Khê</h1>
-          <p>Tu tiên đồng hành</p>
+          <p>Phàm giới</p>
         </div>
       </div>
       <a class="tab-link" href="/" target="_blank" rel="noopener">Thêm người chơi <span aria-hidden="true">↗</span></a>
     </header>
 
-    <div class="game-layout">
-      <section class="game-panel" aria-label="Bản đồ Cốc Lam Vụ">
-        <div class="field" id="field">
-          <canvas id="scene" width="1440" height="960" aria-label="Bản đồ chiến đấu"></canvas>
-          <div class="map-label">
-            <span class="map-icon" aria-hidden="true">◇</span>
-            <div><span>VÙNG TU LUYỆN</span><strong>Cốc Lam Vụ</strong></div>
-          </div>
+    <section class="game-panel" aria-label="Thế giới Linh Khê">
+      <div class="field" id="field">
+        <canvas id="scene" width="1440" height="960" tabindex="0" aria-label="Bản đồ chiến đấu"></canvas>
+        <div class="field-status">
+          <section class="character" id="character-hud" aria-label="Chỉ số nhân vật" hidden>
+            <button type="button" class="character-icon" id="portrait-opener" aria-label="Mở hồ sơ nhân vật" title="Mở hồ sơ nhân vật" aria-controls="profile-dialog"><canvas id="profile-portrait" width="56" height="56" aria-hidden="true" hidden></canvas></button>
+            <div class="character-info">
+              <strong id="character-name"></strong>
+              <span id="rank">Luyện Khí · Tầng 1</span>
+              <div class="character-vitals">
+                <div class="vital hp"><i id="hp-fill"></i><span id="hp-text">Sinh lực</span></div>
+                <div class="vital qi"><i id="qi-fill"></i><span id="qi-text">Linh lực</span></div>
+                <div class="vital xp"><i id="xp-fill"></i><span id="xp-text">Tu vi</span></div>
+              </div>
+            </div>
+          </section>
           <span class="connection" id="connection"><i></i> Chưa kết nối</span>
-          <div class="target" id="target" hidden></div>
-          <div class="callout" id="defeat" hidden></div>
-          <div class="entry" id="entry">
-            <form class="join" id="join-form">
-              <span class="crest" aria-hidden="true">✧</span>
-              <h2>Vào Cốc Lam Vụ</h2>
-              <p>Gặp đạo hữu, hợp sức trấn giữ cốc.</p>
-              <label for="name">Đạo danh</label>
-              <input id="name" name="name" required minlength="2" maxlength="20" autocomplete="off" placeholder="Ví dụ Mộc An">
-              <button type="submit">Vào cốc <span aria-hidden="true">→</span></button>
-              <p class="error" id="error" role="status" hidden></p>
-            </form>
+          <div id="player-conditions" class="condition-list" role="group" aria-label="Hiệu ứng trên nhân vật" hidden></div>
+          <div class="field-quest-actions">
+            <button type="button" class="quest-launch" id="open-journey" data-open-journey="journal" aria-controls="journey-panel" aria-expanded="false" hidden><span aria-hidden="true">◇</span><strong id="quest-objective">Nhiệm vụ</strong></button>
+            <button type="button" id="open-path-choice" class="action-button action-primary path-choice-launch" aria-controls="journey-panel" hidden>Chọn đường tu</button>
           </div>
         </div>
-
-        <section class="hud" aria-label="Thông tin và kỹ năng nhân vật">
-          <div class="character">
-            <div class="character-icon" aria-hidden="true"></div>
-            <div class="character-info">
-              <strong id="rank">Luyện Khí · Tầng 1</strong>
-              <div class="vital hp"><i id="hp-fill"></i><span id="hp-text">Sinh lực</span></div>
-              <div class="vital qi"><i id="qi-fill"></i><span id="qi-text">Linh lực</span></div>
-              <div class="vital xp"><i id="xp-fill"></i><span id="xp-text">Tu vi</span></div>
+        <nav class="field-functions" id="field-functions" aria-label="Tiện ích nhanh">
+          <button type="button" data-open-journey="journal" aria-controls="journey-panel" aria-expanded="false" data-glyph="scroll">Nhiệm vụ</button>
+          <button type="button" data-open-journey="workshop" aria-controls="journey-panel" aria-expanded="false" data-glyph="forge">Chế tác</button>
+          <button type="button" data-open-journey="paths" aria-controls="journey-panel" aria-expanded="false" data-glyph="lotus">Đường tu</button>
+          <button type="button" data-open-profile="bestiary" aria-controls="profile-dialog" aria-keyshortcuts="B" title="Bách khoa (B)" data-glyph="book">Bách khoa</button>
+          <button type="button" data-open-journey="community" aria-controls="journey-panel" aria-expanded="false" data-glyph="friends">Đạo hữu</button>
+          <a href="/" target="_blank" rel="noopener" data-glyph="gate" title="Thêm người chơi trong tab mới">Mở phiên</a>
+        </nav>
+        <nav id="side-shortcuts" aria-label="Phím tắt bên phải" hidden>
+          <button type="button" id="edit-shortcuts" title="Chỉnh phím tắt" aria-label="Chỉnh phím tắt" aria-haspopup="dialog" aria-controls="shortcut-editor">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M1 4h4m3 0h7M1 12h7m3 0h4"/><circle cx="6" cy="4" r="2"/><circle cx="10" cy="12" r="2"/>
+            </svg>
+          </button>
+        </nav>
+        <div class="field-tools">
+          <section class="field-navigation" id="field-navigation" aria-label="Bản đồ nhỏ" hidden>
+            <p id="map-location"><strong id="region-name">Lam Vụ Thôn</strong><span id="field-location" class="visually-hidden">Phàm giới</span></p>
+            <button type="button" id="open-map" data-open-journey="world" aria-label="Bản đồ vùng" aria-describedby="map-location" aria-controls="journey-panel" aria-expanded="false" title="Bản đồ vùng">
+              <canvas id="minimap" width="272" height="141" aria-hidden="true"></canvas>
+              <span class="map-stamp" aria-hidden="true"><span class="hud-icon icon-map"></span></span>
+            </button>
+            <button type="button" id="settlement-travel" aria-label="Về khu an toàn" hidden><span class="hud-icon icon-settlement" aria-hidden="true"></span></button>
+            <div class="camera-controls" role="group" aria-label="Góc nhìn">
+              <button type="button" id="zoom-out" aria-label="Thu nhỏ để nhìn rộng hơn" title="Thu nhỏ">−</button>
+              <button type="button" id="zoom-default" title="Về góc nhìn mặc định" aria-label="Về góc nhìn mặc định">Rộng</button>
+              <button type="button" id="zoom-in" aria-label="Phóng to" title="Phóng to">+</button>
+            </div>
+          </section>
+          <aside class="side-card dossier" id="journey-panel" aria-labelledby="journey-title" hidden>
+            <header class="journey-head">
+              <h2 id="journey-title">Hành trình</h2>
+              <button type="button" id="close-journey" aria-label="Đóng bảng">×</button>
+            </header>
+            <div class="dossier-tabs" role="tablist" aria-label="Hành trình">
+              <button type="button" id="tab-journal" role="tab" aria-controls="panel-journal" aria-selected="true" data-panel="journal">Nhiệm vụ</button>
+              <button type="button" id="tab-workshop" role="tab" aria-controls="panel-workshop" aria-selected="false" tabindex="-1" data-panel="workshop">Chế tác</button>
+              <button type="button" id="tab-paths" role="tab" aria-controls="panel-paths" aria-selected="false" tabindex="-1" data-panel="paths">Đường tu</button>
+              <button type="button" id="tab-world" role="tab" aria-controls="panel-world" aria-selected="false" tabindex="-1" data-panel="world">Bản đồ vùng</button>
+              <button type="button" id="tab-community" role="tab" aria-controls="panel-community" aria-selected="false" tabindex="-1" data-panel="community">Đạo hữu</button>
+            </div>
+            <div id="panel-journal" class="dossier-body" role="tabpanel" aria-labelledby="tab-journal"></div>
+            <div id="journal-actions" class="journal-actions" hidden></div>
+            <div id="panel-workshop" class="dossier-body" role="tabpanel" aria-labelledby="tab-workshop" hidden></div>
+            <div id="panel-paths" class="dossier-body" role="tabpanel" aria-labelledby="tab-paths" hidden></div>
+            <div id="panel-world" class="dossier-body" role="tabpanel" aria-labelledby="tab-world" hidden></div>
+            <p class="teleport-feedback" id="teleport-feedback" role="status" hidden></p>
+            <div id="panel-teleport" class="dossier-body teleport-map" role="region" aria-labelledby="journey-title" hidden></div>
+            <section id="panel-community" class="dossier-body community" role="tabpanel" aria-labelledby="tab-community" hidden>
+              <div class="card-head"><h3>Đạo hữu trong vùng</h3><span id="player-count">0</span></div>
+              <ul class="players" id="players"><li class="muted">Chưa có kết nối</li></ul>
+              <details>
+                <summary>Hoạt động</summary>
+                <ul class="feed" id="feed"><li class="muted">Vào game để xem hoạt động.</li></ul>
+              </details>
+              <p class="activity-preview" id="activity-preview">Chưa có hoạt động.</p>
+            </section>
+            <div class="dossier-footer">
+              <label class="pixel-quality" for="pixel-quality">Đồ họa pixel
+                <select id="pixel-quality">
+                  <option value="economy">Tiết kiệm</option>
+                  <option value="balanced" selected>Cân bằng</option>
+                  <option value="sharp">Sắc nét</option>
+                </select>
+              </label>
+            </div>
+          </aside>
+        </div>
+        <div class="callout" id="defeat" hidden></div>
+        <div class="field-overlays">
+          <div class="field-combat-status">
+            <div class="target" id="target" hidden>
+              <strong id="target-health"></strong>
+              <div class="target-bar"><i id="target-fill"></i></div>
+              <span id="target-intent" hidden></span>
+              <div id="target-conditions" class="condition-list" role="group" aria-label="Hiệu ứng trên mục tiêu" hidden></div>
+            </div>
+            <section class="world-boss-band" id="world-boss" aria-label="Boss đang giao chiến" hidden>
+              <header><strong id="world-boss-name"></strong><span id="world-boss-phase"></span></header>
+              <div class="world-boss-hp"><i id="world-boss-hp"></i><span id="world-boss-health"></span></div>
+            </section>
+            <div class="trial-band" id="trial-band" hidden>
+              <p id="trial-hint" hidden></p>
+              <strong id="trial-name"></strong><span id="trial-timer"></span>
+              <button type="button" id="leave-trial">Rời ải</button>
+            </div>
+            <div class="field-feedback" id="field-feedback" role="status" hidden><span></span></div>
+          </div>
+          <div class="field-controls">
+            <div class="field-prompts">
+              <div class="skill-aim" id="skill-aim" hidden>
+                <span id="skill-aim-label" role="status"></span>
+                <button type="button" class="action-button" id="skill-aim-self" hidden>Dùng lên mình</button>
+                <button type="button" class="action-button" id="cancel-skill-aim">Hủy ngắm</button>
+              </div>
+              <div class="field-interact" id="field-interact" hidden>
+                <div class="walking-guide" id="walking-guide" hidden>
+                  <p id="walking-status" role="status"></p>
+                  <button type="button" id="cancel-walking">Dừng</button>
+                </div>
+                <button type="button" id="interact" hidden><kbd>E</kbd><span> Tương tác</span></button>
+              </div>
+              <section class="dialogue" id="dialogue" aria-label="Hội thoại" role="status" hidden>
+                <header><strong id="dialogue-speaker"></strong><button type="button" id="dismiss-dialogue" aria-label="Đóng hội thoại">×</button></header>
+                <p id="dialogue-text"></p>
+                <div class="dialogue-choices" id="dialogue-choices" hidden></div>
+              </section>
+            </div>
+            <div class="lower-hud">
+              <section class="game-chat" id="game-chat" aria-label="Trò chuyện" hidden>
+                <button type="button" class="chat-toggle" id="chat-toggle" aria-controls="chat-body" aria-expanded="false" aria-label="Trò chuyện" title="Trò chuyện"><span class="hud-icon icon-chat" aria-hidden="true"></span><strong>Trò chuyện</strong><span class="chat-caret" aria-hidden="true"></span></button>
+                <div id="chat-body" class="chat-body" hidden>
+                  <div class="chat-channels" role="group" aria-label="Kênh trò chuyện">
+                    <button type="button" data-chat-channel="region" aria-pressed="true">Kênh vùng</button>
+                    <button type="button" data-chat-channel="system" aria-pressed="false">Hệ thống</button>
+                  </div>
+                  <ul class="chat-feed" id="chat-feed" role="log" aria-label="Tin nhắn" aria-live="polite"></ul>
+                  <form class="chat-form" id="chat-form">
+                  <input id="chat-input" type="text" maxlength="512" autocomplete="off" aria-label="Tin nhắn vùng" placeholder="Nhắn trong vùng…">
+                    <button type="submit" id="chat-send" aria-label="Gửi tin nhắn" title="Gửi tin nhắn"><span class="hud-icon icon-send" aria-hidden="true"></span></button>
+                  </form>
+                  <p class="chat-status" id="chat-status" role="status"></p>
+                </div>
+              </section>
+              <section class="skill-hud" id="skill-hud" aria-label="Kỹ năng chiến đấu" hidden>
+                <p id="divine-cue" class="divine-cue" hidden></p>
+                <div class="skills" aria-label="Đánh thường và kỹ năng">
+                  <button type="button" class="skill" data-skill="basic" aria-keyshortcuts="Space" disabled title="Đánh thường">
+                    <span class="slot-icon basic" aria-hidden="true">〆</span><span class="skill-name">Đánh thường</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="strike" aria-keyshortcuts="1" disabled title="Lạc Diệp · Đòn kiếm tầm gần">
+                    <kbd aria-hidden="true">1</kbd><span class="slot-icon strike" aria-hidden="true">╱</span><span class="skill-name">Lạc Diệp</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="pulse" aria-keyshortcuts="2" disabled title="Tụ Khí Chưởng">
+                    <kbd aria-hidden="true">2</kbd><span class="slot-icon pulse" aria-hidden="true">✷</span><span class="skill-name">Tụ Khí Chưởng</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="heal" aria-keyshortcuts="3" disabled title="Dưỡng Tức · Hồi sinh lực">
+                    <kbd aria-hidden="true">3</kbd><span class="slot-icon heal" aria-hidden="true">✚</span><span class="skill-name">Dưỡng Tức</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="aux" aria-keyshortcuts="4" disabled hidden title="Ô kỹ năng 4">
+                    <kbd aria-hidden="true">4</kbd><span class="slot-icon aux" aria-hidden="true">◇</span><span class="skill-name">Ô trống</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="slot5" aria-keyshortcuts="5" disabled hidden title="Ô kỹ năng 5">
+                    <kbd aria-hidden="true">5</kbd><span class="slot-icon aux" aria-hidden="true">◇</span><span class="skill-name">Ô trống</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="slot6" aria-keyshortcuts="6" disabled hidden title="Ô kỹ năng 6">
+                    <kbd aria-hidden="true">6</kbd><span class="slot-icon aux" aria-hidden="true">◇</span><span class="skill-name">Ô trống</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="slot7" aria-keyshortcuts="7" disabled hidden title="Ô kỹ năng 7">
+                    <kbd aria-hidden="true">7</kbd><span class="slot-icon aux" aria-hidden="true">◇</span><span class="skill-name">Ô trống</span><b class="cooldown" hidden></b>
+                  </button>
+                  <button type="button" class="skill" data-skill="slot8" aria-keyshortcuts="8" disabled hidden title="Ô kỹ năng 8">
+                    <kbd aria-hidden="true">8</kbd><span class="slot-icon aux" aria-hidden="true">◇</span><span class="skill-name">Ô trống</span><b class="cooldown" hidden></b>
+                  </button>
+                </div>
+              </section>
+              <nav class="profile-shortcuts" id="profile-shortcuts" aria-label="Chức năng trong game" hidden>
+                <button type="button" id="quick-potion" data-glyph="potion" aria-label="Dùng Hộ Mạch Đan" disabled><b id="potion-count">0</b><span>Hồi máu</span></button>
+                <button type="button" data-open-profile="character" title="Nhân vật (C)" aria-controls="profile-dialog" aria-keyshortcuts="C" disabled data-glyph="hero"><span>Nhân vật</span></button>
+                <button type="button" data-open-profile="bag" title="Túi đồ (I)" aria-controls="profile-dialog" aria-keyshortcuts="I" disabled data-glyph="bag"><span>Túi đồ</span></button>
+                <button type="button" data-open-profile="skills" title="Kỹ năng (K)" aria-controls="profile-dialog" aria-keyshortcuts="K" disabled data-glyph="sword"><span>Kỹ năng</span></button>
+                <button type="button" id="toggle-fullscreen" title="Toàn màn hình" aria-label="Toàn màn hình" aria-pressed="false" data-glyph="screen"><span>Toàn màn</span></button>
+                <button type="button" id="toggle-functions" aria-label="Tiện ích nhanh" aria-controls="field-functions" aria-expanded="false" data-glyph="grid"><span>Thêm</span></button>
+              </nav>
             </div>
           </div>
-          <div class="skills" aria-label="Kỹ năng">
-            <button type="button" class="skill" data-skill="strike" disabled title="Lạc Diệp · Đòn kiếm tầm gần">
-              <span class="slot-icon strike" aria-hidden="true">╱</span><kbd>1</kbd><span>Lạc Diệp</span><b class="cooldown" hidden></b>
-            </button>
-            <button type="button" class="skill" data-skill="pulse" disabled title="Tinh Xuyên · Đòn tầm xa lan vùng">
-              <span class="slot-icon pulse" aria-hidden="true">✷</span><kbd>2</kbd><span>Tinh Xuyên</span><b class="cooldown" hidden></b>
-            </button>
-            <button type="button" class="skill" data-skill="heal" disabled title="Dưỡng Tức · Hồi sinh lực">
-              <span class="slot-icon heal" aria-hidden="true">✚</span><kbd>3</kbd><span>Dưỡng Tức</span><b class="cooldown" hidden></b>
-            </button>
+        </div>
+        <div class="entry" id="entry">
+          <div class="join">
+            <span class="crest" aria-hidden="true">✧</span>
+            <h2>Tới Lam Vụ Thôn</h2>
+            <p>Theo dòng linh mạch, bắt đầu tu hành ở Phàm giới.</p>
+            <div class="saved-character" id="saved-character" hidden>
+              <label for="saved-profile">Nhân vật đã lưu</label>
+              <div>
+                <select id="saved-profile"></select>
+                <button type="button" id="resume">Tiếp tục</button>
+              </div>
+            </div>
+            <form id="join-form">
+              <label for="name">Đạo danh mới</label>
+              <input id="name" name="name" required minlength="2" maxlength="20" autocomplete="off" placeholder="Ví dụ Mộc An">
+              <button type="submit">Bắt đầu tu hành <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="error" id="error" role="status" hidden></p>
           </div>
-        </section>
-        <p class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc chạm đất để di chuyển <span>·</span> Chọn quái rồi dùng <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></p>
-      </section>
+        </div>
+      </div>
 
-      <aside class="sidebar" aria-label="Thông tin phòng">
-        <section class="side-card map-card">
-          <div class="card-head"><h2>Bản đồ nhỏ</h2></div>
-          <canvas id="minimap" width="224" height="135" aria-label="Vị trí trong Cốc Lam Vụ"></canvas>
-        </section>
-        <section class="side-card mission">
-          <p class="eyebrow">NHIỆM VỤ</p>
-          <h2>Trấn cốc</h2>
-          <p>Hạ 5 quái trong Cốc Lam Vụ. Đạo hữu cùng gây sát thương đều nhận kinh nghiệm.</p>
-          <div class="quest-meta"><span id="progress-text">0 / 5 đã hạ</span><span id="essence">0 tinh phách</span></div>
-          <div class="quest-bar"><i id="progress-fill"></i></div>
-        </section>
-        <section class="side-card">
-          <div class="card-head"><h2>Đạo hữu</h2><span id="player-count">0</span></div>
-          <ul class="players" id="players"><li class="muted">Chưa có kết nối</li></ul>
-        </section>
-        <section class="side-card">
-          <div class="card-head"><h2>Nhật ký</h2></div>
-          <ul class="feed" id="feed"><li class="muted">Vào cốc để xem hoạt động.</li></ul>
-        </section>
-      </aside>
-    </div>
+    </section>
   </main>
+  <dialog id="shortcut-editor" aria-labelledby="shortcut-title">
+    <form method="dialog">
+      <header>
+        <h2 id="shortcut-title">Phím tắt bên phải</h2>
+        <button value="cancel" aria-label="Đóng bảng phím tắt" formnovalidate>×</button>
+      </header>
+      <p>Chọn ô kỹ năng hoặc chức năng cho từng phím. Khi đổi chiêu trên thanh dưới, phím tắt cũng đổi theo.</p>
+      <div id="shortcut-fields"></div>
+      <footer>
+        <button type="button" id="shortcut-defaults">Mặc định</button>
+        <button value="save">Lưu phím tắt</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <header class="profile-header">
+      <h2 id="profile-title">Nhân vật</h2>
+      <button type="button" class="profile-close" id="profile-close" aria-label="Đóng bảng">×</button>
+    </header>
+    <div class="profile-tablist" role="tablist" aria-label="Bảng trong game">
+      <button type="button" id="tab-character" role="tab" data-profile-tab="character" aria-controls="panel-character" aria-selected="true">Nhân vật</button>
+      <button type="button" id="tab-bag" role="tab" data-profile-tab="bag" aria-controls="panel-bag" aria-selected="false" tabindex="-1">Túi đồ</button>
+      <button type="button" id="tab-skills" role="tab" data-profile-tab="skills" aria-controls="panel-skills" aria-selected="false" tabindex="-1">Kỹ năng</button>
+      <button type="button" id="tab-bestiary" role="tab" data-profile-tab="bestiary" aria-controls="panel-bestiary" aria-selected="false" tabindex="-1">Bách khoa</button>
+    </div>
+    <p id="profile-connection" role="status" hidden>Mất kết nối · Đang đồng bộ lại nhân vật…</p>
+    <section class="profile-panel" id="panel-character" role="tabpanel" aria-labelledby="tab-character">Đang tải nhân vật…</section>
+    <section class="profile-panel" id="panel-bag" role="tabpanel" aria-labelledby="tab-bag" hidden></section>
+    <section class="profile-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" hidden></section>
+    <section class="profile-panel" id="panel-bestiary" role="tabpanel" aria-labelledby="tab-bestiary" hidden></section>
+  </dialog>
 </body>
 </html>

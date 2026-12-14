@@ -1,6 +1,6 @@
 # Bản đồ Linh Khê từ Luyện Khí đến Nguyên Anh
 
-Tuyến mở đầu đi từ cốc trồng thuốc qua thành hoa tiêu, xóm ven đê, thành giữ cửa nước rồi ra cảng lưu dân. Mỗi vùng có nơi nghỉ, làng hoặc thành, và một bãi săn có đường vòng để đi chính tuyến. Cốc Lam Vụ là vùng đầu của tuyến. Bốn vùng tiếp theo mở theo năm hồi đã có. [Cốt truyện Linh Khê Online](../../COT-TRUYEN.md)
+Tuyến mở đầu đi từ cốc trồng thuốc qua thành hoa tiêu, xóm ven đê, thành giữ cửa nước rồi ra cảng lưu dân. Mỗi vùng có nơi nghỉ, làng hoặc thành, và một bãi săn có đường vòng để đi chính tuyến. Cốc Lam Vụ là vùng đầu của tuyến. Bốn vùng tiếp theo mở theo năm hồi đã có. [Cốt truyện Linh Khê Online](../../COT-TRUYEN.md) · [Toàn tuyến cảnh giới Phàm giới](../../CANH-GIOI-PHAM-GIOI.md)
 
 | Cảnh giới khi vào | Vùng | Khu dân cư và nơi nghỉ | Điều kiện mở đường tiếp |
 | --- | --- | --- | --- |

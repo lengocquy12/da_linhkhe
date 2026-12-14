@@ -59,6 +59,10 @@ Sáng hôm sau, trận pháp ghi nhận Linh Khê có người. Dòng nước tr
 
 Ở đoạn cuối, ống đồng nghe được ba tiếng gõ từ một tọa độ trống khác. Bên kia gửi kèm một tín hiệu mà hoa tiêu trong đoàn từng ghi dưới tên **Địa Cầu**. Đó là điểm mở cho mùa sau. Mùa đầu đã giải quyết xong lựa chọn cứu Linh Khê và bến sơ tán.
 
+## Dấu vết sau Phàm giới
+
+Tuyến mở rộng của Phàm giới có hai dấu vết ngoài mùa đầu. Tên Phi Thăng Điện hiện sau Kiếp Phi Thăng. Một cổ giản rách từng nhắc tới Thần Phần Vực. Xem nguồn và cách đưa hai chi tiết vào truyện ở [hồ sơ cảnh giới](CANH-GIOI-PHAM-GIOI.md#dấu-vết-tiên-giới-và-thần-giới).
+
 ## Hồi I đưa vào bản game hiện tại
 
 | Chặng | Nhiệm vụ chính | Kết quả trong truyện |
@@ -69,7 +73,37 @@ Sáng hôm sau, trận pháp ghi nhận Linh Khê có người. Dòng nước tr
 
 [Nhiệm vụ, tu vi và phần thưởng của từng chặng](HE-THONG-TU-LUYEN.md#vòng-chơi-đầu-tiên-ở-cốc-lam-vụ) dùng sáu nhiệm vụ chính để dẫn tới Thử Mạch. [Dàn nhân vật, quái và boss đầu tiên](THIET-KE-NHAN-VAT.md) quy định vai trò, hình dáng và tín hiệu chiến đấu ở Cốc Lam Vụ.
 
-Bản demo đã có Cốc Lam Vụ, vòng nghỉ, hai loài quái, ba kỹ năng và chiến đấu đồng bộ. NPC, van, quái tinh anh, đầu đàn và tiến độ nhiệm vụ là phần sẽ triển khai. Nhiều người có thể cùng góp công vào một sự kiện và mỗi người lưu riêng cờ tiến độ của mình.
+Bản chơi thử đưa sáu nhiệm vụ này vào Cốc Lam Vụ. Người chơi gặp Mộc Tầm, dẫn Thợ Nêm về vòng nghỉ, luyện đan hoặc rèn kiếm, mở van và đối đầu Hàm Tỏa Sương Lang trước Thử Mạch. Người chơi ở cùng vùng có thể góp sức đánh chung, với cờ nhiệm vụ lưu riêng theo nhân vật.
+
+## Hồi II đưa vào bản game hiện tại
+
+| Nhiệm vụ | Việc làm và kết quả |
+| --- | --- |
+| **Ba bia dưới trời sao** | Trao thẻ cho Lam Độ, dò ba vạch ngắm và tìm lại tọa độ Linh Khê. |
+| **Sổ xả Thủy Lục** | Nối tuyến qua bãi đá, hạ Thủ Lục Thạch Khôi trong trận cá nhân và đem sổ về. Sổ cho thấy tuyến xả dự phòng đi qua bến sơ tán. |
+| **Hồi báo từ bến sơ tán** | Đánh tín hiệu cho thuyền hoặc gia cố bến. Chờ hồi báo rồi gặp Lam Độ để hoàn thành chính tuyến. Đài Quan Lôi mở ba nhịp Thiên Kiếp Kim Đan. |
+
+Lời hoa tiêu dẫn chi tiết Huyền Hoàng Châu của Ninh Thành từ *Tạo Hóa Chi Môn* theo hồ sơ nguồn ở trên. Ba vạch ngắm, Thủy Lục Các và lựa chọn sơ tán là tình tiết của Linh Khê. Hai nhánh sơ tán đều hoàn thành độc lập và dẫn tới cùng mốc đột phá.
+
+## Hồi III đưa vào bản game hiện tại
+
+Mộc Tầm cùng người chơi đo ba tín hiệu ở giếng làng, nhà bệnh và bến xóm. Hai cọc có lẫy tự giữ để một người làm lần lượt. Khi thử xả, Đăng Tâm Mộc Ảnh vùng dậy trong luống ngập. Kết quả của lượt thử cho Mộc Tầm quyền tự ghi tên đầu tiên vào sổ dân sinh. Tạ Vọng thừa nhận có người ngoài sổ và đưa ra tám điều khóa đường sửa cửa xả.
+
+Ba nhịp nước ở Đài Kết Anh lấy lại tín hiệu Giếng, Hiên và Thuyền của Thôn Phàm Đăng. Hành trình Kim Đan giữ đường qua phiên thử Vực Cửu Triều và cứu thuyền ở Hải Trạm trước khi vượt ải.
+
+Hồi này giữ tiền đề phàm căn và cách nghiên cứu khai mạch của Mạc Vô Kỵ theo hồ sơ *Bất Hủ Phàm Nhân* ở trên. Phép đo, tên trong sổ, Đăng Tâm Mộc Ảnh và ba nhịp Kết Anh là nội dung Linh Khê.
+
+## Hồi IV đưa vào bản game hiện tại
+
+Tại Ngoại Hải Thạch Than, Độ Phù đối chiếu đèn ngoài rạn với bản chia nước đã lấy từ Vực Cửu Triều. Trên mặt nước có hai bóng đèn nhưng chỉ một chuỗi tiếng gõ đến từ bờ thật. Người chơi để Nguyên Anh bám cọc, giữ tín hiệu khi đổi bờ, đọc hai dấu còn tiếng vọng rồi mang bản đồ qua Thạch Than Hải Vệ về cho Độ Phù.
+
+Đài Thần Thức dùng lại dấu neo và nhịp trễ trước khi mở đường vào Ẩn Vụ. Cảnh giới và trật tự bản đồ theo hồ sơ Phàm giới. Độ Phù, cơ chế phản chiếu ngoài rạn và các lượt đọ sức cá nhân là nội dung Linh Khê. [Cảnh giới Phàm giới](CANH-GIOI-PHAM-GIOI.md)
+
+## Đoạn kết Phàm giới trong bản chơi
+
+Bản đồ của Độ Phù chỉ tới Ẩn Vụ Linh Khê, nơi Thanh Khê giúp đọc đường mạch dưới ảnh nước. An Kỳ dùng chính nhịp ấy để tìm cách giữ hai cửa Vô Khích. Tại Hợp Lưu Sơn, Giản Tịch đưa nước qua từng nhãn để kiểm độ bền của phương án chia áp. Nguyên Viễn đem kết quả đó áp lên nền đàn ở Thiên Môn. Lâm Chấn dựa vào hai trụ ở Lôi Tế Phong để giữ lối khô cho lượt kiếp cuối.
+
+Bản game giữ các cảnh giới và dấu vết Phi Thăng Điện, Thần Phần Vực theo hồ sơ nguồn của *Thiếu Gia Bị Bỏ Rơi*. Tên NPC, cơ quan, boss của tuyến chơi, dấu thật giả và các bài kiếp năm vùng là nội dung Linh Khê. [Nguồn Phàm giới](CANH-GIOI-PHAM-GIOI.md)
 
 ## Nguồn và phạm vi đối chiếu
 

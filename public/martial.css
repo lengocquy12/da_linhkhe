@@ -1,0 +1,79 @@
+.martial-panel { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.martial-section { min-width: 0; }
+.martial-equipped { grid-column: 1 / -1; }
+.martial-variants { grid-column: 1 / -1; }
+.martial-heading { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; }
+.martial-jump { display: none; }
+.martial-rule { margin-top: 7px; color: #c0cfbd; font-size: 13px; }
+.martial-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.martial-slot { display: grid; min-width: 0; align-content: start; gap: 5px; padding: 7px; background: #1b2921; border: 1px solid #42594a; border-radius: 4px; }
+.martial-slot strong { font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.martial-slot-label { display: flex; align-items: center; gap: 5px; color: #e2cc99; font-size: 11px; }
+.martial-slot .profile-skill-icon { width: 29px; height: 29px; font-size: 17px; }
+.martial-slot[data-martial-slot="passive"] { grid-column: 1 / -1; grid-template-columns: auto 1fr auto; align-items: center; background: #29302a; border-color: #6d7055; }
+.martial-slot .action-button { min-height: 28px; font-size: 11px; }
+.martial-list { display: grid; gap: 7px; margin-top: 8px; }
+.martial-entry { display: grid; min-width: 0; gap: 5px; padding: 9px 10px; background: #213128; border: 1px solid #4b6150; border-radius: 4px; }
+.martial-entry[data-learned="false"] { border-color: #455147; background: #1b2820; }
+.martial-entry[data-manual-state="active"] { border-color: #b19a60; }
+.martial-entry[data-variant-state="active"] { border-color: #b19a60; }
+.martial-entry h4 { margin: 0; color: #f2e4bf; font: 700 17px/1.2 Cambria, "Times New Roman", serif; overflow-wrap: anywhere; }
+.martial-entry-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: center; }
+.martial-status { color: #d3bf8e; font-size: 12px; }
+.martial-entry[data-learned="false"] .martial-status { color: #b1bdac; }
+.martial-description, .martial-source { font-size: 13px; overflow-wrap: anywhere; }
+.martial-description { color: #c7d5c6; }
+.martial-source { color: #bbcaac; border-top: 1px solid #42594b; padding-top: 5px; }
+.martial-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.martial-actions .action-button { min-width: 35px; min-height: 31px; }
+.martial-actions .action-button:disabled { color: #e5d3a4; border-color: #a18e5a; background: #3e442d; }
+.martial-detail { border-top: 1px solid #42594b; margin-top: 3px; color: #c7d5c6; }
+.martial-detail summary { min-height: 29px; padding-block: 5px; cursor: pointer; font-size: 13px; }
+.martial-detail .profile-skill-footer { margin-top: 5px; }
+.skills .skill > kbd { position: absolute; z-index: 1; top: 3px; left: 3px; padding-inline: 1px; min-width: 13px; font-size: 9px; line-height: 1.25; }
+.slot-icon.aux:not([data-skill-icon]) { background-color: #4a463e; color: #f2d8a3; }
+.martial-slot[data-martial-slot="divine"], .skill-divine { border-color: #766344; background: #312b24; }
+.skill-divine[data-ready="true"] { border-color: #dfbe74; box-shadow: inset 0 -2px #a96d48; color: #fff1c0; }
+.divine-cue { max-width: 225px; min-width: 0; color: #d1bc8e; font-size: 12px; line-height: 1.35; }
+.divine-cue[data-ready="true"] { color: #ffe1a3; }
+.martial-transmission { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; }
+.skill[aria-pressed="true"] { border-color: #e4c57d; background: #46432f; }
+.skill[data-recast="true"] { border-color: #95d8b5; box-shadow: inset 0 0 0 1px #95d8b5; }
+#scene.aiming { cursor: crosshair; }
+.skill-aim {
+  position: absolute;
+  z-index: 6;
+  inset: auto auto 57px 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 22px);
+  padding: 4px 6px 4px 10px;
+  border: 1px solid #af965d;
+  border-radius: 4px;
+  color: #f0e3be;
+  background: #20291ff7;
+  font-size: 12px;
+}
+.skill-aim button { flex: none; min-height: 35px; }
+.skill-aim[data-mode="ally"] { flex-wrap: wrap; justify-content: flex-end; }
+.skill-aim[data-mode="ally"] span { margin-right: auto; }
+.field:has(.skill-aim:not([hidden])) .field-interact { visibility: hidden; }
+
+@media (max-width: 720px) {
+  .martial-panel { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .martial-heading .martial-jump { display: inline-block; }
+  .martial-panel .action-button, .skill-aim button { min-height: 44px; }
+  .martial-actions .action-button { min-width: 44px; }
+  .profile-dialog:has(#panel-skills:not([hidden])) .profile-close { min-width: 44px; min-height: 44px; }
+  .martial-slot { padding: 5px; }
+  .martial-slot .action-button { padding-inline: 3px; white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 420px) {
+  .martial-tray { gap: 4px; }
+  .martial-slot strong { font-size: 11px; }
+  .martial-slot-label { gap: 2px; }
+}

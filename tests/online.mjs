@@ -75,12 +75,21 @@ try {
   const viewMai = await watchMai(s => s.players.length === 2);
   assert.deepEqual(viewAn.players.map(p => p.name).sort(), ['An', 'Mai']);
   assert.deepEqual(viewMai.players.map(p => p.id).sort(), [an.id, mai.id].sort());
+  assert.equal(viewAn.map.id, 'lam-vu-thon');
+  assert.equal(viewAn.monsters.length, 0);
+  for (const member of [an, mai]) {
+    const response = await post('/api/input', { seq: 1, action: 'travel', target: 'coc-lam-vu' }, member.token);
+    assert.equal(response.statusCode, 204);
+    response.resume();
+  }
+  const hunt = await watchAn(s => s.map.id === 'coc-lam-vu' && s.players.length === 2);
+  await watchMai(s => s.map.id === 'coc-lam-vu' && s.players.length === 2);
 
-  const atStart = viewAn.players.find(p => p.id === an.id);
-  const target = viewAn.monsters.reduce((nearest, m) =>
+  const atStart = hunt.players.find(p => p.id === an.id);
+  const target = hunt.monsters.reduce((nearest, m) =>
     !nearest || Math.hypot(m.x - atStart.x, m.y - atStart.y) <
         Math.hypot(nearest.x - atStart.x, nearest.y - atStart.y) ? m : nearest, null);
-  const moved = await post('/api/input', { seq: 1, destination: { x: target.x, y: target.y } }, an.token);
+  const moved = await post('/api/input', { seq: 2, destination: { x: target.x, y: target.y } }, an.token);
   assert.equal(moved.statusCode, 204);
   moved.resume();
   await watchMai(s => s.players.some(p => p.id === an.id && Math.hypot(p.x - atStart.x, p.y - atStart.y) > 8));
@@ -91,7 +100,7 @@ try {
     return monster && Math.hypot(player.x - monster.x, player.y - monster.y) <= 80 &&
       Math.hypot(player.x - safe.x, player.y - safe.y) > safe.radius + 2;
   });
-  const cast = await post('/api/input', { seq: 2, skill: 'strike', target: target.id }, an.token);
+  const cast = await post('/api/input', { seq: 3, skill: 'strike', target: target.id }, an.token);
   assert.equal(cast.statusCode, 204);
   cast.resume();
   const hit = await watchMai(s => s.monsters.some(m => m.id === target.id && m.hp < target.hp));

@@ -1,15 +1,19 @@
 # Linh Khê Online · Thiết kế nhân vật và sinh vật
 
+Trong bản hoàn thiện Phàm giới, các họ quái có sprite và chuyển động riêng. Hồ sơ dưới đây giữ phần vai trò, dấu hiệu và đặc điểm dùng để đối chiếu. Xem [giao tranh thực tế](docs/chien-dau/PHAM-GIOI-GIAO-TRAN.md) để tra đòn boss và nguyên liệu chuyển thể.
+
 Bộ đầu tiên phục vụ [sáu nhiệm vụ Cốc Lam Vụ](HE-THONG-TU-LUYEN.md#vòng-chơi-đầu-tiên-ở-cốc-lam-vụ). Tạo hình dựa trên nghề giữ mạch, đồ nghề bằng đồng, cấu trúc cửa nước và đời sống ở bãi thuốc. Mỗi nhân vật cần đọc được nghề, hành vi và hướng nhìn từ góc camera của game. Trạng thái đang dùng và trạng thái thiết kế được ghi riêng ở từng mẫu.
 
 ## Người chơi và NPC
 
+Khi làm [UI-01](docs/ba/LO-TRINH-PHAT-TRIEN.md), đối chiếu [ảnh mẫu](docs/images/thiet-ke.png) với Vãn Triều và sáu đường tu của Linh Khê. Dùng [mã NPC trong atlas](public/actor-art.mjs) và [dữ liệu nhiệm vụ](campaign-data.mjs) để nối đúng nhân vật.
+
 | Mẫu | Hình dáng và chi tiết nhận diện | Vai trò trong game | Trạng thái |
 | --- | --- | --- | --- |
-| **Vãn Triều** · `van_trieu` | Ống đồng bên hông, kiếm chẻ mũi, ủng thợ nước. Khi đo mạch, dừng chân và đưa ống đồng ngang ngực. | Mẫu người giữ mạch tập sự. Chiêu thức hiện tại là Lạc Diệp, Tinh Xuyên và Dưỡng Tức. | Sprite và ba chiêu đã có. Động tác đo mạch là đề xuất. |
-| **Mộc Tầm** · `moc_tam` | Dáng nhỏ, áo vạt ngắn, bó phao gỗ nhẹ trên lưng và dây đo mực nước ở tay. | NPC mở hồi I. Cho người chơi đọc bia, chỉ đường cứu thợ và dạy nhận tín hiệu ở van. Khi đi cùng, dừng ở các điểm an toàn. | Thiết kế cho bản Trúc Cơ. |
-| **Thợ Nêm** · `tho_nem` | Tạp dề vải dày, hộp nêm ở hông, búa đầu vuông. Dáng đứng nghiêng về bên mang búa. | Một trong những người cần cứu ở chặng Trấn cốc. Sau khi về làng, cung cấp công thức rèn và cho thử chốt giữ van. | Thiết kế cho bản Trúc Cơ. |
-| **Bà Liên** · `ba_lien` | Giỏ thuốc rộng chiếm phần dưới dáng người, tay áo cuốn cao để cấy mầm. | NPC bãi thuốc. Chỉ nơi hái Lam Diệp Thảo, mở bài luyện đan và nhận bó thuốc ở nhiệm vụ phụ. | Thiết kế cho bản Trúc Cơ. |
+| **Vãn Triều** · `van_trieu` | Ống đồng bên hông, kiếm chẻ mũi, ủng thợ nước. Khi đo mạch, dừng chân và đưa ống đồng ngang ngực. | Mẫu người giữ mạch tập sự. Chiêu thức hiện tại là Lạc Diệp, Tụ Khí Chưởng và Dưỡng Tức. | Sprite và ba chiêu đã có. Động tác đo mạch là đề xuất. |
+| **Mộc Tầm** · `moc-tam` | Dáng nhỏ, áo vạt ngắn, bó phao gỗ nhẹ trên lưng và dây đo mực nước ở tay. | NPC mở hồi I ở Lam Vụ Thôn. Giao việc đo bia, nhận báo cáo và chỉ đường cứu thợ. | Đã có. Khi xuất hiện ở Thôn Phàm Đăng, `moc-tam-pham-dang` dùng cùng hàng sprite. |
+| **Thợ Nêm** · `tho-nem` | Tạp dề vải dày, hộp nêm ở hông, búa đầu vuông. Dáng đứng nghiêng về bên mang búa. | Người cần cứu ở chặng Trấn cốc. Sau khi về thôn, để lại nguyên liệu thử lò. | Đã có trong nhiệm vụ hộ tống. |
+| **Bà Liên** · `ba-lien` | Giỏ thuốc rộng chiếm phần dưới dáng người, tay áo cuốn cao để cấy mầm. | Chỉ nơi hái Lam Diệp Thảo và hướng dẫn người chơi thử chế tác. | Đã có trong Dược mầm mùa ngược. |
 
 Nhân vật và quái mở rộng cần có địa điểm, một mục đích tại đó, một tín hiệu nhìn được khi thu nhỏ và ít nhất một tác động đến nhiệm vụ hoặc giao tranh. Tái sử dụng một họ quái khi tổ hợp đòn hay vai trò trong đội thay đổi rõ.
 
@@ -27,7 +31,7 @@ Bậc dùng ký hiệu và tên ở thanh mục tiêu. Cảnh giới đề xuấ
 | Mẫu | Vai trò và tín hiệu | Đối phó và phần thưởng |
 | --- | --- | --- |
 | **Lang Sương** · `wolf`, thường, Luyện Khí sơ kỳ | Đi thấp, hạ vai và cào thành hai vệt song song. Khóa hướng rồi vồ thẳng. Có nhịp chống chân sau khi lao. | Né ngang khi hướng đã khóa, quay lại đánh trong nhịp hồi. Rơi Lang Nha và Tinh Phách. |
-| **Mộc Ảnh** · `spirit`, thường, Luyện Khí sơ kỳ | Chậm, bám khu vực. Rễ phồng và vẽ vòng răng cưa ở vị trí người chơi lúc bắt đầu đòn, sau đó cắm xuống vòng. | Rời vòng khi thấy rễ phồng hoặc giữ khoảng cách bằng Tinh Xuyên. Rơi nguyên liệu thảo mộc và Tinh Phách. |
+| **Mộc Ảnh** · `spirit`, thường, Luyện Khí sơ kỳ | Chậm, bám khu vực. Rễ phồng và vẽ vòng răng cưa ở vị trí người chơi lúc bắt đầu đòn, sau đó cắm xuống vòng. | Rời vòng khi thấy rễ phồng hoặc giữ khoảng cách bằng Tụ Khí Chưởng. Rơi nguyên liệu thảo mộc và Tinh Phách. |
 | **Bàn Căn Mộc Ảnh** · `moc_anh_ben_re`, tinh anh, Luyện Khí trung kỳ | Vành rễ như nơm úp. Hai nút rễ nối về chốt van, đường nối hiện trên đất. Ra đòn trói với tín hiệu đã xuất hiện ở Mộc Ảnh thường. | Phá một nút để mở lối hoặc dụ Lang Sương vồ trúng. Nhận dấu kiểm mục tiêu van khi hoàn tất. Vật liệu phù là thưởng thêm. |
 | **Hàm Tỏa Sương Lang** · `suong_lang_ngoam_khoa`, boss, Luyện Khí hậu kỳ | Sói đầu đàn kéo lê một chân, vòng khóa đồng kẹt ở vai. Cú lao có vệt dài, pha hai có gợn chéo từ hai cửa nước. | Đổi bờ qua phần còn khô, mở van để giảm áp và tạo lúc đánh trả. Nhận Ấn Thử Mạch từ nhiệm vụ. |
 

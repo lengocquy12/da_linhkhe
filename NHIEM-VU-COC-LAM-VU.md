@@ -1,6 +1,6 @@
 # Hồ sơ nhiệm vụ Cốc Lam Vụ
 
-**Hồi I · Dòng suối chảy ngược.** Nội dung bàn giao cho mốc 4B, từ vòng nghỉ đến Trúc Cơ sơ kỳ. NPC, nhiệm vụ và các lượt vượt ải dưới đây chưa được triển khai. Mức tu vi chính tuyến theo [thiết kế hệ thống](HE-THONG-TU-LUYEN.md#vòng-chơi-đầu-tiên-ở-cốc-lam-vụ). Bối cảnh và hành vi quái theo [cốt truyện](COT-TRUYEN.md#hồi-i-đưa-vào-bản-game-hiện-tại) và [thiết kế nhân vật](THIET-KE-NHAN-VAT.md).
+**Hồi I · Dòng suối chảy ngược.** Nội dung bàn giao cho mốc 4B, từ vòng nghỉ đến Trúc Cơ sơ kỳ. Bản chơi thử triển khai sáu nhiệm vụ chính, hai nhiệm vụ phụ, các NPC và ải Thử Mạch. Hồ sơ này giữ các nhịp mở rộng cho lần tinh chỉnh tiếp theo. Mức tu vi chính tuyến theo [thiết kế hệ thống](HE-THONG-TU-LUYEN.md#vòng-chơi-đầu-tiên-ở-cốc-lam-vụ). Bối cảnh và hành vi quái theo [cốt truyện](COT-TRUYEN.md#hồi-i-đưa-vào-bản-game-hiện-tại) và [thiết kế nhân vật](THIET-KE-NHAN-VAT.md).
 
 ## Nhịp chơi và phần thưởng chính
 

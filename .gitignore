@@ -12,3 +12,4 @@ node_modules/
 !/.codex/agents/
 /.codex/agents/*
 !/.codex/agents/*.toml
+.linh-khe/
