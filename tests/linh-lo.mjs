@@ -34,6 +34,24 @@ function fixture(progress) {
 }
 
 const early = fixture(newProgress('Chưa thử lò', COVE));
+const starterWeapon = 'kiem-khai-mach';
+const student = fixture({ ...newProgress('Thử kiếm', COVE), realm: 1, path: 'kiem_tu', coins: 100,
+  inventory: { [starterWeapon]: 1, [SWORD]: 1 }, equipment: { weapon: starterWeapon } });
+student.at('ban-ren');
+const initialPower = student.campaign().attributes.power;
+const raiseStarter = student.workshop().upgrades.find(row => row.id === starterWeapon);
+assert.equal(raiseStarter.available, true);
+assert.deepEqual(raiseStarter.characterPreview, [{ key: 'critical', before: 5, after: 6 }]);
+const token = student.next('starter-refine');
+student.send('loRefine', starterWeapon, token);
+student.send('loRefine', starterWeapon, token);
+assert.equal(student.campaign().attributes.pve.critical, 6);
+assert.equal(student.campaign().attributes.power, initialPower);
+assert.equal(student.campaign().coins, 85);
+student.send('equip', SWORD);
+assert.equal(student.campaign().attributes.power, initialPower + 9);
+assert.equal(student.campaign().attributes.pve.critical, 5);
+assert.equal(student.player.progress.inventory[starterWeapon], 1);
 early.at('ban-ren');
 assert.equal(early.workshop().starter.status, 'locked');
 assert.equal(early.workshop().canWork, true, 'Basic recipes still work at the starting station.');

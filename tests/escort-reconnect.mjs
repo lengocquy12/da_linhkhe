@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { joinGame } from './http-player.mjs';
 import { campaignView, newProgress } from '../campaign.mjs';
 import { MAPS } from '../campaign-data.mjs';
 import { createServer } from '../server.mjs';
@@ -37,57 +36,7 @@ await new Promise((resolve, reject) => {
 });
 const origin = 'http://127.0.0.1:' + server.address().port;
 
-function open(path, body, token) {
-  return new Promise((resolve, reject) => {
-    const headers = { 'content-type': 'application/json' };
-    if (token) headers.authorization = 'Bearer ' + token;
-    const connection = request(origin + path, { method: body ? 'POST' : 'GET', headers, agent: false }, resolve);
-    connection.once('error', reject);
-    if (body) connection.setTimeout(6000, () => connection.destroy(new Error('Test request timed out')));
-    connection.end(body ? JSON.stringify(body) : undefined);
-  });
-}
-
-async function play(saveKey) {
-  const joined = await open('/api/join', { saveKey });
-  assert.equal(joined.statusCode, 201);
-  let json = '';
-  for await (const chunk of joined.setEncoding('utf8')) json += chunk;
-  const { id, token } = JSON.parse(json);
-  const stream = await open('/api/events?token=' + token);
-  assert.equal(stream.statusCode, 200);
-  streams.add(stream);
-  stream.once('close', () => streams.delete(stream));
-  let data = '';
-  let scene;
-  let seq = 0;
-  stream.setEncoding('utf8').on('data', block => {
-    data += block;
-    let end;
-    while ((end = data.indexOf('\n\n')) !== -1) {
-      if (data.startsWith('data: ')) scene = JSON.parse(data.slice(6, end));
-      data = data.slice(end + 2);
-    }
-  });
-  async function until(predicate, message) {
-    const deadline = Date.now() + 6500;
-    while (Date.now() < deadline) {
-      if (scene?.self === id && predicate(scene)) return scene;
-      await delay(45);
-    }
-    throw new Error(message);
-  }
-  return {
-    stream,
-    until,
-    latest: () => scene,
-    input: async message => {
-      const response = await open('/api/input', { seq: ++seq, ...message }, token);
-      assert.equal(response.statusCode, 204);
-      response.resume();
-    },
-  };
-}
+const play = saveKey => joinGame(origin, streams, { saveKey });
 
 const self = scene => scene.players.find(player => player.id === scene.self);
 const west = randomUUID();

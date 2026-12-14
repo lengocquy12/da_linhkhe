@@ -2,7 +2,7 @@
 
 ## Thứ tự phát triển từ 14/12/2026
 
-Theo [thiết kế Tu Tiên 2D, mục 16](docs/Tu_Tien_2D_Agent.md), đội ưu tiên **UI-01 → P0a → P0b → P0c → P1 → P2 → P3**. Bắt đầu với bảng Nhân vật, sau đó kiểm chứng vòng chơi tại Lam Vụ Thôn và Cốc Lam Vụ trước khi nhân rộng. Xem [bảng theo dõi, phân công và tiêu chí chuyển mốc](docs/ba/LO-TRINH-PHAT-TRIEN.md).
+Giữ các mốc của [thiết kế Tu Tiên 2D, mục 16](docs/Tu_Tien_2D_Agent.md). Sau UI-01, tích hợp GD-05A vào P0a, làm GD-01A rồi đo GD-02A trước P0b và P0c. Tiếp theo là P1, P2, P3. Xem [lộ trình, phân công và tiêu chí chuyển mốc](docs/ba/LO-TRINH-PHAT-TRIEN.md) trước khi đổi luật.
 
 Các mốc 1–5 dưới đây ghi lịch sử và phạm vi dự án. Giữ nội dung đang chơi được, mục tiêu 260 giờ chủ động solo và kế hoạch kiểm tải 1.000 người. Khả năng khôi phục tài khoản và kiểm soát tương tác xã hội vẫn cần được kiểm trước khi mở Alpha công khai.
 

@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { newProgress } from './campaign.mjs';
+import { newProgress, validateXp } from './campaign.mjs';
 
 export const isSaveKey = value => typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 
@@ -25,6 +25,7 @@ export function createSaves(directory) {
     try {
       const { version, character } = JSON.parse(readFileSync(fileFor(key), 'utf8'));
       if (version !== 1 || typeof character?.name !== 'string') throw new Error('Định dạng hồ sơ không hợp lệ.');
+      validateXp(character);
       return character;
     } catch (error) {
       if (error.code === 'ENOENT') return null;

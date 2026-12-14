@@ -220,7 +220,7 @@ function itemBonuses(item, refineLevel) {
 export function combatStats(player) {
   const state = player.progress;
   const level = levelOf(player);
-  const base = {
+  const base = player.simulatedStats?.(state.realm, level) ?? {
     maxHp: 128 + (level - 1) * 14 + state.realm * 38,
     power: (level - 1) * 6 + state.realm * 17,
     defense: 0,
@@ -254,18 +254,42 @@ function addItem(state, id, change) {
   }
 }
 
-function addXp(player, amount) {
-  player.progress.xp = Math.min(realmOf(player).cap, player.progress.xp + amount);
+export function validateXp({ realm, xp }) {
+  const cap = Number.isInteger(realm) && REALMS[realm]?.cap;
+  if (!cap || !Number.isSafeInteger(xp) || xp < 0 || xp > cap) {
+    throw new RangeError('Cảnh giới hoặc tu vi không hợp lệ. Giữ hồ sơ gốc để phục hồi.');
+  }
+  return cap;
+}
+
+export function addXp(player, requested) {
+  if (!Number.isSafeInteger(requested) || requested < 0) throw new RangeError('Tu vi thưởng không hợp lệ.');
+  const state = player.progress;
+  const credited = Math.min(requested, validateXp(state) - state.xp);
+  state.xp += credited;
+  return { requested, credited, overflow: requested - credited };
+}
+
+function grantXp(player, amount, source, sourceId, ctx) {
+  const grant = addXp(player, amount);
+  ctx.record?.('xp_granted', { source, sourceId, ...grant });
+  if (!grant.credited) return '';
+  const full = player.progress.xp === realmOf(player).cap;
+  return ' · +' + grant.credited + ' tu vi' + (full ? ' · Đã viên mãn' : '');
 }
 
 function reward(player, quest, ctx) {
   const { xp = 0, coins = 0, items = {} } = quest.reward || {};
-  addXp(player, xp);
+  const gain = grantXp(player, xp, 'quest', quest.id, ctx);
   player.progress.coins += coins;
-  for (const [id, count] of Object.entries(items)) addItem(player.progress, id, count);
+  for (const [id, count] of Object.entries(items)) {
+    addItem(player.progress, id, count);
+    ctx.record?.('item_created', { source: quest.id, templateId: id, count });
+  }
   if (quest.manualId && awardManual(player.progress, quest.manualId)) ctx.note('Đã nhận ' + quest.manualName + '.');
   else if (quest.variantId && awardDivineVariant(player.progress, quest.variantId)) ctx.note('Đã nhận ' + quest.variantName + '.');
-  else ctx.note('Hoàn thành ' + quest.title + (xp ? ' · +' + xp + ' tu vi' : ''));
+  else return ctx.note('Hoàn thành ' + quest.title + gain);
+  if (gain) ctx.note('Hoàn thành ' + quest.title + gain);
 }
 
 function questEntries(player) {
@@ -357,6 +381,30 @@ function recordStep(player, type, target, mapId, ctx, pattern = null, story = nu
 function trialReady(player) {
   const realm = realmOf(player);
   return !player.progress.finished && player.progress.quest >= realm.quests.length && player.progress.xp >= realm.cap;
+}
+
+export function breakthroughView(player) {
+  const state = player.progress;
+  const { trial, cap, quests, mapId } = realmOf(player);
+  if (state.finished) return { status: 'finished' };
+  if (player.trial) return { status: 'active', name: trial.name, round: player.trial.round, rounds: trial.rounds };
+  const pathMissing = state.realm > 0 && !combatPath(player);
+  const questsLeft = Math.max(0, quests.length - state.quest);
+  const xpMissing = cap - state.xp;
+  const atPoint = trial.mapId === state.mapId && Boolean(nearbyPoint(player, trial.pointId));
+  const status = pathMissing ? 'path' : questsLeft ? 'quest' : xpMissing ? 'xp' : !atPoint ? 'travel' : 'ready';
+  const result = { status, pathMissing, questsLeft, questTitle: quests[state.quest]?.title, xpMissing,
+    atPoint, mapId: trial.mapId, pointId: trial.pointId, mapName: MAPS[trial.mapId].name,
+    pointName: MAPS[trial.mapId].points.find(p => p.id === trial.pointId)?.name };
+  if (status === 'xp') {
+    const site = MAPS[mapId].sites.find(s => MONSTERS[s.kind]?.rank === 'normal' && MONSTERS[s.kind].xp > 0);
+    if (site) {
+      const { name, xp } = MONSTERS[site.kind];
+      result.source = { mapId, mapName: MAPS[mapId].name, name, xp, count: Math.ceil(xpMissing / xp),
+        point: { x: site.x, y: site.y, name, hunt: true } };
+    }
+  }
+  return result;
 }
 
 function openMaps(player) {
@@ -932,6 +980,7 @@ function refine(player, id, ctx) {
   state.coins -= cost;
   state.refinements ??= {};
   state.refinements[id] = level + 1;
+  ctx.record?.('item_refined', { source: 'station', templateId: id, level: level + 1 });
   ctx.note('Đã tinh luyện ' + item.name + ' +' + (level + 1) + '.');
   recordLinhLoLesson(state, 'upgrade', ctx);
   ctx.commit();
@@ -986,6 +1035,7 @@ function craft(player, id, ctx, questOnly = false) {
   state.coins -= recipe.coins;
   for (const [material, count] of Object.entries(recipe.materials)) addItem(state, material, -count);
   addItem(state, id, 1);
+  ctx.record?.('item_created', { source: 'craft', templateId: id, count: 1 });
   ctx.note('Chế thành ' + ITEMS[id].name + '.');
   if (firstCraft) actOne(state).craft = id;
   recordStep(player, 'craft', id, state.mapId, ctx);
@@ -1049,10 +1099,6 @@ function applyLinhLoOperation(player, action, target, ctx, operationId) {
       for (const [id, amount] of Object.entries(supplies.materials)) addItem(state, id, amount);
       return { ok: true, message: 'Thợ Nêm đã bù phần vật tư còn thiếu.', ...supplies };
     }
-    if (action === 'loRefine' && Object.hasOwn(ITEMS, target) && ITEMS[target].kind === 'gear' &&
-        !Object.values(itemBonuses(ITEMS[target], 0)).some(Boolean)) {
-      return { ok: false, message: 'Món này không có chỉ số để cường hóa.' };
-    }
     let feedback;
     // Persist the spend and its receipt together. The server waits for this commit.
     const actionContext = { ...ctx, commit: () => {}, note: message => { feedback ??= message; ctx.note(message); } };
@@ -1068,16 +1114,18 @@ function applyLinhLoOperation(player, action, target, ctx, operationId) {
 }
 
 function equipmentPreview(oldItem, oldLevel, newItem, newLevel) {
-  const before = itemBonuses(oldItem, oldLevel);
-  const after = itemBonuses(newItem, newLevel);
-  return Object.keys(after).filter(key => before[key] || after[key])
-    .map(key => ({ key, before: before[key], after: after[key] }));
+  const before = { ...itemBonuses(oldItem, oldLevel), ...pveBonuses(oldItem.slot, oldLevel) };
+  const after = { ...itemBonuses(newItem, newLevel), ...pveBonuses(newItem.slot, newLevel) };
+  return Object.keys({ ...before, ...after }).filter(key => before[key] || after[key])
+    .map(key => ({ key, before: before[key] ?? 0, after: after[key] ?? 0 }));
 }
 
 function characterPreview(attributes, preview, applied = true) {
   if (!applied) return [];
   return preview.map(({ key, before, after }) => {
-    const current = attributes[key === 'health' ? 'maxHp' : key];
+    const pve = attributes.pve;
+    const current = attributes[key === 'health' ? 'maxHp' : key] ?? pve[key] ??
+      pve.elements.find(element => element.name === pve.root)[key];
     return { key, before: current, after: current + after - before };
   });
 }
@@ -1169,8 +1217,12 @@ function choosePath(player, target, ctx) {
   const equippedWeapon = state.equipment.weapon;
   state.path = target;
   player.pathPreview = null;
-  if (!state.inventory[path.weapon]) addItem(state, path.weapon, 1);
+  if (!state.inventory[path.weapon]) {
+    addItem(state, path.weapon, 1);
+    ctx.record?.('item_created', { source: 'path', templateId: path.weapon, count: 1 });
+  }
   if (!equippedWeapon || Object.values(PATHS).some(entry => equippedWeapon === entry.weapon)) {
+    if (equippedWeapon !== path.weapon) ctx.record?.('item_equipped', { source: 'path', templateId: path.weapon });
     state.equipment.weapon = path.weapon;
   }
   player.basicHold = null;
@@ -1258,12 +1310,16 @@ function armTrial(player, ctx) {
 
 function startTrial(player, target, ctx) {
   const trial = realmOf(player).trial;
-  if (!trialReady(player)) return ctx.note('Hoàn thành chính tuyến và tu luyện đến viên mãn.');
-  if (trial.pointId !== target || trial.mapId !== player.progress.mapId || !nearbyPoint(player, target)) {
-    return ctx.note('Hãy tới đài đột phá.');
+  const { status } = breakthroughView(player);
+  if (status !== 'ready' || target !== trial.pointId) {
+    const reason = status === 'ready' ? 'target' : status;
+    ctx.record?.('trial_denied', { reason });
+    if (reason === 'path') return ctx.note('Chọn đường tu trước khi đột phá tiếp.');
+    if (reason === 'travel' || reason === 'target') return ctx.note('Hãy tới đài đột phá.');
+    return ctx.note('Hoàn thành chính tuyến và tu luyện đến viên mãn.');
   }
-  if (player.progress.realm > 0 && !combatPath(player)) return ctx.note('Chọn đường tu trước khi đột phá tiếp.');
   player.trial = { name: trial.name, pointId: trial.pointId, round: 1, rounds: trial.rounds, hits: 0 };
+  player.trial.attemptId = ctx.record?.('trial_attempt', { pointId: target });
   if (player.progress.realm >= 1) player.dialogue = null;
   player.hp = player.maxHp;
   player.energy = PLAYER_LIMITS.energyMax;
@@ -1284,7 +1340,8 @@ function startTrial(player, target, ctx) {
   ctx.note('Bắt đầu ' + trial.name + '. ' + guidance);
 }
 
-function cancelTrial(player, ctx, message) {
+function cancelTrial(player, ctx, message, result = 'left') {
+  ctx.record?.('trial_result', { attemptId: player.trial.attemptId, result });
   player.trial = null;
   ctx.resetPosition();
   ctx.note(message);
@@ -1304,7 +1361,7 @@ export function advanceTrial(player, ctx) {
     player.hp = Math.max(1, player.hp - amount);
     ctx.effect('hurt', { x: player.x, y: player.y, actorId: player.id, amount });
     if (trial.hits >= 2) {
-      cancelTrial(player, ctx, 'Thất bại · Kiếp lực lấn át. Hãy hồi sức rồi thử lại.');
+      cancelTrial(player, ctx, 'Thất bại · Kiếp lực lấn át. Hãy hồi sức rồi thử lại.', 'failed');
       return;
     }
   }
@@ -1316,6 +1373,7 @@ export function advanceTrial(player, ctx) {
     return;
   }
   ctx.effect('heal', { x: player.x, y: player.y, actorId: player.id });
+  ctx.record?.('trial_result', { attemptId: trial.attemptId, result: 'won' });
   player.trial = null;
   const state = player.progress;
   if (state.realm + 1 === REALMS.length) {
@@ -1428,6 +1486,7 @@ export function campaignInput(player, action, target, ctx, operationId) {
       const item = ITEMS[target];
       if (!item || item.kind !== 'gear' || !item.slot || !state.inventory[target]) return;
       if (state.realm < (item.realm || 0)) return ctx.note('Cảnh giới chưa đủ để dùng món này.');
+      if (state.equipment[item.slot] !== target) ctx.record?.('item_equipped', { source: 'bag', templateId: target });
       state.equipment[item.slot] = target;
       ctx.note('Đã trang bị ' + item.name + '.');
       ctx.commit();
@@ -1451,7 +1510,9 @@ export function campaignInput(player, action, target, ctx, operationId) {
       }
       if (player.hp >= player.maxHp) return;
       addItem(state, target, -1);
+      const previousHp = player.hp;
       player.hp = Math.min(player.maxHp, player.hp + item.heal);
+      if (target === 'ho-mach-dan') ctx.note(item.name + ' · Hồi ' + (player.hp - previousHp) + ' sinh lực.');
       ctx.effect('heal', { x: player.x, y: player.y, actorId: player.id });
       ctx.commit();
       return;
@@ -1505,8 +1566,8 @@ export function campaignKill(player, mapId, kind, species, ctx, story = null) {
   state.kills++;
   state.essence += species.sprite === 'spirit' ? 2 : 1;
   state.coins += { 'world-boss': 65, 'regional-boss': 35, boss: 12, elite: 8 }[species.rank] ?? 2;
-  addXp(player, species.xp);
-  ctx.note('Hạ ' + species.name + ' · +' + species.xp + ' tu vi');
+  const gain = grantXp(player, species.xp, 'monster', kind, ctx);
+  ctx.note('Hạ ' + species.name + gain);
   if (story === 'escort') {
     actOne(state).stoneCleared = true;
     ctx.note('Lối ngắn đã thông. Đưa Thợ Nêm tới Cọc trắng.');
@@ -1519,7 +1580,10 @@ export function campaignKill(player, mapId, kind, species, ctx, story = null) {
 }
 
 export function receiveGroundLoot(player, items, ctx) {
-  for (const item of items) addItem(player.progress, item.itemId, item.count);
+  for (const item of items) {
+    addItem(player.progress, item.itemId, item.count);
+    ctx.record?.('item_picked', { source: 'ground', templateId: item.itemId, count: item.count });
+  }
   const label = items.map(item => item.name + (item.count > 1 ? ' ×' + item.count : '')).join(', ');
   ctx.note('Nhặt được ' + label + '.');
   ctx.commit();
@@ -1852,7 +1916,8 @@ export function campaignView(player, skills, now) {
       ...point, highlight: marks.has(point.id),
       questCue: point.kind === 'npc' ? questCues.get(point.id) : undefined,
       interactionVerb: actOneVerb(state, point) ?? coveObjectGuide(state, point)?.verb ?? point.interactionVerb,
-      interactionRange: atCoveQuest(state, 4) && state.step < 4 && ['van-duoi', 'mieng-muong'].includes(point.id) ? 38 : point.interactionRange,
+      interactionRange: point.id === realm.trial.pointId && ready ? RANGE :
+        atCoveQuest(state, 4) && state.step < 4 && ['van-duoi', 'mieng-muong'].includes(point.id) ? 38 : point.interactionRange,
       ...duocPointMarker(player, point),
     }));
   if (player.escort) {
@@ -1865,6 +1930,7 @@ export function campaignView(player, skills, now) {
   return {
     realm: state.realm, realmName: realm.name, level, xp: state.xp, cap: realm.cap,
     tierFloor: levels[level - 1], tierCeiling: levels[level] ?? realm.cap,
+    breakthrough: breakthroughView(player),
     coins: state.coins, path, skills, attributes: { ...attributes, ...PLAYER_LIMITS },
     martial: martialView(player, now),
     transmission: transmissionView(player, now),

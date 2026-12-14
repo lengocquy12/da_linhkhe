@@ -1,5 +1,26 @@
 const interactionRange = 70;
 
+// Navigation only. Entry always requires a separate interaction at the marker.
+export function breakthroughGuide({ breakthrough: b }) {
+  if (!b) return;
+  const details = [
+    b.pathMissing && 'Chọn đường tu',
+    b.questsLeft && ('Còn ' + b.questsLeft + ' nhiệm vụ · ' + b.questTitle),
+    b.xpMissing && ('Còn ' + b.xpMissing + ' tu vi'),
+    b.atPoint === false && (b.pointName + ' · ' + b.mapName),
+  ].filter(Boolean).join(' · ');
+  switch (b.status) {
+    case 'finished': return { status: 'Đã vượt Kiếp Phi Thăng', label: 'Xem kết truyện', target: 'journal' };
+    case 'active': return { status: b.name + ' · Đợt ' + b.round + '/' + b.rounds, label: 'Trở lại trận', target: 'field' };
+    case 'path': return { status: 'Chưa chọn phái', label: 'Chọn đường tu', target: 'paths', details };
+    case 'quest': return { status: (b.xpMissing ? 'Thiếu ' + b.xpMissing + ' tu vi' : 'Đã viên mãn') +
+      ' · Còn ' + b.questsLeft + ' nhiệm vụ', label: 'Theo dõi nhiệm vụ', target: 'journal', details };
+    case 'xp': return { status: 'Còn ' + b.xpMissing + ' tu vi', label: 'Nguồn tu luyện', target: 'journal', details };
+    case 'travel': return { status: 'Đã viên mãn', label: 'Đến bia thử thách', target: 'marker', details };
+    case 'ready': return { status: 'Tương tác tại ' + b.pointName, label: 'Bắt đầu thử thách', target: 'marker' };
+  }
+}
+
 export function pinnedQuest(quests, pin) {
   if (pin === null) return undefined;
   return quests.find(quest => quest.id === pin) ?? quests.find(quest => !quest.side && !quest.optional);

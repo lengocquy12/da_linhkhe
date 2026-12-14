@@ -267,6 +267,7 @@
 .profile-training progress::-webkit-progress-value { border-radius: 8px; background: linear-gradient(#ceffdf, #63f3c7 38%, #13b989 80%, #8cffce); }
 .profile-training progress::-moz-progress-bar { background: #4de5b5; }
 .profile-next-tier { color: var(--profile-jade); font-size: .94em; }
+.sync-pending [inert] button, #profile-dialog [inert] button { opacity: .55; }
 #panel-character .profile-advance {
   position: relative;
   min-width: 46%;
@@ -618,8 +619,24 @@
 }
 
 .profile-gear-preview .profile-item-stats { margin-top: 4px; }
+.profile-gear-preview summary { cursor: pointer; color: var(--profile-muted); font-size: 13px; line-height: 2.4; }
+.profile-gear-confirmation span { white-space: pre-line; }
 .profile-gear-preview .profile-delta-up { color: #b4d9c3; }
 .profile-gear-preview .profile-delta-down { color: #e8b6a8; }
+.profile-gear-confirmation {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(100deg, #184237, #142d28);
+  border-left: 3px solid #86ddaf;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #bdf1cf;
+  font-variant-numeric: tabular-nums;
+}
+.profile-gear-confirmation strong { color: #ffe1a8; }
+.profile-gear-confirmation small { color: #dde8dd; font-size: 12px; }
 .profile-equipment-lock { margin-top: 6px; color: #dec39a; font-size: 13px; }
 
 .profile-shop {

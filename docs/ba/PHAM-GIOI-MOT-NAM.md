@@ -4,7 +4,7 @@
 
 Mục tiêu tối thiểu là **260 giờ chơi chủ động trên một nhân vật và một phái**, tương đương 52 tuần theo giả định **5 giờ mỗi tuần**. Người chơi solo tiếp cận đủ phần nội dung dùng để đo. Gói mở theo tiến độ nhân vật, lưu từng chốt và cho phép chơi dồn hoặc quay lại sau khi nghỉ. Giữ lộ trình đến Kiếp Phi Thăng hiện hành. Các gói mở rộng nằm dọc đường tu và tiếp tục ở Phàm giới sau Kiếp Phi Thăng.
 
-Bản hiện tại có 11 vùng, 24 nhiệm vụ chính, 24 nhiệm vụ phụ và chín ải. Mười hai nhiệm vụ phụ chia theo sáu phái, nên một nhân vật có tối đa 14 nhiệm vụ phụ trong dữ liệu hiện tại. Săn lại boss, thu thập và chế tác đã chơi được. QA đã xác nhận một hồ sơ solo đi tới hết Kiếp Phi Thăng và hai tab khớp kết quả boss. Mốc 260 giờ cần đo bằng lượt chơi riêng. [Chính tuyến và nhiệm vụ phụ](../../campaign-data.mjs) · [Kiểm thử Phàm giới](../../KIEM-THU.md)
+Đối chiếu ngày 14/12/2026 có 11 vùng săn, hai khu dân cư, 24 nhiệm vụ chính, 26 nhiệm vụ phụ và chín ải. Có 13 nhiệm vụ phụ chung. Khi chỉ lọc theo phái, Ngự Thú có tối đa 16 nhiệm vụ phụ và năm phái còn lại có tối đa 15 mỗi phái. Từng nhiệm vụ còn yêu cầu đúng vùng và tiến độ. Săn lại boss, thu thập và chế tác đã chơi được. QA đã xác nhận một hồ sơ solo đi tới hết Kiếp Phi Thăng và hai tab khớp kết quả boss. Mốc 260 giờ cần đo bằng lượt chơi riêng. [Chính tuyến và nhiệm vụ phụ](../../campaign-data.mjs) · [Kiểm thử Phàm giới](../../KIEM-THU.md)
 
 ## Bốn chặng nội dung
 

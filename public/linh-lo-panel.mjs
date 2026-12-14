@@ -1,9 +1,13 @@
+import { equipmentChanges, gearSummary } from './profile-panels.mjs';
+
 const SECTIONS = [
   { id: 'dan', label: 'Luyện đan', action: 'Luyện đan', pending: 'Đang luyện' },
   { id: 'ren', label: 'Rèn pháp khí', action: 'Rèn món', pending: 'Đang rèn' },
   { id: 'nang', label: 'Cường hóa', action: 'Cường hóa', pending: 'Đang cường hóa' },
 ];
-const STAT_NAMES = { power: 'Công', defense: 'Thủ', health: 'HP', maxHp: 'HP tối đa', heal: 'HP hồi', hp: 'HP', attack: 'Công' };
+const STAT_NAMES = { power: 'Công kích thêm', defense: 'Phòng ngự', health: 'HP', maxHp: 'HP tối đa', heal: 'HP hồi', hp: 'HP', attack: 'Công' };
+const RATE_NAMES = { critical: 'Bạo kích', criticalDamage: 'Sát thương bạo kích', evasion: 'Né tránh',
+  accuracy: 'Chính xác', resistance: 'Kháng ngũ hành', advantage: 'Thuận khắc' };
 const EQUIPMENT_NAMES = { weapon: 'Vũ khí', armor: 'Y', boots: 'Ngoa', charm: 'Bội', artifact: 'Pháp Ấn' };
 const REALM_NAMES = ['Luyện Khí', 'Trúc Cơ', 'Kim Đan', 'Nguyên Anh', 'Hóa Thần', 'Luyện Hư', 'Hợp Thể', 'Đại Thừa', 'Độ Kiếp'];
 const count = new Intl.NumberFormat('vi-VN');
@@ -106,15 +110,17 @@ function stats(title, rows) {
   const list = el('dl', 'linh-lo-stats');
   for (const { key, before, after } of rows ?? []) {
     if (!Number.isFinite(after)) continue;
+    const format = n => count.format(n) + (RATE_NAMES[key] ? '%' : '');
     const row = el('div');
     const value = el('dd');
     if (key !== 'heal' && Number.isFinite(before)) {
-      value.append(el('span', '', count.format(before)), el('span', 'linh-lo-arrow', '→'));
+      value.append(el('span', '', format(before)), el('span', 'linh-lo-arrow', '→'));
     }
-    const next = el('strong', '', count.format(after));
+    const next = el('strong', '', format(after));
     if (Number.isFinite(before) && key !== 'heal') next.dataset.delta = String(Math.sign(after - before));
     value.append(next);
-    row.append(el('dt', '', STAT_NAMES[key] ?? key), value);
+    const label = key === 'resistance' && title.startsWith('Nhân vật') ? 'Kháng hệ gốc' : RATE_NAMES[key] ?? STAT_NAMES[key];
+    row.append(el('dt', '', label), value);
     list.append(row);
   }
   if (list.childElementCount) section.append(list);
@@ -270,15 +276,43 @@ export function createLinhLoPanel(root, actions) {
     return section;
   }
 
-  function receiptPanel(receipt, inventory) {
+  function receiptPanel(receipt, campaign) {
     const result = el('div', 'linh-lo-receipt');
     result.dataset.success = String(receipt.ok);
     result.setAttribute('role', 'status');
-    result.append(el('span', '', receipt.message));
+    const text = el('div');
+    result.append(text);
     const crafted = receipt.ok && receipt.action === 'loCraft' &&
-      inventory?.find(item => item.id === receipt.itemId && item.kind === 'gear');
-    if (crafted && !crafted.equipped) {
-      result.append(control('Trang bị ngay', 'equip', () => actions.equip(crafted.id)));
+      campaign.inventory.find(item => item.id === receipt.itemId);
+    const status = actions.gearStatus();
+    if (crafted?.kind === 'gear') {
+      const buttons = el('div', 'linh-lo-gear-actions');
+      const other = !crafted.equipped && campaign.equipment[crafted.slot];
+      if (crafted.equipped) {
+        const confirmed = status?.id === crafted.id && status.title;
+        text.append(el('strong', '', confirmed || 'Đang dùng ' + crafted.name));
+        if (confirmed && status.stats) text.append(el('span', '', status.stats));
+        if (confirmed && status.skills) text.append(el('small', '', status.skills));
+      } else {
+        text.append(el('strong', '', receipt.message));
+        const preview = gearSummary(equipmentChanges(campaign, crafted));
+        if (preview) text.append(el('span', '', 'Khi mặc · ' + preview));
+        if (status?.id === crafted.id && status.error) text.append(el('small', '', 'Chưa xác nhận. Kiểm tra Túi đồ trước khi thử lại.'));
+        if (!other) buttons.append(control(status?.pending ? 'Đang gửi…' : 'Mặc ngay', 'equip',
+          () => actions.changeGear(crafted), { skin: 'linh-lo-main', disabled: status?.pending || campaign.realm < crafted.realm }));
+      }
+      buttons.append(control(other ? 'So sánh trong Túi' : 'Xem trong Túi', 'show-item', () => actions.showItem(crafted)));
+      result.append(buttons);
+    } else if (crafted?.id === 'ho-mach-dan') {
+      const self = currentScene.players.find(actor => actor.id === currentScene.self);
+      const full = self?.hp >= self?.maxHp;
+      text.append(el('strong', '', receipt.message + (full ? ' Sinh lực đã đầy.' : '')), el('span', '',
+        'Khi bị thương, chạm bình thuốc ở góc dưới bên phải để hồi tối đa ' + crafted.heal + ' sinh lực.'));
+      if (campaign.quests.some(quest => quest.id === 'clv_main_04')) {
+        text.append(el('small', '', 'Gạt van phụ trên để nhận Lam Vụ Y, rồi mở Túi đồ để mặc.'));
+      }
+    } else {
+      text.append(el('span', '', receipt.message));
     }
     return result;
   }
@@ -295,11 +329,20 @@ export function createLinhLoPanel(root, actions) {
     }
     identity.append(icon(item), text);
     content.append(identity);
-    const preview = stats(section.id === 'nang' && item.nextLevel ? 'Chỉ số món · +' + (item.level ?? 0) + ' → +' + item.nextLevel :
-      item.kind === 'consumable' ? 'Hiệu quả' : 'So với món đang dùng', item.preview);
-    const character = stats(section.id === 'nang' ? 'Nhân vật sau nâng' : 'Nhân vật khi trang bị', item.characterPreview);
-    if (preview) content.append(preview);
-    if (character) content.append(character);
+    const worn = section.id === 'ren' && item.slot && scene.campaign.equipment[item.slot]?.id === item.id;
+    if (worn) {
+      const current = stats('Đang trang bị', item.preview.map(({ key, after }) => ({ key, after })));
+      if (current) content.append(current);
+    } else {
+      const preview = stats(section.id === 'nang' && item.nextLevel ? 'Chỉ số món · +' + (item.level ?? 0) + ' → +' + item.nextLevel :
+        item.kind === 'consumable' ? 'Hiệu quả' : 'So với món đang dùng', item.preview);
+      const character = stats(section.id === 'nang' ? 'Nhân vật sau nâng' : 'Nhân vật khi trang bị', item.characterPreview);
+      if (preview) content.append(preview);
+      if (section.id === 'nang' && item.slot === 'weapon' && !item.preview.some(row => row.key === 'power')) {
+        content.append(el('p', '', 'Công gốc bằng 0. Tinh luyện chỉ tăng bạo kích.'));
+      }
+      if (character) content.append(character);
+    }
     if (item.materials?.length) {
       const sourceIndex = item.realm <= scene.campaign.realm ? loom.sources : undefined;
       content.append(materialList(item.materials, scene, sourceIndex));
@@ -308,7 +351,9 @@ export function createLinhLoPanel(root, actions) {
 
     const footer = el('div', 'linh-lo-commit');
     const requirement = linhLoRequirement(loom, item, section.id, scene.campaign.coins, scene.campaign.realm);
-    if (requirement) footer.append(el('p', 'linh-lo-requirement', requirement));
+    const repeat = section.id !== 'nang' && loom.receipt?.ok &&
+      loom.receipt.action === 'loCraft' && loom.receipt.itemId === item.id;
+    if (requirement) footer.append(el('p', 'linh-lo-requirement', (repeat ? 'Lần chế tiếp · ' : '') + requirement));
     const controls = el('div', 'linh-lo-commit-row');
     const label = section.id === 'nang' && item.nextLevel ? 'Nâng lên +' + item.nextLevel : section.action;
     if (Number.isFinite(item.coins)) controls.append(el('strong', '', count.format(item.coins) + ' linh thạch'));
@@ -351,7 +396,7 @@ export function createLinhLoPanel(root, actions) {
       { skin: 'linh-lo-back' });
     panel.append(top, nav, back);
     if (pending) panel.append(retryNotice());
-    else if (loom.receipt) panel.append(receiptPanel(loom.receipt, scene.campaign.inventory));
+    else if (loom.receipt) panel.append(receiptPanel(loom.receipt, scene.campaign));
 
     const content = el('div', 'linh-lo-content');
     const list = el('ul', 'linh-lo-scroll linh-lo-list');

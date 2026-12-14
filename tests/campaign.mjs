@@ -20,7 +20,11 @@ for (const map of Object.values(MAPS)) {
   assert.ok(map.sites.every(site => MONSTERS[site.kind]), map.name + ' references unknown monsters');
 }
 
-const world = createWorld({ random: () => 1 });
+const audit = process.env.LINH_KHE_TEST_AUDIT === '1';
+const events = [];
+const world = createWorld({ random: () => 1, ...(audit && {
+  combatRandom: () => 0.5, onEvent: event => events.push(event),
+}) });
 let player = world.addPlayer('Hành Giả', { progress: newProgress('Hành Giả', 'lam-vu-thon') });
 world.connect(player);
 let now = Date.now();
@@ -180,7 +184,7 @@ action('travel', REALMS[8].mapId);
 assert.equal(scene().map.id, initial.map.id);
 const path = process.env.LINH_KHE_TEST_PATH || 'phap_tu';
 const escort = process.env.LINH_KHE_TEST_ESCORT || 'reed';
-const firstCraft = escort === 'stone' ? 'ho-mach-dan' : 'phan-luu-doan-kiem';
+const firstCraft = process.env.LINH_KHE_TEST_CRAFT || (escort === 'stone' ? 'ho-mach-dan' : 'phan-luu-doan-kiem');
 action('choosePath', path);
 assert.equal(scene().campaign.path, null, 'The first realm uses the shared novice kit');
 const guide = scene().campaign.quests[0];
@@ -306,6 +310,20 @@ for (let realm = 0; realm < REALMS.length; realm++) {
   cleared++;
 }
 assert.equal(cleared, 9);
+if (audit) {
+  const attempts = events.filter(e => e.type === 'trial_attempt');
+  const results = events.filter(e => e.type === 'trial_result');
+  assert.equal(new Set(events.map(e => e.eventId)).size, events.length);
+  assert.equal(results.filter(e => e.result === 'won').length, 9);
+  for (const a of attempts) assert.equal(results.filter(e => e.attemptId === a.attemptId).length, 1);
+  assert.equal(events.filter(e => e.source === 'craft' && e.templateId === firstCraft).length, 1);
+  const excess = REALMS.map(({ cap }, realm) => {
+    const grants = events.filter(e => e.type === 'xp_granted' && e.realm === realm);
+    assert.equal(grants.reduce((n, e) => n + e.credited, 0), cap);
+    return grants.reduce((n, e) => n + e.overflow, 0);
+  });
+  console.log(JSON.stringify({ path, escort, firstCraft, excess, trials: cleared }));
+}
 assert.ok(forged);
 assert.match(scene().campaign.epilogue, /Phi Thăng Điện/);
 assert.match(scene().campaign.epilogue, /Thần Phần Vực/);

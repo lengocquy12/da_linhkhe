@@ -1,0 +1,23 @@
+Tùng Vân [["join",4],["moc-tam",821],["cong-ra-coc",1829],["bia-da",2311],["cong-ve-lam-vu",3172],["moc-tam",3595],["cong-ra-coc",4542],["tho-nem",5900],["coc-trang",6352],["cong-ve-lam-vu",7952],["moc-tam",8311],["ba-lien",9638],["cong-ra-coc",11688],["luong-thao",13544],["via-da",14418],["cong-ve-lam-vu",17564],["ban-ren",18427]]
+Tùng Vân Chế thành Phân Lưu Đoản Kiếm.
+Khi mặc · Công kích thêm 24 → 33 (+9)
+Mặc ngay
+Xem trong Túi [ 'crafted', 18915 ]
+Tùng Vân Đã trang bị Phân Lưu Đoản Kiếm
+Công kích thêm 24 → 33 (+9)
+Dự kiến · Đánh thường 37 → 44 · Lạc Diệp 58 → 67
+Xem trong Túi [ 'equipped', 19120 ]
+Đan Nhi [["join",39],["moc-tam",754],["cong-ra-coc",1801],["bia-da",2418],["cong-ve-lam-vu",3260],["moc-tam",3985],["cong-ra-coc",4911],["tho-nem",6441],["coc-trang",6861],["cong-ve-lam-vu",8393],["moc-tam",9213],["ba-lien",10657],["cong-ra-coc",12747],["luong-thao",14213],["via-da",15071],["cong-ve-lam-vu",18218],["ban-ren",19272]]
+Đan Nhi Chế thành Hộ Mạch Đan. Sinh lực đã đầy.
+Khi bị thương, chạm bình thuốc ở góc dưới bên phải để hồi tối đa 56 sinh lực.
+Gạt van phụ trên để nhận Lam Vụ Y, rồi mở Túi đồ để mặc. [ 'crafted', 19562 ]
+both tabs [ 'strike', 22211 ] 106 39 39 67 67 false
+Đan Nhi [ 'strike', 22481 ]
+Đan Nhi [ 'used', 24834 ] Hộ Mạch Đan · Hồi 25 sinh lực.
+elite [{"slot":"strike","base":58,"damage":58,"crit":false,"advantage":0,"armored":false,"exposed":0,"from":216,"to":34},{"slot":"pulse","base":87,"damage":87,"crit":false,"advantage":0,"armored":false,"exposed":0,"from":216,"to":34},{"slot":"basic","base":37,"damage":37,"crit":false,"advantage":0,"armored":false,"exposed":0,"from":216,"to":34},{"slot":"strike","base":58,"damage":34,"crit":false,"advantage":0,"armored":false,"exposed":0,"from":34,"to":0}]
+coat [ 'coat', 26027 ]
+Đan Nhi [ 'armor-on', 26712 ] Đã trang bị Lam Vụ Y
+Sinh lực tối đa 198 → 210 (+12)
+Phòng ngự 0 → 2 (+2)
+Tùng Vân resumed { id: 'phan-luu-doan-kiem', name: 'Phân Lưu Đoản Kiếm' } 56 clv_main_04
+Đan Nhi resumed { id: 'lam-vu-y', name: 'Lam Vụ Y' } 90 clv_main_05

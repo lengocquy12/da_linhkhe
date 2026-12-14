@@ -55,6 +55,9 @@ Phần [thuộc tính PvE](docs/ba/THUOC-TINH-PVE.md) có ca hồi quy `tests/pv
 | `tests/pham-gioi-endgame.mjs` | Chính tuyến và boss riêng năm vùng cuối, hồ sơ ở các bước cũ và năm lượt thử thách tới hết Kiếp Phi Thăng. |
 | `tests/pham-gioi-martial.mjs` | Mốc mở kỹ năng của sáu phái và hành vi theo chiêu ở Luyện Hư, Hợp Thể, Đại Thừa, Độ Kiếp. |
 | `tests/final-realms-transmission.mjs` và `tests/final-realms-visuals.mjs` | Bốn dị bản còn lại, hiệu ứng theo tọa độ máy chủ và phần hiển thị hoàn thành Phàm giới. |
+| `tests/first-equipment.mjs` | P0a đi từ Lam Vụ Thôn tới lò qua HTTP, cắt phản hồi, khởi động lại, gửi lại hai loại lệnh trên hai nhánh. Kiểm HP thực, tháo mặc, hồi máu, nhận áo và vào lại. Xem [phiếu P0a](docs/ba/P0A-TRANG-BI-DAU-TIEN.md). |
+| `tests/gd01.mjs` | Kiểm 81 mốc, tu vi thực, thiếu nhiều điều kiện, hồ sơ v1, hai phiên cùng khóa, ngắt trước và sau đột phá. Chạy riêng `node tests/gd01-matrix.mjs` để kiểm cả 24 tổ hợp. |
+| `tests/gd02.mjs` | Đối chứng 8 lần đổi bậc, chín ải, 6 mẫu HP, hai góc nhìn, đóng góp 4%, ngẫu nhiên biên, khiên và giới hạn sát thương. [Lệnh chạy phép đo riêng và cách đọc số](docs/ba/GD-V1.md). |
 | `tests/saves.mjs` | Nhân vật khôi phục đúng đường tu và trang bị sau khi máy chủ khởi động lại. |
 | `tests/crowd-view.mjs`, `tests/crowd-streams.mjs` | Phiên đông nhận mình và nhóm người gần, boss và túi riêng đúng chủ. Snapshot gọn duy trì cập nhật và thao tác nhiệm vụ vẫn trả khung dữ liệu mới. |
 | `tests/crowd-hunting.mjs`, `tests/crowd-saves.mjs` | Mật độ quái và nhịp hồi sinh có giới hạn, boss đông người cấp đúng ngưỡng gốc, và cập nhật hồ sơ trong lúc ghi còn đọc được sau khởi động lại. |

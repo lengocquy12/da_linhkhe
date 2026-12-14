@@ -1,5 +1,6 @@
 import { paintSkillIcon } from './skill-art.mjs';
 import { drawGlyph } from './hud-art.mjs';
+import { breakthroughGuide } from './quest-guide.mjs';
 
 const SLOT_NAMES = {
   weapon: 'Binh khí',
@@ -157,6 +158,44 @@ export function equipmentChanges(campaign, item, self) {
     changes.push({ key, label, before, after: Number.isFinite(before) ? before + delta : undefined, delta, percent: true });
   }
   return changes;
+}
+
+export function gearSummary(changes) {
+  return changes.map(({ label, before, after, delta, percent }) => {
+    const range = Number.isFinite(before) ? number(before) + ' → ' + number(after) + (percent ? '%' : '') + ' ' : '';
+    return label + ' ' + range + '(' + (delta > 0 ? '+' : '') + number(delta) + (percent ? ' điểm %' : '') + ')';
+  }).join('\n');
+}
+
+// Only compare confirmed snapshots. A quest can level the character in the
+// same frame, so never attribute that increase to a piece of equipment.
+export function gearConfirmation(before, after, item, removing) {
+  const worn = after.equipment?.[item.slot]?.id;
+  if (removing ? worn != null : worn !== item.id) return;
+  const title = (removing ? 'Đã tháo ' : 'Đã trang bị ') + itemName(item);
+  if (before.level !== after.level || before.realm !== after.realm || before.path !== after.path) return { title };
+  const changes = ATTRIBUTES.flatMap(({ key, label }) => {
+    const from = before.attributes?.[key];
+    const to = after.attributes?.[key];
+    return Number.isFinite(from) && Number.isFinite(to) && to !== from
+      ? [{ label, before: from, after: to, delta: to - from }] : [];
+  });
+  const hits = ['basic', 'strike'].flatMap(slot => {
+    const prev = before.skills?.[slot];
+    const next = after.skills?.[slot];
+    if (!Number.isFinite(prev?.hitDamage) || !Number.isFinite(next?.hitDamage) ||
+        prev.hitDamage === next.hitDamage || prev.name !== next.name) return [];
+    return [next.name + ' ' + number(prev.hitDamage) + ' → ' + number(next.hitDamage)];
+  });
+  return { title, stats: gearSummary(changes), skills: hits.length ? 'Dự kiến · ' + hits.join(' · ') : '' };
+}
+
+export function firstGearOffer(campaign) {
+  if (campaign.realm !== 0) return;
+  const quest = campaign.quests?.find(entry => !entry.side);
+  const id = quest?.id === 'clv_main_04' ? 'phan-luu-doan-kiem' : quest?.id === 'clv_main_05' ? 'lam-vu-y' : null;
+  if (!id) return;
+  return campaign.inventory.find(item => item.id === id && !item.equipped && !campaign.equipment[item.slot]);
 }
 
 function rarity(item) {
@@ -322,8 +361,6 @@ export function createProfilePanels(roots, actions) {
   const skillStates = new Map();
   let bagSignature;
   let chosenItem;
-  let pendingEquipment = false;
-  let unconfirmedItem;
   let lastScene;
   const search = el('input', 'profile-search');
   search.type = 'search';
@@ -369,10 +406,10 @@ export function createProfilePanels(roots, actions) {
     if (lastScene) renderBag(lastScene);
   });
 
-  function openSlot(slot) {
+  function openSlot(slot, id) {
     kind.value = slot;
     search.value = '';
-    chosenItem = equippedItem(lastScene.campaign, slot)?.id;
+    chosenItem = id ?? equippedItem(lastScene.campaign, slot)?.id;
     bagSignature = undefined;
     actions.showBag();
   }
@@ -560,7 +597,7 @@ export function createProfilePanels(roots, actions) {
         missing > 0 && 'Cần thêm ' + number(missing) + ' tu vi.', campaign.pathAvailable && 'Chọn đường tu trước khi vào ải.'];
       addInfo('trial', 'scroll', 'Thử thách', trial.name, trial.status === 'active'
         ? 'Đang độ kiếp · Đợt ' + trial.round + '/' + trial.rounds
-        : requirement.filter(Boolean).join(' ') || 'Xem chỉ đường trong Nhiệm vụ. Tương tác tại điểm đột phá để vào ải.');
+        : action.details || requirement.filter(Boolean).join(' ') || 'Xem chỉ đường trong Nhiệm vụ. Tương tác tại điểm đột phá để vào ải.');
     }
     addInfo('cultivationSpeed', 'wing', 'Tốc độ tu luyện', 'Theo hoạt động',
       'Tu vi nhận từ phần thưởng của các hoạt động, không tăng đều theo thời gian.');
@@ -659,12 +696,11 @@ export function createProfilePanels(roots, actions) {
     meter.value = progress.xp;
     meter.setAttribute('aria-label', 'Tu vi');
     const blocked = action.target === 'journal' && !actions.canOpenJournal();
-    const next = button(action.label, action.target === 'journal' ? actions.showRequirements : actions.showPaths,
+    const next = button(action.label, actions.guideBreakthrough,
       { disabled: blocked || !action.target });
     next.className = 'profile-advance';
     next.id = 'profile-advance';
-    const status = blocked ? 'Rời nguy hiểm để xem nhiệm vụ' : campaign.finished ? 'Đã viên mãn' :
-      progress.atCap && campaign.trialLocked?.questTitle ? 'Còn nhiệm vụ chính tuyến' : progress.nextTierLabel;
+    const status = blocked ? 'Rời nguy hiểm để xem nhiệm vụ' : action.status ?? progress.nextTierLabel;
     training.append(caption, meter, el('p', 'profile-next-tier', status), next);
     summary.append(stage, training);
     return summary;
@@ -680,7 +716,7 @@ export function createProfilePanels(roots, actions) {
     const trial = campaign.trial;
     const signature = JSON.stringify([self.id, self.name, self.maxHp, pathId, pathName, campaign.realm,
       campaign.pathAvailable, campaign.finished, progress, slots, campaign.attributes, campaign.trialLocked,
-      trial?.status, trial?.name, trial?.round, actions.canOpenJournal(),
+      trial?.status, trial?.name, trial?.round, campaign.breakthrough, actions.canOpenJournal(),
       campaign.skills?.basic, Object.values(campaign.skills ?? {}).find(skill => skill.id === 'heal'),
       campaign.martial?.passive, campaign.martial?.manual]);
     if (signature !== characterSignature) {
@@ -688,7 +724,7 @@ export function createProfilePanels(roots, actions) {
       const reading = detailRow?.firstElementChild.dataset.reading;
       closeDetail();
       vitals.clear();
-      const action = cultivationAction(campaign);
+      const action = breakthroughGuide(campaign) ?? cultivationAction(campaign);
       const summary = characterStage(campaign, self, pathId, slots, progress, action);
       const attributes = attributePanel(campaign, self, pathName, progress, action);
       roots.character.replaceChildren(summary, attributes);
@@ -706,10 +742,12 @@ export function createProfilePanels(roots, actions) {
     const slot = Object.hasOwn(SLOT_NAMES, kind.value) ? kind.value : undefined;
     const matchingRecipe = slot && campaign.recipes?.some(recipe => recipe.slot === slot && recipe.realm <= campaign.realm);
     const lock = equipmentLock(scene, self);
+    const feedback = actions.gearStatus();
+    const pendingEquipment = feedback?.pending;
     const poisoned = self?.statuses?.some(status => status.id === 'poison') ?? false;
     const signature = JSON.stringify([items, campaign.equipment, campaign.merchant, campaign.canTrade, campaign.realm,
       campaign.attributes, campaign.coins, self?.essence, self?.maxHp, self?.hp >= self?.maxHp, poisoned,
-      search.value, kind.value, chosenItem, matchingRecipe, lock, pendingEquipment, unconfirmedItem, actions.canOpenJournal()]);
+      search.value, kind.value, chosenItem, matchingRecipe, lock, feedback, actions.canOpenJournal()]);
     if (signature === bagSignature) return;
     bagSignature = signature;
     balance.textContent = number(campaign.coins) + ' linh thạch · ' + number(self?.essence) + ' tinh phách';
@@ -776,8 +814,8 @@ export function createProfilePanels(roots, actions) {
         const worn = equippedItem(campaign, choice.slot);
         const removing = worn?.id === choice.id || choice.equipped;
         if (!slot) detail.append(el('p', 'profile-item-description', 'Đang dùng · ' + (worn ? itemName(worn) : 'Ô trống')));
-        const forecast = el('div', 'profile-gear-preview');
-        forecast.append(el('h4', '', removing ? 'Xem trước khi tháo' : 'Xem trước khi trang bị'));
+        const forecast = el(removing ? 'details' : 'div', 'profile-gear-preview');
+        forecast.append(el(removing ? 'summary' : 'h4', '', removing ? 'Xem trước khi tháo' : 'Xem trước khi trang bị'));
         const preview = el('dl', 'profile-item-stats');
         for (const { label, before, after, delta, percent } of equipmentChanges(campaign, choice, self)) {
           const unit = percent ? '%' : '';
@@ -788,28 +826,26 @@ export function createProfilePanels(roots, actions) {
         }
         if (preview.childElementCount) forecast.append(preview);
         else forecast.append(el('p', '', 'Các chỉ số giữ nguyên.'));
+        if (feedback?.id === choice.id && feedback.title) {
+          const notice = el('div', 'profile-gear-confirmation');
+          notice.setAttribute('role', 'status');
+          notice.append(el('strong', '', feedback.title));
+          if (feedback.stats) notice.append(el('span', '', feedback.stats));
+          if (feedback.skills) notice.append(el('small', '', feedback.skills));
+          detail.append(notice);
+        }
         detail.append(forecast);
         const reason = lock ?? (!removing && !available ? (choice.slot === 'artifact' && campaign.realm < 2
           ? 'Mở ô Pháp bảo bản mệnh ở Kim Đan.' : 'Chưa đủ cảnh giới để trang bị món này.') : undefined);
         if (reason) detail.append(el('p', 'profile-equipment-lock', reason));
-        if (unconfirmedItem === choice.id) {
+        if (feedback?.id === choice.id && feedback.error) {
           const notice = el('p', 'profile-equipment-lock', 'Chưa nhận được phản hồi. Kiểm tra món đang mặc trước khi thử lại.');
           notice.setAttribute('role', 'status');
           detail.append(notice);
         }
-        group.append(button(pendingEquipment ? 'Đang gửi…' : removing ? 'Tháo' : 'Trang bị', async () => {
-          if (pendingEquipment) return;
+        group.append(button(pendingEquipment ? 'Đang gửi…' : removing ? 'Tháo' : 'Trang bị', () => {
           chosenItem = choice.id;
-          unconfirmedItem = undefined;
-          pendingEquipment = true;
-          renderBag(lastScene);
-          try {
-            const accepted = await actions.sendAction(removing ? 'unequip' : 'equip', removing ? choice.slot : choice.id);
-            if (!accepted && lastScene?.self === scene.self) unconfirmedItem = choice.id;
-          } finally {
-            pendingEquipment = false;
-            if (lastScene && !roots.bag.hidden) renderBag(lastScene);
-          }
+          actions.changeGear(choice, removing);
         }, { disabled: Boolean(reason) || pendingEquipment, primary: !removing }));
         if (removing && campaign.linhLo && actions.showUpgrade) {
           group.append(button('Nâng món này', () => actions.showUpgrade(choice.id),
@@ -1118,7 +1154,6 @@ export function createProfilePanels(roots, actions) {
     closeDetail();
     vitals.clear();
     selectedGroup = 'combat';
-    unconfirmedItem = undefined;
     characterSignature = undefined;
     skillSignature = undefined;
     bagSignature = undefined;
@@ -1134,5 +1169,5 @@ export function createProfilePanels(roots, actions) {
     shopSummary.focus({ preventScroll: true });
     shopSummary.scrollIntoView({ block: 'start' });
   }
-  return { render, reset, openTrade, closeDetail };
+  return { render, reset, openTrade, closeDetail, openSlot };
 }

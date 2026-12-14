@@ -1,3 +1,4 @@
+import { createHmac, randomUUID } from 'node:crypto';
 import { MAPS, MONSTERS, PATHS } from './campaign-data.mjs';
 import { incomingImpact, MONSTER_ELEMENT, rollImpact } from './pve-attributes.mjs';
 import { duocThuyenDamageFloor } from './duoc-thuyen-combat.mjs';
@@ -187,12 +188,16 @@ function resetPosition(player, arrival = mapOf(player).sanctuary) {
   player.tanKhiWard = false;
 }
 
-export function createWorld({ onProgress = () => {}, random = Math.random, combatRandom = Math.random } = {}) {
+export function createWorld({ onProgress = () => {}, onEvent, random = Math.random, combatRandom = Math.random, simulation } = {}) {
+  const salt = onEvent && randomUUID();
   const players = new Map();
   const monsters = new Map();
   const groundLoot = createGroundLoot(random);
   const combatStatuses = createCombatStatuses();
-  const slots = Object.values(MAPS).flatMap(map => map.sites.map(site => ({ ...site, mapId: map.id, respawnAt: 0 })));
+  // Only the offline benchmark supplies these functions. No input, save or HTTP option selects them.
+  const slots = Object.values(MAPS).flatMap(map => (simulation?.sites?.(map) ?? map.sites)
+    .map(site => ({ ...site, mapId: map.id, respawnAt: 0 })));
+  const measure = simulation?.measure;
   const walkGates = new Map(Object.values(MAPS).map(map =>
     [map.id, map.points.filter(point => point.kind === 'gate' && point.travelTo && point.walkRadius > 0)]));
   const huntPacks = createCrowdPacks(MAP, slots);
@@ -259,6 +264,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
     const realm = player.progress.realm;
     const advanced = realm > player.effectiveRealm || (realm === player.effectiveRealm && level > player.effectiveLevel);
     const bonusHp = advanced ? Math.max(0, stats.maxHp - player.maxHp) : 0;
+    if (bonusHp) measure?.({ tierHp: bonusHp });
     player.hp = Math.min(stats.maxHp, player.hp + bonusHp);
     player.effectiveRealm = realm;
     player.effectiveLevel = level;
@@ -271,6 +277,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
   function context(player) {
     return {
       now,
+      record: player.record,
       note: text => note(text, player.id),
       effect: (kind, data) => effect(player.progress.mapId, kind, data, player.trial || kind === 'pickup' ? player.id : null),
       cleansePoison: () => {
@@ -316,10 +323,11 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
 
   function spawn(slot, owner = null, story = null) {
     const species = MONSTERS[slot.kind];
+    const baseHp = simulation?.monsterHp?.(slot.kind, species.hp) ?? species.hp;
     const returning = slot.respawnAt > 0;
     const monster = {
       id: 'm' + ++monsterSerial, kind: slot.kind, mapId: slot.mapId, name: species.name,
-      hp: species.hp, maxHp: species.hp, x: slot.x, y: slot.y, facing: -1,
+      hp: baseHp, maxHp: baseHp, baseHp, x: slot.x, y: slot.y, facing: -1,
       nextBite: now + 700, slot, owner, story, contributors: new Set(), moving: false,
       contribution: isHuntBoss(species) ? new Map() : null,
     };
@@ -430,6 +438,19 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
       active: false, welcomed: false, lastSequence: 0, lastDirection: 0,
       huntReconnect: saveKey && previousPlayer?.saveKey === saveKey ? previousPlayer.huntReconnect : null,
     };
+    if (simulation?.stats) player.simulatedStats = simulation.stats;
+    if (onEvent) {
+      const profileId = createHmac('sha256', salt).update(saveKey || player.id).digest('hex');
+      player.record = (type, data) => {
+        const eventId = randomUUID();
+        const event = { type, eventId, profileId, time: now, config: simulation?.id ?? 'base', realm: progress.realm,
+          level: levelOf(player), ...data };
+        if (type.startsWith('item_')) Object.assign(event, { version: 1, quality: null });
+        if (type === 'trial_attempt') event.attemptId = eventId;
+        try { onEvent(event); } catch { /* Diagnostics cannot interrupt an award. */ }
+        return eventId;
+      };
+    }
     if (saveKey && previousPlayer?.saveKey === saveKey) {
       Object.assign(player.cooldown, previousPlayer.cooldown);
       Object.assign(player.martialCooldown, previousPlayer.martialCooldown);
@@ -472,6 +493,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
     player.pathPreview = null;
     removeStoryEncounter(player);
     if (player.trial) {
+      player.record?.('trial_result', { attemptId: player.trial.attemptId, result: 'disconnect' });
       player.trial = null;
       resetPosition(player);
     }
@@ -503,7 +525,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
       const key = characterKey(player);
       if (!monster.contributors.has(key)) continue;
       const percent = species.rank === 'regional-boss' ? LOOT_RULES.regionalBossContributionPercent : LOOT_RULES.worldBossContributionPercent;
-      if (monster.contribution && (monster.contribution.get(key) || 0) < bossMinimumContribution(species.hp, percent)) continue;
+      if (monster.contribution && (monster.contribution.get(key) || 0) < bossMinimumContribution(monster.baseHp, percent)) continue;
       monster.contributors.delete(key);
       if (monster.story !== 'transmission') campaignKill(player, monster.mapId, monster.kind, species, context(player), monster.story);
       if (!isPersonalTrialEncounter(monster.story)) groundLoot.create(player, monster, species, now);
@@ -539,7 +561,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
 
   function gatherBossAttackers(monster, contributor) {
     if (!monster.contribution || monster.owner) return false;
-    const baseHp = MONSTERS[monster.kind].hp;
+    const baseHp = monster.baseHp;
     if (monster.crowdUntil === undefined) {
       let nearby = 0;
       for (const player of players.values()) {
@@ -568,6 +590,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
   function recordMonsterDamage(player, monster, contributor, damage, kind, armored, statusId, directContext, impact) {
     const beforePhase = encounterPhase(monster);
     monster.hp -= damage;
+    if (statusId) measure?.({ dot: damage });
     if (directContext) recordDivine(player, directContext, now);
     const phase = encounterPhase(monster);
     if (phase !== beforePhase && monster.hp > 0) {
@@ -628,7 +651,10 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
     const venom = baseStrike && player.progress.path === 'ngu_thu' && getMartialConfig(player).manual === 'doc_linh_an';
     const dotKind = burn ? 'burn' : venom ? 'poison' : undefined;
     const deferred = dotKind && fullDamage < availableHp ? Math.round(skillDamage(player, kind, skill) * (burn ? .15 : .20)) : 0;
-    const damage = Math.min(availableHp, Math.max(1, Math.round((baseDamage - deferred) * (impact?.factor ?? 1) * multiplier)));
+    const potential = Math.max(1, Math.round((baseDamage - deferred) * (impact?.factor ?? 1) * multiplier));
+    const damage = Math.min(availableHp, potential);
+    measure?.({ direct: damage, deferred, overkill: Math.max(0, potential - monster.hp),
+      blocked: Math.min(potential, monster.hp) - damage, exposed: Number(exposed && damage > 0) });
     if (exposed && !monster.countered.has(contributor) && (damage > 0 || isPersonalTrialEncounter(monster.story))) {
       monster.countered.add(contributor);
       campaignEncounterCounter(player, monster.mapId, monster.kind, context(player), monster.lastPattern, monster.story);
@@ -823,6 +849,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
       player.energy = Math.min(PLAYER_LIMITS.energyMax, player.energy - skill.cost + (skill.restoreEnergy ?? 0));
       advanced.supportSucceeded(player, now);
     }
+    measure?.({ energySpent: skill.cost });
     player.cooldown[kind] = now + advanced.cooldownFor(player, kind, skill.cooldown);
   }
 
@@ -861,6 +888,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
   function losePlayerHp(target, damage, audience, data, directSource) {
     const actual = Math.min(target.hp, Math.max(0, damage));
     target.hp -= actual;
+    measure?.({ taken: actual });
     if (directSource) advanced.afterHurt(target, actual, directSource, now);
     effect(target.progress.mapId, 'hurt', {
       x: target.x, y: target.y, amount: actual, actorId: target.id, ...data,
@@ -893,6 +921,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
     const remainder = upfront - guarded - shieldedByDivine;
     const absorbed = target.shieldUntil > now ? Math.min(remainder, target.shield) : 0;
     target.shield -= absorbed;
+    measure?.({ absorbed, guarded: guarded + shieldedByDivine });
     advanced.absorbWard(target, source, absorbed, now, remainder);
     const damage = Math.max(0, Math.min(target.hp, remainder - absorbed));
     target.pathPreview = null;
@@ -946,6 +975,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
         recordDivine(player, { type: 'evadeMirage', source: monster, at: { x, y } }, now);
       }
       if (!grazed) continue;
+      measure?.({ zonesHit: 1 });
       landed = true;
       absorbed += hurt(player, damage, monster, false, plan.poison === true);
       if (player.deadUntil) continue;
@@ -1077,7 +1107,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
       monster.contribution?.clear();
       monster.crowdUntil = undefined;
       monster.crowdAttackers = undefined;
-      monster.maxHp = species.hp;
+      monster.maxHp = monster.baseHp;
       monster.hp = monster.maxHp;
       monster.patternIndex = 0;
       monster.phaseReached = undefined;
@@ -1126,6 +1156,7 @@ export function createWorld({ onProgress = () => {}, random = Math.random, comba
       if (player.deadUntil) {
         removeStoryEncounter(player);
         if (player.deadUntil <= now) {
+          measure?.({ reviveHp: player.maxHp });
           resetPosition(player);
           effect(player.progress.mapId, 'respawn', { x: player.x, y: player.y, actorId: player.id });
         }

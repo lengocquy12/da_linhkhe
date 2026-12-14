@@ -134,6 +134,14 @@ const armedNovice = noviceView().campaign;
 const wornSword = armedNovice.inventory.find(item => item.id === sword.id);
 assert.equal(armedNovice.attributes.power, 15);
 assert.equal(armedNovice.skills.basic.hitDamage, 30);
+const withQuest = { ...armedNovice, quests: [{ id: 'clv_main_04' }] };
+assert.equal(profile.firstGearOffer(withQuest), undefined, 'Do not offer an equipped sword');
+assert.equal(profile.firstGearOffer({ ...withQuest, inventory: [sword], equipment: { weapon: { id: 'another' } } }),
+  undefined, 'Do not prompt to replace a different weapon');
+const levelUp = profile.gearConfirmation(noviceCampaign, { ...armedNovice, level: armedNovice.level + 1 }, sword, false);
+assert.match(levelUp.title, /Đã trang bị/);
+assert.equal(levelUp.stats, undefined, 'A simultaneous level-up is not an equipment bonus');
+assert.equal(levelUp.skills, undefined);
 assert.deepEqual(profile.equipmentChanges(armedNovice, wornSword).map(change => [change.key, change.before, change.after, change.delta]),
   [['power', 15, 6, -9]]);
 world.input(novice, { seq: 2, action: 'unequip', target: 'weapon' });
@@ -143,6 +151,29 @@ novice.progress.refinements[sword.id] = 1;
 const refined = noviceView().campaign;
 const refinedSword = refined.inventory.find(item => item.id === sword.id);
 assert.equal(profile.equipmentChanges(refined, refinedSword)[0].after, 18);
+
+// Isolated refinement controls at the same tier, independent of the live
+// first-craft route and its limited starting funds.
+for (const [level, power, basic, strike] of [[1, 36, 46, 70], [3, 42, 51, 76]]) {
+  const yard = createWorld({ combatRandom: () => 0.5 });
+  const tester = yard.addPlayer('Đối chứng');
+  Object.assign(tester.progress, { xp: 470, inventory: { [sword.id]: 1 }, refinements: { [sword.id]: level } });
+  yard.connect(tester);
+  yard.input(tester, { seq: 1, action: 'equip', target: sword.id });
+  const view = () => yard.snapshot(tester);
+  const { campaign, monsters } = view();
+  assert.equal(campaign.level, 5);
+  assert.equal(campaign.attributes.power, power);
+  const wolves = monsters.filter(enemy => enemy.kind === 'wolf' && !enemy.story);
+  for (const [seq, skill, expected] of [[2, 'basic', basic], [3, 'strike', strike]]) {
+    const target = wolves.shift();
+    Object.assign(tester, { x: target.x, y: target.y });
+    assert.equal(campaign.skills[skill].hitDamage, expected);
+    yard.input(tester, { seq, skill, target: target.id });
+    if (skill === 'basic') yard.step(Date.now() + 200, 0.2);
+    assert.equal(target.hp - view().monsters.find(m => m.id === target.id).hp, expected);
+  }
+}
 
 novice.progress.xp = REALMS[0].cap;
 novice.progress.quest = REALMS[0].quests.length;

@@ -2,7 +2,7 @@
 
 Đối chiếu ngày 09/12/2026 qua tài liệu của nhà phát hành và trang sản phẩm do nhà phát hành cung cấp. Cột **Chức năng được mô tả** ghi những gì nguồn xác nhận. Các cột **Bài học**, **Áp dụng ở Linh Khê** và **Nên hoãn** đề xuất phạm vi cho bản web 2D của Linh Khê và bí cảnh chơi được từ một đến ba người.
 
-Linh Khê đã có tuyến Phàm giới qua 11 vùng, 23 nhiệm vụ chính, bản đồ nhỏ, nhật ký, sáu đường tu, bảng nhân vật và so sánh trang bị. Tại Cốc Lam Vụ, người chơi đã có thể gặp Mộc Tầm, hộ tống Thợ Nêm, mở van, đánh Hàm Tỏa Sương Lang và vượt Thử Mạch. Mốc đề xuất tập trung vào việc làm câu chuyện dễ thấy trong lúc chơi và nối những chức năng đã có thành một hành trình liền mạch. [README](../../README.md) · [Cốt truyện Hồi I](../../COT-TRUYEN.md) · [Kế hoạch hiện tại](../../KE-HOACH.md)
+Khi đối chiếu lại [dữ liệu game](../../campaign-data.mjs) ngày 14/12/2026, Linh Khê có 11 vùng săn, hai khu dân cư và 24 nhiệm vụ chính. Game đã có bản đồ nhỏ, nhật ký, sáu đường tu, bảng nhân vật và so sánh trang bị. Tại Cốc Lam Vụ, người chơi đã có thể gặp Mộc Tầm, hộ tống Thợ Nêm, mở van, đánh Hàm Tỏa Sương Lang và vượt Thử Mạch. Mốc đề xuất tập trung vào việc làm câu chuyện dễ thấy trong lúc chơi và nối những chức năng đã có thành một hành trình liền mạch. [README](../../README.md) · [Cốt truyện Hồi I](../../COT-TRUYEN.md) · [Kế hoạch hiện tại](../../KE-HOACH.md)
 
 ## Ma trận tham chiếu
 

@@ -42,6 +42,20 @@ body:has(#field[data-in-game]) { overflow: hidden; }
 #character-hud .xp i { background: linear-gradient(90deg,#704329,#ae7e3c); }
 .field-status .field-quest-actions { max-width: var(--character-width); }
 .field-status #open-journey { font-size: 11px; padding: 6px 8px; min-height: 32px; }
+#first-gear {
+  pointer-events: auto;
+  max-width: var(--character-width);
+  min-height: 40px;
+  padding: 6px 10px;
+  color: #ffe0a1;
+  font: 700 12px/1.35 system-ui, sans-serif;
+  background: linear-gradient(110deg, #174039, #142921);
+  border: 1px solid #c4a364;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#first-gear:is(:hover, :focus-visible) { border-color: #fff0b4; background: #245446; }
+#field:has(#journey-panel:not([hidden])) #first-gear { display: none; }
 #map-location {
   background: linear-gradient(90deg,#1019262b,#101926e8 20%,#101926e8 80%,#1019262b);
   color: #fff2d2;
@@ -120,6 +134,10 @@ body:has(#field[data-in-game]) { overflow: hidden; }
   min-height: 34px;
 }
 #profile-shortcuts button[data-glyph] > span { display: none; }
+#profile-shortcuts #quick-potion:enabled {
+  border-color: #f6cb75;
+  background: linear-gradient(#673d2c, #302427);
+}
 [data-glyph] canvas, .condition canvas {
   width: 23px;
   height: 23px;
@@ -432,6 +450,7 @@ body:has(#field[data-in-game]) { overflow: hidden; }
     --minimap-width: 111px;
   }
   #character-hud { padding: 4px; gap: 4px; }
+  #first-gear { min-height: 44px; }
   #portrait-opener { width: 38px; height: 46px; }
   #character-name { font-size: 14px; }
   #character-hud .vital { font-size: 9px; }
@@ -454,6 +473,7 @@ body:has(#field[data-in-game]) { overflow: hidden; }
   .condition b { font-size: 10px; }
   #field .field-overlays { --combat-offset: 115px; }
   #field:has(#open-journey:not([hidden]), #open-path-choice:not([hidden])) .field-overlays { --combat-offset: 154px; }
+  #field:has(#first-gear:not([hidden])) .field-overlays { --combat-offset: 202px; }
   #field .field-combat-status { max-width: 100%; }
   .field-tools:has(.dossier:not([hidden])) { grid-template-rows: minmax(0, 1fr); }
   .field-tools:has(.dossier:not([hidden])) > .field-navigation { display: none; }

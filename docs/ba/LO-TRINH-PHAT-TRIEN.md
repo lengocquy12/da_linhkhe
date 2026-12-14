@@ -1,6 +1,6 @@
 # Lộ trình phát triển Linh Khê Online
 
-**Đã triển khai UI-01 và phần mở rộng PvE ngày 14/12/2026. Mốc tiếp theo là P0a.** Xem [ảnh trước và sau UI-01](../hinh-anh/ui-01/README.md) và [cơ chế thuộc tính, kết quả đo sáu phái](THUOC-TINH-PVE.md). Bắt đầu P0a bằng một nhân vật mới ở Lam Vụ Thôn. Đo thời gian đến món đồ đầu tiên và kiểm tra tác dụng của món đó trong giao tranh tại Cốc Lam Vụ.
+**Đợt 14/12/2026 · P0a và GD-05A → GD-01A → GD-02A.** Xem [đối chiếu, danh sách việc và số đo](GD-V1.md), [thời gian từng bước và ảnh P0a](P0A-TRANG-BI-DAU-TIEN.md), [ảnh UI-01](../hinh-anh/ui-01/README.md) và [thuộc tính PvE](THUOC-TINH-PVE.md). Còn quan sát người mới trên thiết bị thật. Chưa mở P0b hoặc P0c.
 
 ## Cách dùng tài liệu
 
@@ -14,7 +14,10 @@
 | --- | --- | --- | --- |
 | **UI-01** | Đã triển khai bảng Nhân vật, năm ô đồ, sáu chỉ số cập nhật, Chiến đấu, Tu luyện và điều hướng theo trạng thái. Đã kiểm [sáu nhóm ca](../hinh-anh/ui-01/README.md). | Cảm ứng đã thử trên Chromium mô phỏng. Kiểm thêm trên thiết bị thật khi có. Chi phí vật liệu vào ải chưa áp dụng. | Giao diện, hình ảnh, QA |
 | **Mở rộng PvE theo yêu cầu chủ dự án** | Máy chủ tính bạo kích, chính xác, né và Ngũ hành. Bảng có ba nhóm, tốc đánh theo phái và phần xem thêm. | Theo dõi chênh lệch khi săn quái máu thấp, thử thêm trang bị và cảnh giới cao. | Cân bằng, máy chủ, QA |
-| **P0a** | Nhiệm vụ, nguyên liệu, Linh Lô, mặc đồ và lưu | Nối các bước thành một lượt có bằng chứng trên cùng nhân vật. Thấy sức mạnh thay đổi, gửi lại và vào lại đều giữ đúng đồ, tiền, chỉ số. | BA, máy khách, máy chủ, QA |
+| **P0a** | [Đã nối hai nhánh kiếm và đan](P0A-TRANG-BI-DAU-TIEN.md), kiểm HP thực, mất phản hồi, gửi lại, khởi động lại và giao diện ở bốn kích thước | Đo với người chơi mới xem có tự mặc, dùng đúng lúc và hiểu tác dụng. Kiểm cảm ứng trên thiết bị thật. | BA, máy khách, máy chủ, QA |
+| **GD-05A** | Đạt kỹ thuật, kế thừa P0a. Đã kiểm 05.01, trận Bàn Căn Mộc Ảnh, so sánh và nâng đồ nhập phái. | Đo tỷ lệ người mới dùng đồ. Tách UID và biên nhận dài hạn sang 05-B. | Máy chủ, UI, QA |
+| **GD-01A** | Đạt kỹ thuật. Phản hồi tu vi thực nhận, bảy trạng thái chỉ dẫn, 24 tổ hợp qua chín ải, giữ hồ sơ v1. | Quan sát ở cổng, thời gian người thật thiếu tu vi, nguyên nhân bỏ cuộc. | Máy chủ, UI, QA |
+| **GD-02A** | Đã đo gốc, A, B với 20 rồi 100 lượt mỗi trường hợp và săn 10 phút. Có 27 lượt thua bầy ở bản gốc. | Kiểm ở đúng bậc, nhiều kiểu di chuyển và trang bị trước khi đề xuất chỉnh luật. Giữ gốc. | Cân bằng, QA |
 | **P0b** | Tinh anh, boss, báo đòn, sáu phái sau đột phá | Thử hai lựa chọn công pháp trước Trúc Cơ. Mỗi lựa chọn có tình huống mạnh, có đánh đổi và hoạt động được khi chơi riêng lẫn chung. | Cân bằng, nội dung, hình ảnh, máy chủ, QA |
 | **P0c** | Luyện đan cơ bản, Đường tu, Thử Mạch | Chứng minh cả hai nhánh chế tác qua được ải solo. Kiểm điều kiện, thử lại và ngắt mạng. Chốt riêng việc có dùng Trúc Cơ Đan hay không trước khi sửa luật. | BA, máy chủ, máy khách, QA |
 | **P1** | Bách khoa, Linh Lô, nhiệm vụ phụ, Hộ Tống Dược Thuyền | Thử một lý do quay lại vùng cũ, một lựa chọn có hệ quả và một lượt bí cảnh có kết thúc rõ. Thưởng một lần, xóa hiệu ứng tạm khi rời. | Nội dung, cân bằng, máy chủ |
@@ -22,6 +25,10 @@
 | **P3** | Có thử tải nội bộ trên một máy | Lãnh địa và liên máy chủ chờ nhu cầu cộng đồng, thử tải dài, chiến lược đồng bộ và phục hồi. | Vận hành, máy chủ, QA |
 
 Dùng mã mốc của bảng này khi giao việc. Chẳng hạn, P0 trong hồ sơ Linh Lô nói về đợt riêng của Linh Lô. Việc Linh Lô đã chạy chưa chứng minh P0a–P0c đã đạt.
+
+### Phụ thuộc và ưu tiên sau đợt A
+
+[Danh sách công việc v1.0](GD-V1.md) liên kết [GD-01](../game-design/GD-01.md), [GD-02](../game-design/GD-02.md) và [GD-05](../game-design/GD-05.md). P0b dùng 02-C để thử lựa chọn đầu game. P0c kế thừa thử ải 01-A. 01-B và 02-B là hai phép thử độc lập. Đánh giá P0b và P0c trước khi chọn luật chính thức. Nhánh đồ đi từ 05-B đến 05-C rồi 05-D, phải kiểm phục hồi trước khi thêm dòng phụ. Mỗi lần chỉ đo một thay đổi trên nền đối chứng đã biết.
 
 ## UI-01 · Các quyết định từ mã và hai ảnh
 
@@ -43,7 +50,7 @@ Sau UI-01, chủ dự án giao bổ sung [thuộc tính PvE và kiểm cân bằ
 2. Trong **Dược mầm mùa ngược** (`clv_main_03`), gặp Bà Liên, thu mẫu, về bàn rèn. Rèn Phân Lưu Đoản Kiếm bằng 2 Thanh Thiết, 1 Lang Nha và 12 linh thạch. Xem chênh lệch trong túi. Khi ô binh khí trống, mặc kiếm tăng 9 Công kích thêm. So cùng tầng, cùng chiêu và cùng loại mục tiêu, tháo rồi mặc lại. Ghi riêng phần tăng do lên tầng.
 3. Mô phỏng mất phản hồi sau khi rèn, gửi lại cùng mã thao tác, tải lại rồi khởi động lại máy chủ thử. Một giao dịch chỉ trừ tiền và vật tư một lần. Món đang mặc và tổng chỉ số đúng sau khi vào lại. Nếu chọn luyện Hộ Mạch Đan ở bước 2, thử mặc Lam Vụ Y từ thưởng `clv_main_04`.
 
-Đối chiếu [Hồi I](../../tests/act-one.mjs), [Linh Lô](../../tests/linh-lo.mjs), [trang bị](../../tests/character-stats.mjs), [hồ sơ](../../tests/saves.mjs). Cần nối bằng chứng trên cùng hồ sơ xuyên suốt.
+Đối chiếu [Hồi I](../../tests/act-one.mjs), [Linh Lô](../../tests/linh-lo.mjs), [trang bị](../../tests/character-stats.mjs), [hồ sơ](../../tests/saves.mjs). [Ca P0a](../../tests/first-equipment.mjs) giữ nguyên từng hồ sơ xuyên suốt. [Phiếu bàn giao](P0A-TRANG-BI-DAU-TIEN.md) tách kết quả HTTP, giao tranh mô phỏng và Chrome tự động khỏi lượt người thật.
 
 ### P0b · Hai cách đánh có đánh đổi
 
@@ -85,3 +92,7 @@ Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đ�
 | 14/12/2026 | BA, hình ảnh, cân bằng và QA rà tài liệu v1.0, hai ảnh, mã và ca thử hiện có | Đã đối chiếu 17 mục. Chưa nghiệm thu UI-01 hay các mốc gameplay theo tài liệu mới. | Giao diện và QA ghi ảnh gốc, trạng thái dữ liệu rồi triển khai UI-01. |
 | 14/12/2026 | UI-01 · Giao diện, hình ảnh và QA | [Bốn cặp ảnh cùng nhân vật](../hinh-anh/ui-01/README.md), kiểm số liệu, trang bị, sáu phái, Thử Mạch, mất kết nối và giao tranh hai phiên. Giữ nguyên luật, API chơi và hồ sơ lưu. | P0a kiểm trọn lượt từ nhiệm vụ đến món đồ và sát thương với một nhân vật mới. |
 | 14/12/2026 | Chủ dự án mở rộng phạm vi sau UI-01 | [Thêm thuộc tính vào giao tranh, đo 720 lượt trước và 720 lượt sau](THUOC-TINH-PVE.md). Mở rộng dữ liệu gửi cho máy khách. Giữ hồ sơ đã lưu. | P0a so sánh các đòn cùng điều kiện, ghi riêng đòn hụt, bạo kích và thuận khắc. |
+| 14/12/2026 | P0a · Món đầu tiên theo [audit](../game-design/Linh_Khe_Audit_2026-12-14.md) | [67/67 tệp, 4 ca mất phản hồi, 2 lượt Chrome hai tab](P0A-TRANG-BI-DAU-TIEN.md). Kiếm đưa đánh thường từ 37 lên 44 và Lạc Diệp từ 58 lên 67 HP thực mất. Đan hồi tối đa 56. Mặc áo giảm sát thương một cú cắn từ 10 còn 8. | Quan sát 5–8 người chưa biết đường, đo thời gian tự mặc hoặc dùng món và thử thiết bị thật. Chưa chuyển mốc. |
+| 14/12/2026 | P0a và GD-05A | Kiểm lại 67/67, so sánh Bàn Căn Mộc Ảnh hai trạng thái, xem trước tỷ lệ PvE và nâng vũ khí công 0. | [Đo với người chơi mới](GD-V1.md). |
+| 14/12/2026 | GD-01A | 68/68, 24/24 hành trình, 81 mốc tầng, thay phiên và kiểm giao diện. [Kết quả](GD-V1.md). | Đo GD-02A, chưa mở Ôn mạch hoặc giảm thưởng. |
+| 14/12/2026 | GD-02A | [69/69 tệp, 12.600 trận xác nhận, 18 lượt săn, 27 tử vong ở bầy gốc](GD-V1.md). Hai lượt Chrome hai tab đối chiếu HP và vào lại. | Giữ gốc, kiểm người thật, xem lại bầy Phù Tu và Trận Tu. Chưa đưa A/B lên máy chủ. |

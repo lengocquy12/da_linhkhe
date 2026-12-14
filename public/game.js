@@ -1,10 +1,10 @@
 import { createRenderer } from './render.mjs';
-import { createProfilePanels, cultivationProgress, profileSkillState } from './profile-panels.mjs';
+import { createProfilePanels, cultivationProgress, firstGearOffer, gearConfirmation, profileSkillState } from './profile-panels.mjs';
 import { endgameLedger } from './final-realms-scene.mjs';
 import { mountBestiary } from './bestiary.mjs';
 import { paintSkillIcon } from './skill-art.mjs';
 import { expandFrame, PACKED_ACTORS } from './network-frame.mjs';
-import { fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget } from './quest-guide.mjs';
+import { breakthroughGuide, fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget } from './quest-guide.mjs';
 import { createLinhLoPanel } from './linh-lo-panel.mjs';
 import { createHudChat } from './hud-chat.mjs';
 import { createFieldHud } from './field-hud.mjs';
@@ -99,6 +99,11 @@ let lastRoster = '';
 let lastFeed = '';
 let lastFieldEvent = 0;
 let fieldFeedbackTimer;
+const gearOffer = byId('first-gear');
+const viewedGear = new Set();
+let gearStatus;
+let gearRequest;
+let gearTimer;
 let activePanel = 'journal';
 let teleportOrigin;
 let pendingPath;
@@ -145,7 +150,9 @@ const linhLo = createLinhLoPanel(byId('panel-workshop'), {
     if (marker) guideToMarker(marker);
   },
   source: guideLinhLoSource,
-  equip: id => sendAction('equip', id),
+  changeGear,
+  gearStatus: () => gearStatus,
+  showItem: item => profileView.openSlot(item.slot, item.id),
 });
 
 const profileView = createProfilePanels({
@@ -155,6 +162,23 @@ const profileView = createProfilePanels({
 }, {
   paintPortrait: renderer.paintPortrait?.bind(renderer),
   canOpenJournal: () => !field.classList.contains('quest-danger'),
+  guideBreakthrough() {
+    if (!streamReady || !state) return;
+    const { campaign } = state;
+    const guide = breakthroughGuide(campaign);
+    profileDialog.close();
+    if (guide?.target === 'paths') return setPanel('paths', true);
+    if (guide?.target === 'field') return closeJourney(true);
+    if (guide?.target === 'marker') {
+      const { mapId, pointId, status } = campaign.breakthrough;
+      if (mapId !== state.map.id) return travelToRegion(mapId, { markerId: pointId });
+      guideToQuestPoint(trialMarker(state));
+      if (status === 'ready') showFieldFeedback('Nhấn E hoặc chạm nút vào ải tại bia.');
+      return;
+    }
+    if (campaign.breakthrough?.status === 'quest') pinnedQuestId = undefined;
+    setPanel('journal', true);
+  },
   showRequirements: () => {
     profileDialog.close();
     setPanel('journal', true);
@@ -175,7 +199,8 @@ const profileView = createProfilePanels({
     linhLo.select('nang', id, true);
     setPanel('workshop', true);
   },
-  sendAction,
+  sendAction, changeGear,
+  gearStatus: () => gearStatus,
   getVendor: scene => vendorMarker(scene.campaign),
   gotoVendor: marker => {
     profileDialog.close();
@@ -224,9 +249,14 @@ function counts(value) {
 }
 
 function setConnection(text, live = false) {
-  byId('profile-connection').hidden = live || streamReady;
   const label = ' ' + text;
-  if (connection.textContent === label && connection.classList.contains('live') === live) return;
+  if (connection.textContent === label && connection.classList.contains('live') === live &&
+      field.classList.contains('sync-pending') === (!live && !streamReady)) return;
+  for (const panel of document.querySelectorAll('#field > :not(#entry), #profile-dialog .profile-panel')) {
+    panel.inert = !live && !streamReady;
+  }
+  field.classList.toggle('sync-pending', !live && !streamReady);
+  byId('profile-connection').hidden = live || streamReady;
   connection.replaceChildren(document.createElement('i'), label);
   connection.classList.toggle('live', live);
 }
@@ -303,12 +333,12 @@ function clearTarget() {
 }
 
 function send(command) {
-  if (!token || !state) return;
+  if (!token || !state || !streamReady) return;
   const activeToken = token;
+  const requestEpoch = streamEpoch;
   const body = JSON.stringify({ seq: ++seq, ...command });
   sending = sending.then(async () => {
-    if (token !== activeToken) return;
-    const requestEpoch = streamEpoch;
+    if (!streamReady || token !== activeToken || requestEpoch !== streamEpoch) return;
     const accepted = await fetch('/api/input', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + activeToken },
@@ -321,6 +351,7 @@ function send(command) {
     }
     if (token !== activeToken || requestEpoch !== streamEpoch ||
         !streamReady || stream?.readyState !== EventSource.OPEN) return;
+    if (!accepted) pauseInputs();
     setConnection(accepted ? 'Đang chơi' : 'Đang nối lại', accepted);
     return accepted;
   });
@@ -350,8 +381,52 @@ function sendAction(action, target) {
   return send({ action, target });
 }
 
+// The HTTP acknowledgement only means input was received. Wait for the
+// authoritative slot change, even if the response itself was lost.
+function changeGear(item, removing = false) {
+  if (!streamReady || gearStatus?.pending || !state) return;
+  const request = { item, removing, before: state.campaign };
+  gearRequest = request;
+  gearStatus = { id: item.id, pending: true };
+  clearTimeout(gearTimer);
+  gearTimer = setTimeout(() => {
+    if (gearRequest !== request) return;
+    gearStatus = { id: item.id, error: true };
+    renderPanel();
+    renderProfile(state);
+  }, 3500);
+  sendAction(removing ? 'unequip' : 'equip', removing ? item.slot : item.id);
+  renderPanel();
+  renderProfile(state);
+}
+
+function observeGear(campaign) {
+  if (!gearRequest) return;
+  const { before, item, removing } = gearRequest;
+  const confirmed = gearConfirmation(before, campaign, item, removing);
+  if (!confirmed) return;
+  clearTimeout(gearTimer);
+  gearRequest = undefined;
+  viewedGear.add(item.id);
+  gearStatus = { id: item.id, ...confirmed };
+  gearTimer = setTimeout(() => {
+    gearStatus = undefined;
+    renderPanel();
+    renderProfile(state);
+  }, 10000);
+}
+
+gearOffer.addEventListener('click', () => {
+  const item = firstGearOffer(state.campaign);
+  if (!item) return;
+  viewedGear.add(item.id);
+  gearOffer.hidden = true;
+  profileView.openSlot(item.slot, item.id);
+});
+
 function trialMarker(scene) {
   const trial = scene?.campaign?.trial;
+  if (scene?.campaign?.breakthrough?.pathMissing) return;
   if (trial?.status !== 'ready') return undefined;
   return scene.campaign.markers.find(marker =>
     trial.pointId ? marker.id === trial.pointId : marker.kind === 'shrine');
@@ -528,7 +603,7 @@ function syncRoster(scene) {
     byId('activity-preview').textContent = latest ?? 'Chưa có hoạt động.';
     const notes = scene.feed.filter(event => event.id > lastFieldEvent).reverse();
     const fieldEvent = notes.find(event => event.code === 'skill-blocked' ||
-      /^(Thu được |Nhặt được |Đến gần để nhặt đồ|Nguồn tài nguyên đang hồi lại|Hãy đến gần|Chọn đường tại |Hoàn thành |Chờ hết giao tranh để chuyển vùng|Hãy dẫn Thợ Nêm|Đợi Thợ Nêm|Quay lại Cọc trắng)/.test(event.text));
+      /^(Hộ Mạch Đan · |Thu được |Nhặt được |Đến gần để nhặt đồ|Nguồn tài nguyên đang hồi lại|Hãy đến gần|Chọn đường tại |Hoàn thành |Chờ hết giao tranh để chuyển vùng|Hãy dẫn Thợ Nêm|Đợi Thợ Nêm|Quay lại Cọc trắng)/.test(event.text));
     if (teleportOrigin) {
       const warning = notes.find(event =>
         /^(Chờ hết giao tranh để chuyển vùng|Hãy tới gần Truyền Tống Trận|Chỉ truyền tống tới bản đồ đã từng ghé|Hãy dẫn Thợ Nêm)/.test(event.text));
@@ -696,6 +771,7 @@ function syncHud(scene) {
   byId('defeat').hidden = !self.reviveIn;
   if (self.reviveIn) byId('defeat').textContent = 'Hồi sinh tại lối vào sau ' + Math.ceil(self.reviveIn / 1000) + ' giây';
   if (campaign) {
+    observeGear(campaign);
     linhLo.observe(scene);
     if (teleportOrigin && !canUseTeleportOrigin(scene, self)) closeJourney(true);
     refreshFieldControls(scene, self);
@@ -811,6 +887,10 @@ function openProfile(tab, focusTab = false) {
 }
 
 function resetPanels() {
+  clearTimeout(gearTimer);
+  gearStatus = gearRequest = undefined;
+  viewedGear.clear();
+  gearOffer.hidden = true;
   if (profileDialog.open) profileDialog.close();
   closeJourney();
   fieldNavigation.hidden = true;
@@ -834,7 +914,7 @@ function isRegionOpen(regionId) {
 }
 
 function canNavigate() {
-  return Boolean(state && !localPlayer()?.reviveIn && state.campaign?.trial?.status !== 'active');
+  return Boolean(streamReady && state && !localPlayer()?.reviveIn && state.campaign?.trial?.status !== 'active');
 }
 
 function canUseTeleportOrigin(scene, self) {
@@ -987,11 +1067,19 @@ function syncQuestObjective(scene, self, selectedEnemy) {
   }
   if (danger && (activePanel === 'journal' || (activePanel === 'workshop' && campaign.linhLo))) closeJourney(true);
   questLauncher.hidden = Boolean(danger);
+  const offer = !danger && firstGearOffer(campaign);
+  gearOffer.hidden = !offer || viewedGear.has(offer.id) || Boolean(gearStatus?.pending);
+  if (!gearOffer.hidden && gearOffer.dataset.item !== offer.id) {
+    gearOffer.dataset.item = offer.id;
+    gearOffer.textContent = 'So sánh ' + offer.name + ' ›';
+  }
   if (danger) return;
   const quest = pinnedQuest(campaign.quests, pinnedQuestId);
   const point = questTarget(quest, scene, self);
   const trial = campaign.trial?.status === 'ready' && pinnedQuestId !== null ? campaign.trial : undefined;
+  const guide = breakthroughGuide(campaign);
   const text = point?.label ?? quest?.text ?? (campaign.finished ? 'Ký lục Phàm giới'
+    : pinnedQuestId !== null && guide ? guide.status + ' · ' + guide.label
     : trial ? 'Đến nơi bắt đầu ' + trial.name : campaign.endgame?.objective || 'Nhiệm vụ');
   questLauncher.dataset.pinned = String(Boolean(campaign.finished || quest || trial));
   const objective = byId('quest-objective');
@@ -1140,6 +1228,8 @@ function questCard(quest, scene, isPinned, openDetails) {
 
 function journalRows(scene) {
   const campaign = scene.campaign;
+  const gate = campaign.breakthrough;
+  const guide = breakthroughGuide(campaign);
   const opened = new Set([...byId('panel-journal').querySelectorAll('details[open]')].map(details => details.dataset.detail));
   const tracked = pinnedQuest(campaign.quests, pinnedQuestId);
   const rows = [];
@@ -1167,6 +1257,13 @@ function journalRows(scene) {
     }
     ending.append(route);
     rows.push(ending);
+  } else if (gate?.status === 'path') {
+    rows.push(detailRow('Đột phá', guide.label, guide.details, actionButton(guide.label, () => setPanel('paths', true))));
+  } else if (gate?.status === 'xp' && gate.source) {
+    const source = gate.source;
+    rows.push(detailRow('Nguồn tu luyện', guide.status, source.mapName + ' · ' + source.name +
+      ' · ' + source.xp + ' tu vi mỗi lần · Cần hạ ' + source.count,
+      actionButton('Chỉ đường đến bãi', () => guideLinhLoSource(source), { primary: true })));
   } else if (campaign.trial?.status === 'ready') {
     const marker = trialMarker(scene);
     const go = marker
@@ -1174,7 +1271,7 @@ function journalRows(scene) {
       : campaign.trial.mapId && campaign.trial.mapId !== scene.map.id
         ? buildTravelAction(campaign.trial.mapId, undefined, campaign.trial.pointId && { markerId: campaign.trial.pointId })
         : undefined;
-    const instruction = marker && distance(localPlayer(scene), marker) <= fieldRange
+    const instruction = marker && withinMarkerReach(localPlayer(scene), marker)
       ? 'Bấm E hoặc chọn ' + marker.name + ' ở hiện trường để vào ải.' : 'Đến ' + (marker?.name ?? 'điểm đột phá') + ' để bắt đầu.';
     rows.push(detailRow(campaign.trial.name, 'Đã sẵn sàng', instruction, tracked ? go : undefined));
     if (!tracked && go) actions.append(go);
@@ -1190,12 +1287,12 @@ function journalRows(scene) {
     section.append(listHeading(name), ...group.map(quest => questCard(quest, scene, tracked?.id === quest.id, opened)));
     rows.push(section);
   }
-  if (campaign.trialLocked) {
+  if (campaign.trialLocked && gate?.status !== 'path') {
     const { name, questTitle, xpMissing } = campaign.trialLocked;
     const conditions = [];
     if (questTitle) conditions.push('Hoàn thành ' + questTitle);
     if (xpMissing > 0) conditions.push('Còn thiếu ' + counts(xpMissing) + ' tu vi');
-    if (conditions.length) rows.push(detailRow(name, 'Điều kiện', conditions.join(' · ')));
+    if (conditions.length) rows.push(detailRow(name, 'Điều kiện', guide?.details || conditions.join(' · ')));
   }
   if (!rows.length) rows.push(create('p', 'muted', 'Chưa có nhiệm vụ mới.'));
   if (campaign.completedQuests?.length) {
@@ -1424,7 +1521,9 @@ function renderPanel() {
   const { campaign, map } = state;
   const self = localPlayer();
   if (activePanel === 'workshop' && campaign.linhLo) {
-    const next = JSON.stringify([map.id, campaign.linhLo, campaign.coins, campaign.inventory, campaign.regions]);
+    const self = localPlayer();
+    const next = JSON.stringify([map.id, campaign.linhLo, campaign.coins, campaign.inventory, campaign.regions,
+      gearStatus, self?.hp >= self?.maxHp]);
     if (next !== panelSignature) {
       panelSignature = next;
       linhLo.render(state);
@@ -1435,11 +1534,11 @@ function renderPanel() {
     journal: () => [map.id, campaign.quests, campaign.completedQuests, campaign.finished, campaign.epilogue, campaign.endgame?.ending, campaign.trial?.status,
       campaign.endgame?.cycle?.key, Math.ceil((campaign.endgame?.cycle?.remainingMs ?? 0) / 1000),
       campaign.trial?.mapId, campaign.trial?.pointId, campaign.markers.map(marker => marker.id),
-      campaign.trialLocked, state.monsters.map(monster => monster.id), campaign.regions.map(region => region.open),
+      campaign.trialLocked, campaign.breakthrough, state.monsters.map(monster => monster.id), campaign.regions.map(region => region.open),
       pinnedQuestId === null ? false : pinnedQuestId, byId('dialogue').hidden ? null : campaign.dialogue,
       campaign.quests.filter(quest => quest.choices?.length)
         .map(quest => withinMarkerReach(self, questChoicePoint(quest, state, self))),
-      trialMarker(state) && distance(self, trialMarker(state)) <= fieldRange],
+      withinMarkerReach(self, trialMarker(state))],
     workshop: () => [map.id, campaign.realm, campaign.recipes, campaign.canRefine, campaign.inventory, campaign.coins,
       campaign.markers.filter(marker => marker.kind === 'station').map(marker => distance(self, marker) <= fieldRange)],
     paths: () => [map.id, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
@@ -1459,6 +1558,17 @@ function renderPanel() {
     teleport: () => teleportMap(state),
   };
   byId('panel-' + activePanel).replaceChildren(...panels[activePanel]());
+}
+
+function pauseInputs() {
+  streamReady = false;
+  hudChat.setReady(false);
+  stopBasic();
+  keys.clear();
+  clearRoute();
+  queuedFieldTravel = undefined;
+  cancelGroundAim();
+  streamEpoch++;
 }
 
 function connect(joined) {
@@ -1494,7 +1604,7 @@ function connect(joined) {
     if (stream !== source) return;
     const frame = expandFrame(JSON.parse(event.data));
     if (state && frame.tick <= state.tick) return;
-    if (!frame.campaign && (!state || state.map.id !== frame.map.id)) return;
+    if (!frame.campaign && (!streamReady || !state || state.map.id !== frame.map.id)) return;
     const incoming = frame.campaign ? frame : {
       ...frame, feed: frame.feed ?? state.feed,
       campaign: { ...state.campaign, dialogue: frame.dialogue === undefined ? state.campaign.dialogue : frame.dialogue },
@@ -1549,10 +1659,7 @@ function connect(joined) {
   });
   source.addEventListener('error', () => {
     if (stream !== source) return;
-    streamReady = false;
-    hudChat.setReady(false);
-    cancelGroundAim();
-    streamEpoch++;
+    pauseInputs();
     if (source.readyState !== EventSource.CLOSED) {
       setConnection('Đang nối lại');
       return;
@@ -1758,7 +1865,7 @@ for (const tab of profileTabs) {
 }
 
 window.addEventListener('keydown', event => {
-  if (!state || !entry.hidden || shortcutEditor.open) return;
+  if (!streamReady || !state || !entry.hidden || shortcutEditor.open) return;
   if (groundAim && event.key === 'Escape') {
     event.preventDefault();
     cancelGroundAim();
