@@ -1,5 +1,11 @@
 # Kiến trúc Linh Khê Online
 
+## GFX-01 · thử riêng ở Cốc Lam Vụ
+
+[`game.js`](public/game.js) nhận lựa chọn cục bộ từ URL. [`render.mjs`](public/render.mjs) giữ vòng khung hình, camera, input, bản đồ nhỏ và Canvas chính. Chỉ B hoặc B + C ở đúng vùng mới nạp [`gfx-01.mjs`](public/gfx-01.mjs) và Three.js r169 cục bộ. Nền [thềm cống](public/gfx-sluice.mjs) vẽ trên nền đất trước. [Ba chiêu](public/gfx-spells.mjs) dùng một lưới WebGL2 có alpha, ghép vùng chứa hiệu ứng trước cảnh báo, sprite và nhãn. Các ID đã nhận được loại khỏi nhánh vẽ chiêu Canvas. Số hồi, số sát thương, trạng thái và PixelFX còn lại vẫn do Canvas vẽ.
+
+Khi đổi chế độ, rời vùng, ngắt kết nối hoặc mất WebGL, bỏ tài nguyên của lớp thử và vô hiệu lượt nạp cũ. Máy chủ chỉ thêm các tệp tĩnh được phép phục vụ. Không có tham số đồ họa trong API hoặc hồ sơ. [Chi tiết và giới hạn đo](docs/ba/GFX-01.md).
+
 ## Luồng chơi
 
 1. Người chơi nhập đạo danh hoặc tiếp tục hồ sơ đã lưu. `server.mjs` tạo phiên riêng và đưa nhân vật vào vùng đang lưu. Hồ sơ dùng mã ngẫu nhiên, độc lập với đạo danh và mã phiên.

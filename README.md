@@ -8,6 +8,8 @@ Game nhập vai tu tiên pixel 2D nhiều người chơi. Tuyến Phàm giới �
 
 ## Mở game
 
+**GFX-01 tùy chọn.** Sau khi chạy máy chủ, mở [bản so sánh](http://127.0.0.1:4173/?gfx=compare) và tới thềm cống Cốc Lam Vụ. Nhấn **F8** để đổi Gốc → B → B + C. Trên cảm ứng, mở Đường tu và chọn ở cuối bảng. Dùng nhân vật Luyện Khí còn ba chiêu nhập môn. [Hướng dẫn, phim và kết quả đo](docs/ba/GFX-01.md) · [PixelFX và nguồn Three.js](docs/hinh-anh/GFX-01-PIXELFX.md). Truy cập đường dẫn thường để tắt thử nghiệm.
+
 Chạy lệnh sau trong PowerShell rồi mở [Linh Khê](http://localhost:4173). Dự án dùng các module có sẵn trong Node.js 16.20 trở lên.
 
 ```powershell

@@ -1,5 +1,7 @@
 # Lộ trình phát triển Linh Khê Online
 
+**15/12/2026 · GFX-01 trong cấu hình thử.** [Thềm cống Cốc Lam Vụ và ba chiêu nhập môn](GFX-01.md) dùng B cho môi trường và C riêng cho Tụ Khí Chưởng. [So ảnh và xem phim](../hinh-anh/gfx-01/index.html) · [Ứng viên PixelFX](../hinh-anh/GFX-01-PIXELFX.md). Giữ Canvas và PixelFX mặc định. Chưa mở thêm bản đồ, chưa thay đổi thứ tự các mốc gameplay.
+
 **15/12/2026 · Playtest nội bộ và P0b / GD-02C.** Theo [review f4c58ce](../game-design/Linh_Khe_Review_f4c58ce.md), P0a, GD-05A và GD-01A đạt kỹ thuật, GD-02A đã đo đối chứng. [Bản thử riêng, số đo và việc tiếp theo](P0B-PLAYTEST.md) đã sẵn sàng cho quan sát. Chưa bật công pháp mặc định hay mở P0c.
 
 Xem [đối chiếu và danh sách việc](GD-V1.md), [thời gian từng bước và ảnh P0a](P0A-TRANG-BI-DAU-TIEN.md), [ảnh UI-01](../hinh-anh/ui-01/README.md) và [thuộc tính PvE](THUOC-TINH-PVE.md).
@@ -99,3 +101,4 @@ Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đ�
 | 14/12/2026 | GD-01A | 68/68, 24/24 hành trình, 81 mốc tầng, thay phiên và kiểm giao diện. [Kết quả](GD-V1.md). | Đo GD-02A, chưa mở Ôn mạch hoặc giảm thưởng. |
 | 14/12/2026 | GD-02A | [69/69 tệp, 12.600 trận xác nhận, 18 lượt săn, 27 tử vong ở bầy gốc](GD-V1.md). Hai lượt Chrome hai tab đối chiếu HP và vào lại. | Giữ gốc, kiểm người thật, xem lại bầy Phù Tu và Trận Tu. Chưa đưa A/B lên máy chủ. |
 | 15/12/2026 | Playtest, bổ sung P0a, 02-A và thử P0b / 02-C | [71/71 tệp, 24 hành trình, 27 seed tái hiện, 120 lượt săn và so công pháp](P0B-PLAYTEST.md). Chrome hai tab ở bốn kích thước. Máy chủ chính giữ cấu hình cũ. | Quan sát 5–8 người mới, bổ sung máy cảm ứng thật. Đánh giá giá trị của kiếm khi công pháp cùng mở, rủi ro hạ cả bầy và chia công trước quyết định phát hành. |
+| 15/12/2026 | GFX-01 · thử B và B + C | [72/72 tệp, 216 phép đo camera, hai phiên tự động, đo solo và phát lại 12 nhân vật](GFX-01.md). Đã có video và số đo thô. | Giữ công tắc riêng. Thử điện thoại và máy yếu thật, đánh giá độ rõ khi né và bấm van. Chưa xác nhận 60 FPS ổn định. |

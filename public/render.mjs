@@ -193,6 +193,50 @@ export function createRenderer(canvas, minimap) {
   let lastRadar = 0;
   let labels = [];
   let markerLabels = [];
+  let graphics = 'base', layer, generation = 0, onMode, suspended = false;
+  let owned;
+
+  function releaseLayer() {
+    generation++;
+    owned = undefined;
+    layer?.dispose();
+    layer = undefined;
+  }
+
+  function fallback() {
+    releaseLayer();
+    graphics = 'base';
+    loadPixelFx();
+    onMode?.(graphics, 'Đã trở về đồ họa gốc · Không thể dùng WebGL.');
+  }
+
+  async function loadLayer() {
+    if (suspended || !selfId || world.id !== 'coc-lam-vu' || reducedMotion ||
+        pixelQuality === 'economy' || !['b', 'c'].includes(graphics)) return;
+    const ticket = ++generation;
+    try {
+      const { createGfx } = await import('./gfx-01.mjs');
+      if (ticket !== generation) return;
+      layer = createGfx(graphics, pixelfxAtlases, () => {
+        if (ticket === generation) fallback();
+      });
+    } catch {
+      if (ticket === generation) fallback();
+    }
+  }
+
+  function setGraphics(mode, notify) {
+    if (!['base','low','b','c'].includes(mode)) return;
+    onMode = notify;
+    if (mode === graphics) return;
+    releaseLayer();
+    graphics = mode;
+    resize();
+    loadPixelFx();
+    loadLayer();
+    onMode?.(mode, ['b','c'].includes(mode) && (reducedMotion || pixelQuality === 'economy')
+      ? 'Đang giảm chuyển động hoặc dùng Tiết kiệm · Giữ Canvas.' : undefined);
+  }
 
   function loadPixelFx() {
     if (reducedMotion || pixelQuality === 'economy') return;
@@ -271,6 +315,8 @@ export function createRenderer(canvas, minimap) {
   }
 
   function clearScene() {
+    releaseLayer();
+    spellSprites.length = 0;
     actors.clear();
     effects.clear();
     selectedId = undefined;
@@ -293,7 +339,7 @@ export function createRenderer(canvas, minimap) {
 
   function resize() {
     const bounds = canvas.getBoundingClientRect();
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, PIXEL_QUALITY[pixelQuality]);
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, PIXEL_QUALITY[pixelQuality], graphics === 'low' ? 1 : 2);
     view = { ...view, width: Math.max(1, bounds.width), height: Math.max(1, bounds.height), pixelRatio };
     canvas.width = Math.max(1, Math.round(view.width * pixelRatio));
     canvas.height = Math.max(1, Math.round(view.height * pixelRatio));
@@ -312,6 +358,10 @@ export function createRenderer(canvas, minimap) {
     }
     mapKey = incomingMap;
     selfId = scene.self;
+    if (first || suspended) {
+      suspended = false;
+      loadLayer();
+    }
     markers = scene.campaign?.markers ?? [];
     trial = scene.campaign?.trial;
     story = scene.campaign?.story;
@@ -1203,7 +1253,7 @@ export function createRenderer(canvas, minimap) {
           ctx.restore();
         }
       }
-      if (hasGroundEffect(fx) !== groundLayer) continue;
+      if (owned?.has(fx.id) || hasGroundEffect(fx) !== groundLayer) continue;
       const extension = fx.zones?.some(zone =>
         inView(zone, Math.max(zone.radius || 0, (zone.length || 0) + (zone.width || 0) / 2)));
       const reach = [fx.centers, fx.vertices, fx.starts].some(points => points?.some(point =>
@@ -1375,6 +1425,13 @@ export function createRenderer(canvas, minimap) {
       (-camera.x * camera.zoom + shakeOffset) * pixelRatio, -camera.y * camera.zoom * pixelRatio);
     ctx.imageSmoothingEnabled = false;
     drawTerrainViewport();
+    if (layer) {
+      try {
+        owned = layer.draw(ctx, camera, view, shakeOffset, time, effects, actors, selfId, LIFE);
+      } catch {
+        fallback();
+      }
+    }
     labels = [];
 
     for (const district of world.districts ?? []) {
@@ -1480,6 +1537,10 @@ export function createRenderer(canvas, minimap) {
 
   return {
     sync, pointer, paintPortrait,
+    setGraphics,
+    suspendGraphics() { suspended = true; releaseLayer(); },
+    graphicsInfo: () => ({ mode: graphics, ready: Boolean(layer), ...layer?.stats,
+      camera, shakeOffset, pixelRatio: view.pixelRatio, effects: owned?.size ?? 0 }),
     setCameraDepth(depth) {
       if (!CAMERA_DEPTHS.includes(depth)) return;
       view.depth = depth;
@@ -1488,9 +1549,11 @@ export function createRenderer(canvas, minimap) {
     setPixelQuality: mode => {
       if (!Object.hasOwn(PIXEL_QUALITY, mode) || mode === pixelQuality) return;
       pixelQuality = mode;
+      releaseLayer();
       canvas.style.imageRendering = mode === 'economy' ? 'pixelated' : '';
       resize();
       if (selfId) loadPixelFx();
+      loadLayer();
     },
     select: id => { selectedId = id; },
     selectMarker: id => { selectedMarker = id; },

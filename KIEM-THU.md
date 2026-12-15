@@ -1,5 +1,21 @@
 # Kiểm thử Linh Khê Online
 
+## Kiểm tra GFX-01
+
+`npm.cmd test` gồm [đối chiếu GFX với cùng seed](tests/gfx-01.mjs). Các lệnh tùy chọn bên dưới cần Chrome và Node có thể nạp Playwright qua `require` (đã thử Node 24.22.1, Playwright 1.62.1). Quay phim cần FFmpeg của Playwright. Mỗi lệnh mở máy chủ loopback cổng tạm. Chạy tuần tự, không đo lúc đang quay phim. Kết quả ở `.linh-khe/gfx/`.
+
+```powershell
+node tools/gfx-check.mjs
+node tools/gfx-live.mjs
+node tools/gfx-bench.mjs
+node tools/gfx-bench.mjs --measure
+node tools/gfx-bench.mjs --measure --crowd --once
+```
+
+Theo thứ tự, các lệnh đo camera và dự phòng, chơi hai phiên có video, chụp cùng góc, đo ba lượt mỗi chế độ, rồi đo thêm một lượt mỗi chế độ với 12 nhân vật. Bỏ `--once` để lặp đủ ba lượt cảnh đông. Chế độ `--quick` chỉ để rà nhanh. [Dữ liệu và quy trình](docs/ba/GFX-01.md).
+
+## Hồi quy chung
+
 Chạy từ thư mục dự án bằng Node.js 16.20 trở lên. Bộ kiểm thử dùng thư viện chuẩn Node.js.
 
 ```powershell

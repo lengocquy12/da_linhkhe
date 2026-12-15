@@ -1,0 +1,2 @@
+# Preserve the upstream SHA-256 checked by tests/gfx-01.mjs on CRLF checkouts.
+public/vendor/three-0.169.0.mjs -text

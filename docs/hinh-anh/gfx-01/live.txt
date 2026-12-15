@@ -1,0 +1,9 @@
+Thanh Vân strike 6 m1
+Strike damage on both clients [ 58, 58 ]
+Thanh Vân pulse 12 3
+Thanh Vân heal 21 92
+Thanh Vân strike 25 m2
+Thanh Vân pulse 31 2
+Gameplay recorded
+Linh An pulse 40 2
+Mobile: mode switch, tap skill, real reconnect, P0b preserved

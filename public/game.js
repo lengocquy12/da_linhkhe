@@ -1719,6 +1719,7 @@ function connect(joined) {
   });
   source.addEventListener('error', () => {
     if (stream !== source) return;
+    renderer.suspendGraphics();
     pauseInputs();
     if (source.readyState !== EventSource.CLOSED) {
       setConnection('Đang nối lại');
@@ -1885,6 +1886,32 @@ try {
   // The game remains usable when browser storage is unavailable.
 }
 renderer.setPixelQuality?.(pixelQuality.value);
+// Explicit opt-in per page. Never transmit graphics choices or write them to a save.
+const graphicsTrial = new URLSearchParams(location.search).get('gfx');
+if (['compare', 'b', 'c', 'low'].includes(graphicsTrial)) {
+  const label = create('label', 'pixel-quality', 'Cốc Lam Vụ · F8');
+  const switcher = document.createElement('select');
+  switcher.id = 'gfx-mode';
+  for (const [id, title] of [['base','Gốc'], ['low','Nhẹ · PixelFX'], ['b','B · Ngọc lam'], ['c','B + C']]) {
+    switcher.add(new Option(title, id));
+  }
+  label.append(switcher);
+  pixelQuality.closest('.dossier-footer').append(label);
+  function setGraphics(mode) {
+    switcher.value = mode;
+    renderer.setGraphics(mode, (active, message) => {
+      switcher.value = active;
+      if (state) showFieldFeedback(message || 'Đồ họa · ' + switcher.selectedOptions[0].textContent);
+    });
+  }
+  switcher.addEventListener('change', () => setGraphics(switcher.value));
+  window.addEventListener('keydown', event => {
+    if (event.code !== 'F8' || event.repeat || !state) return;
+    event.preventDefault();
+    setGraphics(({ base: 'b', b: 'c', c: 'base', low: 'base' })[switcher.value]);
+  });
+  setGraphics(graphicsTrial === 'compare' ? 'base' : graphicsTrial);
+}
 pixelQuality.addEventListener('change', () => {
   renderer.setPixelQuality?.(pixelQuality.value);
   try { localStorage.setItem('linh-khe-pixel-quality', pixelQuality.value); } catch { /* Tab-only choice. */ }

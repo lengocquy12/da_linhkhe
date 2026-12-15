@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thềm cống Cốc Lam Vụ · Linh Khê Online</title>
+<style>
+  * { box-sizing:border-box }
+  :root { color-scheme:dark; --gold:#edce88; --light:#ffefca; --mint:#94efd1; --line:#3d554c }
+  body { margin:0; font:15px/1.55 system-ui,sans-serif; color:#bfd1c8;
+    background:radial-gradient(ellipse at 20% 0%,#173b31,transparent 54rem),#091310 }
+  main { margin:auto; width:min(1240px,94vw); padding-block:24px 50px }
+  header,nav,footer,.bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px }
+  header,footer,.bar { justify-content:space-between }
+  header,footer { border-block:1px solid var(--line); padding:12px 0 }
+  b,small { text-transform:uppercase; letter-spacing:.16em; color:var(--gold); font-size:12px }
+  h1,h2 { margin:0; font-family:"Times New Roman",serif; line-height:1.15; color:var(--light); text-wrap:balance }
+  h1 { font-size:clamp(28px,4vw,50px) }
+  h2 { font-size:clamp(23px,3vw,32px); margin-block:14px }
+  a { color:var(--mint); text-underline-offset:4px }
+  .bar { margin-block:24px 17px }
+  nav { gap:6px }
+  button { background:#0b201a; color:var(--light); cursor:pointer; padding:10px 13px;
+    border:1px solid var(--line); border-radius:4px; font:600 13px/1.3 system-ui,sans-serif }
+  button[aria-pressed="true"] { background:#a7e4cd; border-color:#d6fff0; color:#102921 }
+  button:hover { border-color:var(--gold) }
+  figure { margin:0 }
+  #compare { position:relative; --split:29%; isolation:isolate; user-select:none }
+  #compare img,video,section img { display:block; width:100%; height:auto; border:1px solid #998052 }
+  #left { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  #compare span { position:absolute; top:12px; padding:4px 10px; background:#06140fdd;
+    color:var(--light); border:1px solid #ccb079; border-radius:3px; font-size:13px; font-weight:600 }
+  #before { left:12px }
+  #after { right:12px }
+  #line { position:absolute; top:0; bottom:0; left:var(--split); width:2px; background:#fff2be; box-shadow:0 0 8px #13241c }
+  #line::before { content:'‹  ›'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:39px; line-height:39px; border-radius:50%; background:#173129; border:2px solid var(--gold);
+    text-align:center; font:700 24px/39px Georgia,serif; color:#fff4cd }
+  input { margin:0; padding:0; position:absolute; inset:0; height:100%; width:100%; opacity:0;
+    appearance:none; background:transparent; cursor:ew-resize; touch-action:pan-y }
+  input::-webkit-slider-thumb { appearance:none; width:1px; height:100% }
+  input::-moz-range-thumb { width:1px; border:none; height:100% }
+  #compare:focus-within { outline:3px solid var(--mint); outline-offset:3px }
+  figcaption { margin:9px 0 24px; font-size:14px }
+  section { display:grid; gap:2vw; grid-template-columns:1fr 1fr }
+  video { aspect-ratio:1366 / 768 }
+  @media(max-width:640px) {
+    main { padding-top:10px } section { grid-template-columns:1fr } h1 { font-size:clamp(22px,6.65vw,32px) }
+    header { font-size:12px } .bar { margin-block:16px 12px } button { padding:8px }
+    #compare span { top:5px; font-size:11px; padding:2px 6px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header><b>◆ Linh Khê Online</b><small>GFX-01 · 15.12.2026</small><a href="gameplay.webm">Mở video ↗</a></header>
+  <div class="bar">
+    <h1>Thềm cống Cốc Lam Vụ</h1>
+    <nav aria-label="Cặp hình so sánh">
+      <button aria-pressed="true" data-pair="0 3">Gốc / B + C</button>
+      <button aria-pressed="false" data-pair="1 2">Môi trường B</button>
+      <button aria-pressed="false" data-pair="4 3">Chưởng B / C</button>
+    </nav>
+  </div>
+  <figure>
+    <div id="compare">
+      <img id="right" src="c-pulse.png" width="1280" height="720" alt="Tụ Khí Chưởng với pháp trận C">
+      <img id="left" src="base-pulse.png" width="1280" height="720" alt="Tụ Khí Chưởng ở bản gốc">
+      <span id="before">Gốc</span><span id="after">B + C</span><div id="line"></div>
+      <input type="range" min="0" max="100" value="29" aria-label="Phần trăm ảnh bên trái" aria-describedby="guide">
+    </div>
+    <figcaption id="guide">Kéo vạch trên ảnh hoặc dùng phím ← → để so sánh cùng góc nhìn 1280 × 720. Nhấn Home hoặc End để xem trọn một bên.</figcaption>
+  </figure>
+  <h2>Ba chiêu nhập môn</h2>
+  <video controls preload="metadata" playsinline poster="c-pulse.png" src="gameplay.webm"></video>
+  <p>Hai phiên Chrome do Playwright điều khiển. Quan sát vòng báo đòn màu cam, số hồi và thanh máu khi nhân vật di chuyển. Cuối video, F8 chuyển từ B + C về Gốc rồi sang B.</p>
+  <section>
+    <figure><a href="c-strike.png"><img loading="lazy" src="c-strike.png" alt="Lạc Diệp trên Lang Sương"></a>
+      <figcaption>Lạc Diệp · Cung ngọc mở về phía Lang Sương.</figcaption></figure>
+    <figure><a href="c-heal.png"><img loading="lazy" src="c-heal.png" alt="Dưỡng Tức tại thềm cống"></a>
+      <figcaption>Dưỡng Tức · Lá khép vào vai khi máy chủ xác nhận hồi.</figcaption></figure>
+  </section>
+  <footer><a href="mobile.png">Bộ chọn trên điện thoại</a><a href="mobile-cast.png">Tung chiêu cảm ứng mô phỏng</a>
+    <a href="camera.csv">216 phép đo camera</a><a href="solo.json">Số đo solo</a><a href="crowd.json">12 nhân vật</a></footer>
+</main>
+<script>
+  const frames = [
+    ['base-pulse','Gốc','Tụ Khí Chưởng ở bản gốc'], ['base-gate','Gốc','Thềm cống gốc'],
+    ['b-gate','B','Guồng nước và thềm đá'], ['c-pulse','B + C','Tụ Khí Chưởng với pháp trận C'],
+    ['b-pulse','B','Tụ Khí Chưởng với một gợn ngọc']
+  ];
+  const input = document.querySelector('input');
+  function split() {
+    document.getElementById('compare').style.setProperty('--split',input.value+'%');
+    input.setAttribute('aria-valuetext',input.value+'% bên trái');
+  }
+  input.oninput=split;
+  for (const button of document.querySelectorAll('button')) {
+    button.onclick=()=>{
+      for(const b of document.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b===button));
+      button.dataset.pair.split(' ').forEach((key,i)=>{
+        const [src,title,alt]=frames[key];
+        const image=document.getElementById(i?'right':'left');
+        image.src=src+'.png'; image.alt=alt;
+        document.getElementById(i?'after':'before').textContent=title;
+      });
+      input.value=button.dataset.pair==='1 2'?50:29;
+      split();
+    };
+  }
+  split();
+</script>
+</body>
+</html>
