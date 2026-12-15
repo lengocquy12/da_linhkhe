@@ -1,5 +1,7 @@
 # Lộ trình phát triển Linh Khê Online
 
+**15/12/2026 · UI-03, P0 trải nghiệm người mới.** Theo [đề nghị sau chơi thử](../game-design/UI-03_Huong_dan_nhiem_vu.md), ưu tiên đi từ thẻ nhiệm vụ và giữ quyền tương tác, chiến đấu, chọn lối của người chơi. [Biên bản kiểm thử](UI-03-NGHIEM-THU.md) và [so sánh trước/sau](../hinh-anh/ui-03/index.html) đã sẵn sàng trên nhánh riêng. Đang chờ kiểm điện thoại và quan sát 5 người mới. Bản này kế thừa GFX-01 và P0b. Nhánh thử P0b.1 vẫn tách riêng.
+
 **15/12/2026 · GFX-01 trong cấu hình thử.** [Thềm cống Cốc Lam Vụ và ba chiêu nhập môn](GFX-01.md) dùng B cho môi trường và C riêng cho Tụ Khí Chưởng. [So ảnh và xem phim](../hinh-anh/gfx-01/index.html) · [Ứng viên PixelFX](../hinh-anh/GFX-01-PIXELFX.md). Giữ Canvas và PixelFX mặc định. Chưa mở thêm bản đồ, chưa thay đổi thứ tự các mốc gameplay.
 
 **15/12/2026 · Playtest nội bộ và P0b / GD-02C.** Theo [review f4c58ce](../game-design/Linh_Khe_Review_f4c58ce.md), P0a, GD-05A và GD-01A đạt kỹ thuật, GD-02A đã đo đối chứng. [Bản thử riêng, số đo và việc tiếp theo](P0B-PLAYTEST.md) đã sẵn sàng cho quan sát. Chưa bật công pháp mặc định hay mở P0c.
@@ -16,6 +18,7 @@ Xem [đối chiếu và danh sách việc](GD-V1.md), [thời gian từng bướ
 
 | Mốc | Đã có | Còn thiếu để nghiệm thu | Phụ trách chính |
 | --- | --- | --- | --- |
+| **UI-03 · P0** | Tự đi từ HUD, dừng và tiếp tục qua vùng sau xác nhận, đánh dấu mục tiêu, lời ngắn 01–04, nhật ký ghim. Kiểm ba khung, hai tab và hồi quy. | Đo tỷ lệ tự tìm thấy Tự đi trong 10 giây và hiểu thao tác tại Thềm cống. Mục tiêu 4/5 người mới. | Giao diện, QA, BA |
 | **UI-01** | Đã triển khai bảng Nhân vật, năm ô đồ, sáu chỉ số cập nhật, Chiến đấu, Tu luyện và điều hướng theo trạng thái. Đã kiểm [sáu nhóm ca](../hinh-anh/ui-01/README.md). | Cảm ứng đã thử trên Chromium mô phỏng. Kiểm thêm trên thiết bị thật khi có. Chi phí vật liệu vào ải chưa áp dụng. | Giao diện, hình ảnh, QA |
 | **Mở rộng PvE theo yêu cầu chủ dự án** | Máy chủ tính bạo kích, chính xác, né và Ngũ hành. Bảng có ba nhóm, tốc đánh theo phái và phần xem thêm. | Theo dõi chênh lệch khi săn quái máu thấp, thử thêm trang bị và cảnh giới cao. | Cân bằng, máy chủ, QA |
 | **P0a** | [Đã nối hai nhánh kiếm và đan](P0A-TRANG-BI-DAU-TIEN.md), kiểm HP thực, mất phản hồi, gửi lại, khởi động lại và giao diện ở bốn kích thước | Đo với người chơi mới xem có tự mặc, dùng đúng lúc và hiểu tác dụng. Kiểm cảm ứng trên thiết bị thật. | BA, máy khách, máy chủ, QA |
@@ -102,3 +105,4 @@ Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đ�
 | 14/12/2026 | GD-02A | [69/69 tệp, 12.600 trận xác nhận, 18 lượt săn, 27 tử vong ở bầy gốc](GD-V1.md). Hai lượt Chrome hai tab đối chiếu HP và vào lại. | Giữ gốc, kiểm người thật, xem lại bầy Phù Tu và Trận Tu. Chưa đưa A/B lên máy chủ. |
 | 15/12/2026 | Playtest, bổ sung P0a, 02-A và thử P0b / 02-C | [71/71 tệp, 24 hành trình, 27 seed tái hiện, 120 lượt săn và so công pháp](P0B-PLAYTEST.md). Chrome hai tab ở bốn kích thước. Máy chủ chính giữ cấu hình cũ. | Quan sát 5–8 người mới, bổ sung máy cảm ứng thật. Đánh giá giá trị của kiếm khi công pháp cùng mở, rủi ro hạ cả bầy và chia công trước quyết định phát hành. |
 | 15/12/2026 | GFX-01 · thử B và B + C | [72/72 tệp, 216 phép đo camera, hai phiên tự động, đo solo và phát lại 12 nhân vật](GFX-01.md). Đã có video và số đo thô. | Giữ công tắc riêng. Thử điện thoại và máy yếu thật, đánh giá độ rõ khi né và bấm van. Chưa xác nhận 60 FPS ổn định. |
+| 15/12/2026 | UI-03 · P0 hướng dẫn nhiệm vụ | [72/72 tệp, ba hành trình tự động từ nhân vật mới đến hết Gõ nhịp qua cống, 0 lần mở nhật ký tìm đường](UI-03-NGHIEM-THU.md). [Video](../hinh-anh/ui-03/ui03.webm). | Chờ nghiệm thu người thật và điện thoại thật. Ghi điểm dừng, số lần mở nhật ký và chạm nhầm. Chưa gộp main. |

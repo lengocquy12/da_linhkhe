@@ -1,0 +1,15 @@
+1366 158.0.8127.108
+1366 unpin during walk and manual movement cancelled
+graphics requested b reported b
+graphics requested c reported c
+graphics requested base reported base
+shared pulses [ [ 5, 7 ], [ 5, 7 ] ]
+1366 journal, pin, prompt, cancel across maps, two sessions including low passed
+360 158.0.8127.108
+360 unpin during walk and manual movement cancelled
+shared pulses [ [ 5, 8 ], [ 5, 8 ] ]
+360 journal, pin, prompt, cancel across maps, two sessions including low passed
+390 158.0.8127.108
+390 unpin during walk and manual movement cancelled
+shared pulses [ [ 5, 8 ], [ 5, 8 ] ]
+390 journal, pin, prompt, cancel across maps, two sessions including low passed

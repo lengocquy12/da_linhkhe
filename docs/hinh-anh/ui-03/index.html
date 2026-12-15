@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UI-03 · Một chạm đến mục tiêu | Linh Khê Online</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b1919;color:#e5e9dc;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1300px;margin:auto;padding:3vw}
+h1,h2{font-family:Georgia,serif;line-height:1.15;color:#ffe3aa;margin:12px 0}
+h1{font-size:clamp(27px,4vw,52px)}
+h2{margin-top:38px;font-size:27px}
+p{max-width:75ch}
+small,figcaption{color:#bce0c9;font-size:14px}
+small{font-weight:700;letter-spacing:.09em}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0}
+button{font:inherit;color:inherit;background:#17302e;cursor:pointer;border:1px solid #4c7263;padding:9px 14px;border-radius:4px;min-height:44px}
+button[aria-pressed=true]{background:#f4ce87;color:#172621;border-color:#ffe5ae}
+a{color:#ffd18a}
+section{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;min-width:0}
+figcaption{padding:6px 0 10px}
+img,video{max-width:100%;display:block;border:1px solid #476659;border-radius:5px;image-rendering:auto}
+video{width:100%;max-height:78vh;background:#050f10}
+main[data-mobile=true] section{max-width:812px}
+@media(max-width:640px){section{grid-template-columns:1fr}main{padding:20px 12px}}
+</style>
+<main>
+<small>LINH KHÊ ONLINE　 /　 UI-03　 /　 15.12.2026</small>
+<h1>Một chạm đến mục tiêu</h1>
+<p>Ba hành trình từ nhân vật mới đến hết Gõ nhịp qua cống đều đi theo thẻ nhiệm vụ. Số lần phải mở nhật ký để tìm đường là <b>0</b>. Đây là lượt chạy tự động trên Chrome, hai khung điện thoại dùng cảm ứng mô phỏng.</p>
+<nav aria-label="Kích thước">
+<button data-width="1366" aria-pressed="true">1366 × 768</button>
+<button data-width="360" aria-pressed="false">360 × 740</button>
+<button data-width="390" aria-pressed="false">390 × 844</button>
+</nav>
+<div id="photos"></div>
+<p><a id="log">Xem nhật ký thao tác và thời gian từng bước</a></p>
+<h2>Hành trình trên desktop</h2>
+<p>Khoảng giây 29, người chơi thử dừng sau khi chuyển vùng và quay về thôn. Lần đi tiếp theo chỉ cần bấm một lần để tới Thềm cống. Tương tác, chọn quái, dùng chiêu và gạt van là các thao tác riêng.</p>
+<video controls preload="metadata" poster="1366-village.png" src="ui03.webm"></video>
+<p><a href="ui03.webm">Mở tệp video</a> · <a href="../../ba/UI-03-NGHIEM-THU.md">Đọc biên bản đầy đủ</a></p>
+</main>
+<script>
+const groups=[
+  ['Thẻ nhiệm vụ',['before','Trước · Nhấn để mở bảng'],['after','Sau · Nhấn để tự đi, cuộn thư mở nhật ký']],
+  ['Nhật ký',['journal-before','Trước · Hành động ở cuối bảng'],['journal-after','Sau · Hành động đặt ngay dưới mục tiêu']],
+  ['Gõ nhịp qua cống',['village','Ở thôn · Chọn Tự đi'],['arrived','Đến Thềm cống · Chọn Kiểm tra'],['elite','Bước 2 · Chọn quái rồi tự dùng kỹ năng'],['valve','Bước 3 · Gạt van']]
+];
+function show(width){
+  document.querySelector('main').dataset.mobile=String(width!=='1366');
+  document.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.width===width)));
+  document.querySelector('#log').href=width+'-journey.json';
+  const photos=document.querySelector('#photos');
+  photos.replaceChildren();
+  for(const [title,...pairs] of groups){
+    const h=document.createElement('h2');
+    h.textContent=title;
+    const section=document.createElement('section');
+    for(const [file,label] of pairs){
+      const figure=document.createElement('figure'),link=document.createElement('a'),img=new Image(),cap=document.createElement('figcaption');
+      cap.textContent=img.alt=label;
+      link.href=img.src=width+'-'+file+'.png';
+      link.append(img);figure.append(cap,link);section.append(figure);
+    }
+    photos.append(h,section);
+  }
+}
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>show(button.dataset.width));
+show('1366');
+</script>
+</html>

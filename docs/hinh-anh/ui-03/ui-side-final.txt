@@ -1,0 +1,27 @@
+390 158.0.8127.108
+390 481 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Theo dấu vàng · Tự đi
+390 1658 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+390 2283 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Cốc Lam Vụ · Tự đi
+390 3148 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Đã đến nơi · Kiểm tra
+390 3735 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Lam Vụ Thôn · Tự đi
+390 4497 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Đã đến nơi · Báo tin
+390 5103 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Cốc Lam Vụ · Tự đi
+390 6739 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Đã đến nơi · Trò chuyện
+390 7370 Chính tuyến · Bước 2/3 · Chọn lối qua Cọc trắng · Chọn đường đi · Chọn lối
+390 8649 Chính tuyến · Bước 2/3 · Dẫn Thợ Nêm qua Cọc trắng · Đã đến nơi · Qua cọc
+390 9393 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+390 11549 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+390 12238 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+390 12840 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Theo dấu vàng · Tự đi
+390 14596 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Đã đến nơi · Trò chuyện
+390 15210 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Cốc Lam Vụ · Tự đi
+390 17399 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Đã đến nơi · Hái lá
+390 17983 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Theo dấu vàng · Tự đi
+390 18997 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Đã đến nơi · Lấy mẫu
+390 19588 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+390 22687 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+390 23934 Chính tuyến · Bước 4/5 · Đến bàn rèn · Đã đến nơi · Mở lò
+390 24601 Chính tuyến · Bước 5/5 · Chọn món để chế tác · Tự chọn món · Chế tác
+390 27568 Việc phụ · Bước 1/3 · Gặp Thợ Nêm ở Lam Vụ Thôn để hỏi về Bia Phù Tín. · Theo dấu vàng · Tự đi
+390 28255 Việc phụ · Bước 1/3 · Gặp Thợ Nêm ở Lam Vụ Thôn để hỏi về Bia Phù Tín. · Đã đến nơi · Trò chuyện
+390 side pin, optional clue and return to main without rune input passed
