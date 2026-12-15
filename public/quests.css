@@ -1,40 +1,3 @@
-.quest-launch {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: max-content;
-  max-width: min(248px, calc(100vw - 30px));
-  min-width: 44px;
-  min-height: 44px;
-  padding: 5px 10px;
-  border: 1px solid #4f5142;
-  border-left: 2px solid #a88a5e;
-  border-radius: 3px;
-  color: #e9dfc4;
-  background: #1c2220;
-  text-align: left;
-  cursor: pointer;
-}
-.quest-launch > span {
-  flex: 0 0 7px;
-  height: 7px;
-  border: 1px solid #9b8a6a;
-  transform: rotate(45deg);
-  font-size: 0;
-}
-.quest-launch[data-pinned="true"] > span { border-color: #97bd9f; background: #97bd9f; }
-.quest-launch > strong {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  min-width: 0;
-  font-size: 12px;
-  line-height: 1.25;
-}
-.quest-launch:is(:hover, [aria-expanded="true"]) { border-color: #b39465; color: #f1e6cc; }
-
 #close-journey, #dismiss-dialogue { min-width: 44px; min-height: 44px; }
 .dossier[data-view="journal"] {
   --journal-paper: #e9dfc7;
@@ -71,29 +34,16 @@
   overflow-wrap: anywhere;
   scrollbar-color: #72725d transparent;
 }
-.journal-actions {
-  display: flex;
-  justify-content: flex-end;
-  padding: 2px 9px;
-  border-top: 1px solid var(--journal-line);
-  background: #212723;
-}
-.journal-actions .action-button,
 #panel-journal .action-button,
 .dialogue-choices .action-button { min-height: 44px; min-width: 44px; padding-inline: 9px; }
-.journal-actions .action-button,
 #panel-journal .action-button {
   border-color: transparent;
   border-radius: 3px;
   background: transparent;
   color: var(--journal-muted);
 }
-.journal-actions .action-primary,
 #panel-journal .action-primary { color: var(--journal-brass); }
-.journal-actions .action-primary::after { content: "›" / ""; margin-left: 8px; font-size: 16px; line-height: .7; }
-.journal-actions .action-button:hover:enabled,
 #panel-journal .action-button:hover:enabled { border-color: #595a48; background: #2a332a; color: var(--journal-paper); }
-.journal-actions .action-button:disabled,
 #panel-journal .action-button:disabled { color: #9a9e91; }
 
 #panel-journal .quest-group { gap: 4px; }
@@ -158,13 +108,27 @@
 .quest-clue p { margin: 2px 0 5px; max-width: 52ch; }
 .quest-history-list li { display: block; }
 .quest-history-list .quest-rewards { color: var(--journal-muted); font-size: 11px; }
-.journal-current-dialogue {
-  padding: 4px 0 4px 10px;
-  border-left: 1px solid #8c7755;
-  color: var(--journal-paper);
-  font-size: 12px;
+#panel-journal .quest-card-controls { align-items: center; gap: 10px; margin-block: 7px 3px; }
+#panel-journal .action-button.action-primary {
+  border-color: #92c9a1;
+  background: linear-gradient(#275542, #1c4238);
+  color: #fff2ce;
+  font-weight: 700;
+  min-width: 88px;
 }
-.journal-current-dialogue strong { color: var(--journal-brass); }
+#panel-journal .action-button.action-primary:hover:enabled { background: #356249; }
+#panel-journal .quest-card-head h3 { font-size: 12px; margin-top: 5px; }
+#panel-journal .quest-step { color: #9fd5b7; font-size: 12px; }
+#panel-journal .quest-rewards { font-size: 12px; color: #dfc594; line-height: 1.5; margin-top: 6px; }
+#panel-journal summary { cursor: pointer; min-height: 44px; padding-block: 12px; color: var(--journal-jade); }
+#panel-journal .quest-clue { margin: 0; }
+#panel-journal .quest-clue p { line-height: 1.5; color: var(--journal-muted); }
+#panel-journal .side-quests, #panel-journal .quest-row { border-top: 1px solid #415148; }
+#panel-journal .quest-row > summary { color: var(--journal-paper); }
+#panel-journal .quest-row small { float: right; font-size: 11px; margin-left: 6px; color: var(--journal-muted); }
+#panel-journal .quest-row[open] { padding-bottom: 8px; }
+#panel-journal .quest-row .quest-card-head :is(h3,small) { display: none; }
+#panel-journal .quest-choice button { min-height: 44px; }
 
 .walking-guide { display: flex; align-items: center; gap: 4px; }
 .field-interact button { min-height: 44px; }
@@ -174,11 +138,10 @@
 .field:has(.dialogue-choices:not([hidden])):has(.dialogue:not([hidden])) .field-interact { bottom: 220px; }
 
 @media (max-width: 720px) {
-  .quest-launch { max-width: min(190px, 52vw); }
   .dossier[data-view="journal"] {
     position: absolute;
     right: 0;
     bottom: 0;
-    max-height: min(320px, 65%);
+    max-height: min(490px, 68svh);
   }
 }

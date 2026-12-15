@@ -40,8 +40,96 @@ body:has(#field[data-in-game]) { overflow: hidden; }
 #character-hud .hp i { background: linear-gradient(90deg,#872d31,#cf674b); }
 #character-hud .qi i { background: linear-gradient(90deg,#155c76,#359192); }
 #character-hud .xp i { background: linear-gradient(90deg,#704329,#ae7e3c); }
-.field-status .field-quest-actions { max-width: var(--character-width); }
-.field-status #open-journey { font-size: 11px; padding: 6px 8px; min-height: 32px; }
+/* The whole left column is one action. The scroll is a separate tab stop. */
+.field-status .field-quest-actions {
+  display: grid;
+  gap: 5px;
+  width: var(--character-width);
+  max-width: none;
+}
+#quest-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 49px;
+  border: 1px solid #78b29b;
+  border-radius: 4px;
+  background: linear-gradient(105deg, #102a26f7, #0e1b22ed);
+  box-shadow: 0 2px 7px #04181260, inset 2px 0 #99d3ae;
+  pointer-events: auto;
+  overflow: hidden;
+  color: #ffecc0;
+}
+#quest-card button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  min-height: 44px;
+  color: inherit;
+}
+#quest-card button:focus-visible { outline: 2px solid #ffe389; outline-offset: -3px; }
+#quest-card button:enabled:hover { background-color: #61c69817; }
+#quest-card button:disabled { cursor: default; opacity: 1; }
+#quest-card #open-journey {
+  display: grid;
+  text-align: left;
+  gap: 3px;
+  padding: 6px 6px 6px 9px;
+  line-height: 1.22;
+  min-width: 0;
+  font-family: "Segoe UI", sans-serif;
+}
+#quest-step { color: #98d4b4; font-size: 11px; font-weight: 600; }
+#quest-objective { font: 700 15px/1.16 Cambria, Georgia, serif; color: #fff2ce; overflow-wrap: break-word; }
+.quest-prompt { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+#quest-hint { color: #c5d3cb; font-size: 11px; }
+#quest-cta {
+  display: block;
+  flex: none;
+  background: linear-gradient(#ffe0a0, #dab06a);
+  border: 1px solid #f9da93;
+  border-radius: 3px;
+  color: #2c2112;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 6px;
+}
+#open-journey[data-kind="stop"] #quest-cta { background: #71362b; color: #ffe3b5; border-color: #e0976d; }
+#open-journey:disabled #quest-cta { background: transparent; color: #cdc4aa; border-color: #686956; }
+#quest-card #quest-journal {
+  font: 600 11px "Segoe UI", sans-serif;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-left: 1px solid #516856;
+}
+#quest-journal canvas { width: 25px; height: 25px; }
+#quest-card #quest-journal:disabled { opacity: .46; }
+@media (hover:hover) and (pointer:fine) {
+  #open-journey[data-kind="interact"] #quest-hint::before { content: "E · "; color: #ffdd8b; font-weight: 800; }
+}
+@media (min-width: 721px) {
+  .field-status .field-quest-actions { width: 244px; }
+}
+@media (max-width: 720px) {
+  #field:has(#quest-card:not([hidden])) .field-overlays {
+    --combat-offset: max(122px, calc(var(--status-height, 200px) + 5px));
+  }
+  #quest-objective { font-size: 14px; }
+}
+@media (pointer: coarse), (hover: none) {
+  #field-interact kbd { display: none; }
+}
+@media (max-height: 520px) {
+  #quest-card #open-journey { padding-block: 3px; gap: 1px; }
+  #quest-card #quest-step { display: none; }
+  #field.quest-danger #quest-hint { display: none; }
+}
 #first-gear {
   pointer-events: auto;
   max-width: var(--character-width);
@@ -505,8 +593,7 @@ button.practice-line[aria-pressed="true"] { border-color: #f4d28b; background: #
   .condition canvas { width: 19px; height: 19px; }
   .condition b { font-size: 10px; }
   #field .field-overlays { --combat-offset: 115px; }
-  #field:has(#open-journey:not([hidden]), #open-path-choice:not([hidden])) .field-overlays { --combat-offset: 154px; }
-  #field:has(#first-gear:not([hidden])) .field-overlays { --combat-offset: 202px; }
+  #field:has(#quest-card[hidden]):has(#open-path-choice:not([hidden])) .field-overlays { --combat-offset: 165px; }
   #field .field-combat-status { max-width: 100%; }
   .field-tools:has(.dossier:not([hidden])) { grid-template-rows: minmax(0, 1fr); }
   .field-tools:has(.dossier:not([hidden])) > .field-navigation { display: none; }

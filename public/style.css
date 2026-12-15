@@ -736,14 +736,6 @@ body { background: #131918; }
 }
 .field-status #connection.live i { width: 6px; height: 6px; border-radius: 1px; background: #a3dfb1; transform: rotate(45deg); }
 
-.field-quest-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.field-quest-actions #open-journey {
-  max-width: min(248px, 100%);
-  background: var(--hud-ink);
-  border-color: var(--hud-seam);
-  border-left-color: var(--hud-copper);
-}
-.field-quest-actions #open-journey:is(:hover, [aria-expanded="true"]) { border-color: var(--hud-copper); }
 .field-status #open-path-choice { min-height: 44px; }
 
 .field-tools {
@@ -1212,13 +1204,8 @@ body { background: #131918; }
   #character-hud .vital { font-size: 9px; }
   .field-status { right: var(--hud-inset); grid-template-columns: minmax(0, 1fr); }
   .field-status #connection.live { top: 5px; left: calc(var(--character-width) - 19px); }
-  .field-quest-actions { width: 100%; min-width: 0; flex-wrap: nowrap; }
-  .field-quest-actions #open-journey { min-width: 44px; }
-  .field-quest-actions #open-path-choice { flex: none; white-space: nowrap; }
   .field-overlays { --combat-offset: 94px; }
   .field-combat-status { max-width: 100%; }
-  #field:has(#open-journey:not([hidden]), #open-path-choice:not([hidden])) .field-overlays { --combat-offset: 142px; }
-  #field:has(#connection:not(.live)):has(#open-journey:not([hidden]), #open-path-choice:not([hidden])) .field-overlays { --combat-offset: 167px; }
   .lower-hud:has(#chat-body:not([hidden])) { grid-template-areas: "chat chat" "skills skills" ". shortcuts"; }
   .lower-hud:has(#chat-body:not([hidden])) .game-chat { width: 100%; }
   .game-chat .chat-toggle, .chat-channels button { min-height: 44px; }

@@ -186,7 +186,7 @@ export function createRenderer(canvas, minimap) {
   let view = { width: 1, height: 1, depth: DEFAULT_DEPTH };
   let focus = { x: 728, y: 530 };
   let camera = cameraFor(world, view, focus);
-  let selfId, selectedId, selectedMarker, groundMark;
+  let selfId, selectedId, selectedMarker, groundMark, guide;
   let lastFrame = performance.now();
   let shakeAt = -2000;
   let shakeOffset = 0;
@@ -320,7 +320,7 @@ export function createRenderer(canvas, minimap) {
     actors.clear();
     effects.clear();
     selectedId = undefined;
-    selectedMarker = undefined;
+    selectedMarker = guide = undefined;
     groundMark = undefined;
     markers = [];
     markerLabels = [];
@@ -1029,7 +1029,7 @@ export function createRenderer(canvas, minimap) {
     const walkGate = isWalkGate(marker);
     const highlighted = marker.highlight || marker.id === selectedMarker;
     const nearby = Math.hypot(x - focus.x, y - focus.y) < 190;
-    if (highlighted) {
+    if (highlighted && marker.id !== guide?.id) {
       ellipse(x, y, 24, 11, { fill: '#ffe2a130', stroke: '#ffd37e', width: 2.4 });
     }
     const lowMotion = reducedMotion || pixelQuality === 'economy';
@@ -1067,7 +1067,7 @@ export function createRenderer(canvas, minimap) {
 
     const top = sprite ? Math.round(y) - sprite.anchorY - 9
       : y - (customProp ? 44 : kind === 'npc' ? 74 : walkGate ? 52 : kind === 'shrine' ? 47 : 41);
-    if (highlighted && !marker.questCue) {
+    if (highlighted && !marker.questCue && marker.id !== guide?.id) {
       ctx.save();
       ctx.translate(x, top - 24);
       ctx.rotate(Math.PI / 4);
@@ -1400,6 +1400,64 @@ export function createRenderer(canvas, minimap) {
       const radius = giant ? 5 : regional ? 4 : isSelf || pose.actor.rank === 'boss' ? 3 : 2;
       radar.beginPath(); radar.arc(pose.x * sx, pose.y * sy, radius, 0, Math.PI * 2); radar.fill();
     }
+    const goal = questPosition();
+    if (goal) {
+      radar.save();
+      radar.translate(goal.x * sx, goal.y * sy);
+      radar.rotate(Math.PI / 4);
+      radar.strokeStyle = '#322006';
+      radar.lineWidth = 3;
+      radar.strokeRect(-3, -3, 6, 6);
+      radar.strokeStyle = '#ffdf74';
+      radar.lineWidth = 1.5;
+      radar.strokeRect(-3, -3, 6, 6);
+      radar.restore();
+    }
+  }
+
+  // Project with the same camera as the map. Only the small pointer uses CSS pixels.
+  function questPosition() {
+    if (!guide) return;
+    return guide.hunt && guide.id ? actors.get(guide.id) : guide;
+  }
+
+  function drawQuestDirection(time) {
+    const p = questPosition();
+    if (!p) return;
+    const {width, height} = view;
+    const x = (p.x - camera.x) * camera.zoom + shakeOffset;
+    const y = (p.y - camera.y) * camera.zoom;
+    const onScreen = x >= 6 && x <= width - 6 && y >= 10 && y <= height;
+    ctx.save();
+    ctx.setTransform(view.pixelRatio, 0, 0, view.pixelRatio, 0, 0);
+    ctx.strokeStyle = '#382708';
+    ctx.lineWidth = 2;
+    ctx.fillStyle = '#ffdb66';
+    if (onScreen) {
+      const marker = !guide.hunt && markers.find(m => m.id === p.id);
+      const sprite = marker && npcFrameFor(marker, npcFrames);
+      const rise = guide.hunt ? (p.actor ? monsterVisual(p.actor).height + 62 : 50) : sprite ? sprite.anchorY + 38 : 76;
+      const bob = reducedMotion || pixelQuality === 'economy' ? 0 : 2 * Math.sin(time / 260);
+      const plate = marker && markerLabels.find(box => box.id === marker.id);
+      const above = plate ? (plate.top - camera.y) * camera.zoom - 13 : Infinity;
+      ctx.translate(x, Math.max(12, Math.min(above, y - rise * camera.zoom) + bob));
+      ctx.beginPath();
+      ctx.moveTo(0, -9); ctx.lineTo(7, 0); ctx.lineTo(0, 9); ctx.lineTo(-7, 0); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#986022';
+      ctx.fillRect(-2, -2, 4, 4);
+    } else {
+      const dx = x - width / 2, dy = y - height / 2;
+      const edgeX = Math.max(20, width / 2 - (dx > 0 ? 66 : 22));
+      const edgeY = Math.max(20, height / 2 - (dy > 0 ? 155 : width <= 720 ? 246 : 174));
+      const t = Math.min(edgeX / Math.abs(dx), edgeY / Math.abs(dy));
+      ctx.translate(width / 2 + t * dx, height / 2 + t * dy);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.beginPath();
+      ctx.moveTo(12, 0); ctx.lineTo(-8, -9); ctx.lineTo(-4, 0); ctx.lineTo(-8, 9); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
   }
 
   function frame(time) {
@@ -1468,6 +1526,11 @@ export function createRenderer(canvas, minimap) {
       drawActFourGround(ctx, world.id, actFour, sceneOptions);
       drawEndgameGround(ctx, world.id, endgame, sceneOptions);
     }
+    const goal = questPosition();
+    if (goal && inView(goal, 45)) {
+      ellipse(goal.x, goal.y + 2, 31, 14, { stroke: '#614426', width: 3 / camera.zoom });
+      ellipse(goal.x, goal.y + 2, 31, 14, { stroke: '#ffdc76', width: 1.5 / camera.zoom });
+    }
     drawEffects(time, true);
     for (const hazard of trial?.hazards ?? []) {
       if (!inView(hazard, hazard.radius)) continue;
@@ -1517,9 +1580,10 @@ export function createRenderer(canvas, minimap) {
     for (const marker of loot) drawLoot(marker, time);
     drawNameplates();
     for (const subject of visible) {
-      if (!subject.actor && subject.kind === 'npc' &&
+      if (!subject.actor && subject.id !== guide?.id && subject.kind === 'npc' &&
         (subject.questCue === 'available' || subject.questCue === 'turnIn')) drawQuestBadge(subject);
     }
+    drawQuestDirection(time);
     drawEffects(time);
     if (!reducedMotion && pixelQuality !== 'economy') {
       ctx.save(); ctx.globalAlpha = .34;
@@ -1557,6 +1621,7 @@ export function createRenderer(canvas, minimap) {
     },
     select: id => { selectedId = id; },
     selectMarker: id => { selectedMarker = id; },
+    guideQuest: point => { guide = point; },
     markGround: point => { groundMark = point && { ...point, start: performance.now() }; },
     reset: () => {
       clearScene();

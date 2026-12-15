@@ -46,7 +46,14 @@
           <span class="connection" id="connection"><i></i> Chưa kết nối</span>
           <div id="player-conditions" class="condition-list" role="group" aria-label="Hiệu ứng trên nhân vật" hidden></div>
           <div class="field-quest-actions">
-            <button type="button" class="quest-launch" id="open-journey" data-open-journey="journal" aria-controls="journey-panel" aria-expanded="false" hidden><span aria-hidden="true">◇</span><strong id="quest-objective">Nhiệm vụ</strong></button>
+            <div id="quest-card" hidden>
+              <button type="button" id="open-journey">
+                <span id="quest-step"></span>
+                <strong id="quest-objective"></strong>
+                <span class="quest-prompt"><span id="quest-hint"></span><b id="quest-cta"></b></span>
+              </button>
+              <button type="button" id="quest-journal" data-glyph="scroll" data-open-journey="journal" aria-controls="journey-panel" aria-expanded="false">Nhật ký</button>
+            </div>
             <button type="button" id="open-path-choice" class="action-button action-primary path-choice-launch" aria-controls="journey-panel" hidden>Chọn đường tu</button>
           </div>
           <button type="button" id="first-gear" aria-controls="profile-dialog" hidden></button>
@@ -93,7 +100,6 @@
               <button type="button" id="tab-community" role="tab" aria-controls="panel-community" aria-selected="false" tabindex="-1" data-panel="community">Đạo hữu</button>
             </div>
             <div id="panel-journal" class="dossier-body" role="tabpanel" aria-labelledby="tab-journal"></div>
-            <div id="journal-actions" class="journal-actions" hidden></div>
             <div id="panel-workshop" class="dossier-body" role="tabpanel" aria-labelledby="tab-workshop" hidden></div>
             <div id="panel-paths" class="dossier-body" role="tabpanel" aria-labelledby="tab-paths" hidden></div>
             <div id="panel-world" class="dossier-body" role="tabpanel" aria-labelledby="tab-world" hidden></div>

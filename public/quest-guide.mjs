@@ -39,8 +39,11 @@ export function questTarget(quest, scene, self) {
   if (quest.choices?.length && (fixedChoicePoint(quest) || !scene.campaign.story?.escort?.route)) return questChoicePoint(quest, scene, self);
   if (quest.type !== 'kill') return markers.find(marker => marker.id === quest.target);
   const targets = quest.huntTargets ?? [quest.target];
+  const encounter = quest.encounter ?? (quest.id === 'clv_main_04' && quest.stepNumber === 2 ? 'upper-valve'
+    : quest.id === 'clv_main_02' && quest.stepNumber === 2 ? 'escort' : undefined);
   const enemies = scene.monsters.filter(monster => {
-    const matchesEncounter = quest.encounter ? monster.story === quest.encounter : !quest.huntTargets || !monster.story;
+    if (monster.hp <= 0) return false;
+    const matchesEncounter = encounter ? monster.story === encounter : !quest.huntTargets || !monster.story;
     return matchesEncounter && (targets.includes(monster.species ?? monster.kind) || targets.includes(monster.kind));
   });
   if (enemies.some(monster => (monster.mirage || monster.mirageHidden) && !(monster.revealedFor > 0))) {
@@ -80,4 +83,117 @@ export function guideMove(self, target, {
 
 function span(from, to) {
   return Math.hypot(from.x - to.x, from.y - to.y);
+}
+
+// Match the current server step, including branches where the step number doesn't change.
+const shortSteps = {
+  clv_main_01: [
+    ['interact', 'moc-tam', 'Gặp Mộc Tầm', 'Trò chuyện'],
+    ['interact', 'bia-da', 'Kiểm tra Bia đá', 'Kiểm tra'],
+    ['interact', 'moc-tam', 'Về gặp Mộc Tầm', 'Báo tin'],
+  ],
+  clv_main_02: [
+    ['interact', 'tho-nem', 'Tìm Thợ Nêm', 'Trò chuyện'],
+    ['interact', 'tho-nem', 'Chọn lối qua Cọc trắng', 'Chọn lối'],
+    ['interact', 'moc-tam', 'Đưa Thợ Nêm về gặp Mộc Tầm', 'Trò chuyện'],
+  ],
+  clv_main_03: [
+    ['interact', 'ba-lien', 'Gặp Bà Liên', 'Trò chuyện'],
+    ['interact', 'luong-thao', 'Hái Lam Diệp Thảo', 'Hái lá'],
+    ['interact', 'via-da', 'Lấy Thanh Thiết', 'Lấy mẫu'],
+    ['interact', 'ban-ren', 'Đến bàn rèn', 'Mở lò'],
+    ['craft', 'ho-mach-dan', 'Chọn món để chế tác', 'Chế tác'],
+  ],
+  clv_main_04: [
+    ['interact', 'them-cong', 'Kiểm tra Thềm cống', 'Kiểm tra'],
+    ['kill', 'ban-can-moc-anh', 'Hạ Bàn Căn Mộc Ảnh'],
+    ['interact', 'van-tren', 'Gạt Van phụ trên', 'Gạt van'],
+  ],
+};
+const escortBranches = {
+  'coc-trang': [2, 'interact', 'Dẫn Thợ Nêm qua Cọc trắng', 'Qua cọc'],
+  'bo-da-ho-tong': [2, 'interact', 'Kiểm tra lối ngắn bờ đá', 'Kiểm tra'],
+  wolf: [2, 'kill', 'Hạ Lang Sương ở bờ đá'],
+  'cong-ve-lam-vu': [3, 'interact', 'Đưa Thợ Nêm về gặp Mộc Tầm', 'Qua cổng'],
+};
+function shortStep(q) {
+  const entry = shortSteps[q.id]?.[q.stepNumber - 1];
+  if (entry && q.type === entry[0] && q.target === entry[1]) return entry.slice(2);
+  const branch = q.id === 'clv_main_02' && escortBranches[q.target];
+  if (branch && q.stepNumber === branch[0] && q.type === branch[1]) return branch.slice(2);
+  return [];
+}
+
+export function stepKey(q) {
+  return q && JSON.stringify([q.id, q.stepNumber, q.type, q.mapId, q.target, q.progress, q.escortRecovery?.id]);
+}
+
+// One read-only decision for the HUD, journal, keyboard and next server frame.
+export function questPlan(q, scene, self, { walking, selected, markerId } = {}) {
+  const { campaign, map } = scene;
+  const key = stepKey(q);
+  const [title, verb] = shortStep(q);
+  const base = { key, id: q.id, map: map.id, title: title || q.text || q.title,
+    kind: 'details', label: 'Chi tiết', hint: 'Xem nhiệm vụ' };
+  if (!q.target || !q.mapId || !q.stepNumber || !self || self.reviveIn || campaign.trial?.status === 'active') return base;
+  const remote = campaign.regions?.find(r => r.id === q.mapId);
+  const moving = walking?.key === key;
+  const stop = (name, hint) => ({ ...base, kind: 'stop', label: 'Dừng', title: 'Đang đến ' + name, hint });
+  if (moving && map.id !== q.mapId) return walking.from
+    ? stop(remote?.name || q.title, 'Chuyển vùng…')
+    : stop(walking.name, remote?.name);
+  if (!['travel','craft','interact','kill'].includes(q.type) || (markerId && !q.markerIds?.includes(markerId))) return base;
+  if (q.mapId !== map.id) {
+    if (!remote?.open || markerId) return { ...base, hint: remote ? 'Vùng chưa mở' : base.hint };
+    return { ...base, kind: 'travel', label: 'Tự đi', hint: remote.name, region: remote.id };
+  }
+  if (q.type === 'travel') return base;
+  if (q.type === 'craft' && !title) return { ...base, kind: 'craft', label: 'Chế tác', hint: 'Chọn công thức' };
+  const markers = campaign.markers;
+  const point = markerId ? markers.find(m => m.id === markerId)
+    : q.type === 'craft' ? markers.find(m => m.kind === 'station' && m.id === 'ban-ren')
+    : questTarget(q, scene, self);
+  if (moving) return { ...stop(walking.name || q.title, map.name), point };
+  if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return base;
+  base.point = point;
+  if (q.escortRecovery) base.title = point.label;
+  const gap = span(self, point);
+  const walk = { ...base, kind: 'walk', label: 'Tự đi',
+    hint: point.respawning ? 'Chờ quái xuất hiện' : point.hunt ? 'Tới bãi quái' : 'Theo dấu vàng' };
+  if (point.hunt) {
+    if (gap > (point.id ? 92 : 45)) return walk;
+    if (!point.id) return { ...base, kind: 'wait', label: 'Chờ', hint: point.respawning ? 'Chờ quái xuất hiện' : 'Quan sát trận địa' };
+    const picked = selected === point.id;
+    return { ...base, kind: picked ? 'wait' : 'select', label: picked ? 'Dùng kỹ năng' : 'Chọn quái',
+      hint: q.target === 'ban-can-moc-anh' ? 'Né vệt báo, đánh khi rễ hạ' : 'Tự dùng kỹ năng' };
+  }
+  if (q.escortRecovery) return gap > 70 ? walk : { ...base, kind: 'wait', label: 'Chờ', hint: 'Đợi Thợ Nêm theo kịp' };
+  if (point.nonInteractive) return base;
+  if (gap > (point.walkRadius ?? point.interactionRange ?? interactionRange)) return walk;
+  if (q.choices?.length && (fixedChoicePoint(q) || !campaign.story?.escort?.route)) {
+    return { ...base, kind: 'choices', label: 'Chọn lối', hint: 'Chọn đường đi' };
+  }
+  if (q.type === 'craft') return { ...base, kind: 'craft', label: 'Chế tác', hint: 'Tự chọn món' };
+  if (q.holdRemaining > 0) return { ...base, kind: 'wait', label: 'Chờ', hint: 'Giữ vị trí' };
+  return { ...base, kind: 'interact', label: markerId ? 'Chạm' : verb || point.interactionVerb ||
+    (point.kind === 'npc' ? 'Trò chuyện' : point.kind === 'station' ? 'Mở lò' : 'Kiểm tra'), hint: 'Đã đến nơi' };
+}
+
+export function sameAction(a, b) {
+  return Boolean(a && b && a.key === b.key && a.map === b.map && a.kind === b.kind && a.point?.id === b.point?.id);
+}
+
+export function routeCheck(route, scene, self, now) {
+  const q = scene.campaign.quests.find(q => q.id === route.id);
+  if (!self || self.reviveIn || scene.campaign.trial?.status === 'active' || stepKey(q) !== route.key) return 'cancel';
+  if (now > route.expires) return 'expired';
+  if (route.from) {
+    if (scene.map.id === route.mapId) return 'continue';
+    if (scene.map.id !== route.from || !scene.campaign.regions.some(r => r.id === route.mapId && r.open)) return 'cancel';
+    return 'pending';
+  }
+  if (scene.map.id !== route.mapId) return 'cancel';
+  if (span(self, route.destination) <= 4) return 'arrived';
+  if (span(self, route.last) >= 3) return 'moving';
+  return now - route.moved > 2200 ? 'stuck' : 'pending';
 }
