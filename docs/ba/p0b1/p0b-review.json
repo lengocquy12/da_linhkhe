@@ -1,0 +1,92 @@
+{
+  "config": "p0b",
+  "commit": "ae49bd959bc7a901eb8507f97fe03007c24de284",
+  "status": "?? tests/p0b1-balance.mjs",
+  "count": 100,
+  "quests": [
+    3
+  ],
+  "groups": [
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "late",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "late",
+      "rotation": "full"
+    }
+  ],
+  "map": "coc-lam-vu",
+  "tick": 65,
+  "gear": "phan-luu-doan-kiem",
+  "skills": [
+    "pulse",
+    "strike",
+    "basic"
+  ],
+  "distance": 48
+}

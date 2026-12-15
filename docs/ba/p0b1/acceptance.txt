@@ -1,0 +1,4 @@
+AB 100 -> 0 control 0
+BA 0 -> 0 control 0
+late 100 -> 0 control 0
+Verified 144000 paired runs, including 24000 identical control pairs and 19200 idle peers.

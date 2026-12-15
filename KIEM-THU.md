@@ -1,5 +1,7 @@
 # Kiểm thử Linh Khê Online
 
+**P0b.1** có kiểm thử chức năng trong `npm test`. Xem [lệnh chạy hai ma trận 100 seed, đối chiếu kết quả và kiểm Chrome cùng Edge](docs/ba/P0B1-NGHIEM-THU.md#tái-lập). Chạy riêng các phép đo này trong worktree thử nghiệm.
+
 Chạy từ thư mục dự án bằng Node.js 16.20 trở lên. Bộ kiểm thử dùng thư viện chuẩn Node.js.
 
 ```powershell
