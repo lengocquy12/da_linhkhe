@@ -1,5 +1,7 @@
 # Linh Khê Online
 
+**Chơi thử P0b.1** trên nhánh `codex/p0b-1-balance` bằng `npm run playtest:p0b1`, sau đó mở [127.0.0.1:4178](http://127.0.0.1:4178/). Tạo nhân vật thử riêng, hoàn thành nhiệm vụ chính 03 rồi chọn công pháp ở Luyện Khí ngoài giao tranh. [Hướng dẫn so sánh với P0b và kết quả kiểm thử](docs/ba/P0B1-NGHIEM-THU.md). `npm start` vẫn chạy cấu hình chính.
+
 Game nhập vai tu tiên pixel 2D nhiều người chơi. Tuyến Phàm giới đi qua 11 vùng săn rộng 2.304 × 1.536 và hai bản đồ khu dân cư, với 24 nhiệm vụ chính và chín lượt thử thách cảnh giới. Bắt đầu tại Lam Vụ Thôn và đi tới Kiếp Phi Thăng.
 
 **Hướng phát triển** theo [thiết kế Tu Tiên 2D](docs/Tu_Tien_2D_Agent.md). Xem [mốc hiện tại và tiêu chí nghiệm thu](docs/ba/LO-TRINH-PHAT-TRIEN.md) trước khi nhận việc. [Bảng kế hoạch dự án](KE-HOACH.md) ghi các chức năng đã có và phạm vi dài hạn.

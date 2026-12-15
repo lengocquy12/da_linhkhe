@@ -440,7 +440,7 @@ export function createRenderer(canvas, minimap) {
         pose.windupMs = effect.windup;
       }
       if (pose && !effect.statusId && (effect.kind === 'damage' || effect.kind === 'hurt')) {
-        pose.hitAt = nowFx + (effect.skill === 'pulse' ? 210 : effect.skill === 'basic' ? 0 : 50);
+        pose.hitAt = nowFx + (effect.echo ? 0 : effect.skill === 'pulse' ? 210 : effect.skill === 'basic' ? 0 : 50);
       }
       if (pose && effect.kind === 'phase') pose.phaseAt = nowFx;
       if (pose && effect.kind === 'monsterCast') pose.monsterCastAt = nowFx;
@@ -1169,6 +1169,25 @@ export function createRenderer(canvas, minimap) {
     const color = fx.color || PATH_COLORS[path] || '#e7c58d';
     const effect = fx.kind === 'heal' ? { ...fx, facing: actor?.facing } : fx;
     drawPixelSkill(ctx, effect, age, LIFE[fx.kind], path, color, lowMotion, drawSprite);
+    if (fx.repeatStrike && age < 380) label('Tụ Phong', fx.fromX, fx.fromY + 29, '#ffe195', 16, 800);
+    if (fx.echoMs && fx.radius && age < fx.echoMs) {
+      // Telegraph the original fixed circle, even if the first enemy moves or dies.
+      ctx.save();
+      ctx.strokeStyle = '#8cffe0';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      ctx.arc(fx.x, fx.y, fx.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      if (!lowMotion) {
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(fx.x, fx.y, fx.radius - 4, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * age / fx.echoMs);
+        ctx.stroke();
+      }
+      ctx.restore();
+      label('Tán Vân · nhịp 2', fx.x, fx.y + fx.radius + 20, '#a6ffe1', 16, 800);
+    }
   }
 
   function basicTrail(fx, age) {
@@ -1259,7 +1278,7 @@ export function createRenderer(canvas, minimap) {
       const reach = [fx.centers, fx.vertices, fx.starts].some(points => points?.some(point =>
         inView(point, point.radius ?? fx.radius ?? 55)));
       if (!extension && !reach && !inView(fx, 290) && !(Number.isFinite(fx.fromX) && inView({ x: fx.fromX, y: fx.fromY }, 190))) continue;
-      const lag = fx.kind === 'damage' ? fx.skill === 'pulse' ? 210 : fx.skill === 'basic' ? 0 : 60 : 0;
+      const lag = fx.kind === 'damage' && !fx.echo ? fx.skill === 'pulse' ? 210 : fx.skill === 'basic' ? 0 : 60 : 0;
       const age = time - fx.start - lag;
       const life = fx.kind === 'martial' ? fx.duration || 580 : LIFE[fx.kind];
       if (!life || age < 0 || age >= life) continue;
@@ -1281,10 +1300,10 @@ export function createRenderer(canvas, minimap) {
         const drift = NUMBER_LANES[fx.lane % NUMBER_LANES.length] ?? 0;
         const tier = Math.floor(fx.lane / NUMBER_LANES.length);
         const status = COMBAT_CONDITIONS[fx.statusId];
-        const text = (fx.critical ? 'Bạo ' : '') + '-' + fx.amount + (fx.advantage ? ' ↑' : fx.resistance ? ' ↓' : '');
-        const color = fx.critical ? '#ffba47' : fx.advantage ? '#a8f7ff' : fx.kind === 'hurt' ? '#ffc0a5' : '#fff1ab';
+        const text = (fx.echo ? 'Ⅱ ' : fx.critical ? 'Bạo ' : '') + '-' + fx.amount + (fx.advantage ? ' ↑' : fx.resistance ? ' ↓' : '');
+        const color = fx.echo ? '#9cffdb' : fx.critical ? '#ffba47' : fx.advantage ? '#a8f7ff' : fx.kind === 'hurt' ? '#ffc0a5' : '#fff1ab';
         label(text, fx.x + drift, fx.y - 48 - 54 * progress - tier * 21,
-          status?.color ?? color, status ? 18 : fx.critical ? size + 4 : size, 900);
+          status?.color ?? color, status || fx.echo ? 18 : fx.critical ? size + 4 : size, 900);
       } else if (fx.kind === 'status') {
         drawStatusImpact(fx, progress, lowMotion);
       } else if (fx.kind === 'basic') {

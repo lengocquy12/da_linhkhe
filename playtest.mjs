@@ -90,8 +90,9 @@ export function observer(write, runId = randomUUID()) {
   };
 }
 
-export function createPlaytest({ directory = join(root, '.linh-khe-playtest'), practice = false, swordHint = false } = {}) {
-  const group = (practice ? 'p0b' : 'control') + (swordHint ? '-hint' : '');
+export function createPlaytest({ directory = join(root, '.linh-khe-playtest'), practice = false, p0b1 = false, swordHint = false } = {}) {
+  if (p0b1 && swordHint) throw new Error('P0b.1 thử riêng, không kết hợp --hint.');
+  const group = p0b1 ? 'p0b1' : (practice ? 'p0b' : 'control') + (swordHint ? '-hint' : '');
   const folder = join(directory, group);
   const runId = randomUUID();
   mkdirSync(join(folder, 'events'), { recursive: true });
@@ -99,17 +100,33 @@ export function createPlaytest({ directory = join(root, '.linh-khe-playtest'), p
   const stream = createWriteStream(file, { flags: 'wx', mode: 0o600 });
   stream.on('error', error => console.error('Playtest không thể ghi sự kiện', error.code));
   const saveDirectory = join(folder, 'saves');
-  const server = createServer({ saveDirectory, playtest: { practice, swordHint },
+  const server = createServer({ saveDirectory, playtest: { practice: practice || p0b1, p0b1, swordHint },
     onEvent: observer(row => stream.write(JSON.stringify(row) + '\n'), runId) });
-  server.once('close', () => stream.end());
+  // The HTTP server can close before the last SSE response emits 'close'.
+  // Wait for its disconnect handler instead of assuming an event-loop delay.
+  let closing = false, pending = 0;
+  server.on('request', (request, response) => {
+    if (!request.url.startsWith('/api/events?')) return;
+    pending++;
+    response.once('close', () => {
+      pending--;
+      if (closing && !pending) queueMicrotask(() => stream.end());
+    });
+  });
+  server.once('close', () => {
+    closing = true;
+    if (!pending) queueMicrotask(() => stream.end());
+  });
   return { server, file, saveDirectory, stream };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const practice = process.argv.includes('--p0b');
+  const p0b1 = process.argv.includes('--p0b1');
+  if (p0b1 && practice) throw new Error('Chỉ chọn một phiên bản công pháp.');
   const swordHint = process.argv.includes('--hint');
-  const { server, file } = createPlaytest({ practice, swordHint });
-  const port = (practice ? 4175 : 4174) + (swordHint ? 2 : 0);
+  const { server, file } = createPlaytest({ practice, p0b1, swordHint });
+  const port = p0b1 ? 4178 : (practice ? 4175 : 4174) + (swordHint ? 2 : 0);
   const sockets = new Set();
   server.on('connection', socket => {
     sockets.add(socket);
