@@ -1,6 +1,8 @@
 # Lộ trình phát triển Linh Khê Online
 
-**Đợt 14/12/2026 · P0a và GD-05A → GD-01A → GD-02A.** Xem [đối chiếu, danh sách việc và số đo](GD-V1.md), [thời gian từng bước và ảnh P0a](P0A-TRANG-BI-DAU-TIEN.md), [ảnh UI-01](../hinh-anh/ui-01/README.md) và [thuộc tính PvE](THUOC-TINH-PVE.md). Còn quan sát người mới trên thiết bị thật. Chưa mở P0b hoặc P0c.
+**15/12/2026 · Playtest nội bộ và P0b / GD-02C.** Theo [review f4c58ce](../game-design/Linh_Khe_Review_f4c58ce.md), P0a, GD-05A và GD-01A đạt kỹ thuật, GD-02A đã đo đối chứng. [Bản thử riêng, số đo và việc tiếp theo](P0B-PLAYTEST.md) đã sẵn sàng cho quan sát. Chưa bật công pháp mặc định hay mở P0c.
+
+Xem [đối chiếu và danh sách việc](GD-V1.md), [thời gian từng bước và ảnh P0a](P0A-TRANG-BI-DAU-TIEN.md), [ảnh UI-01](../hinh-anh/ui-01/README.md) và [thuộc tính PvE](THUOC-TINH-PVE.md).
 
 ## Cách dùng tài liệu
 
@@ -18,7 +20,7 @@
 | **GD-05A** | Đạt kỹ thuật, kế thừa P0a. Đã kiểm 05.01, trận Bàn Căn Mộc Ảnh, so sánh và nâng đồ nhập phái. | Đo tỷ lệ người mới dùng đồ. Tách UID và biên nhận dài hạn sang 05-B. | Máy chủ, UI, QA |
 | **GD-01A** | Đạt kỹ thuật. Phản hồi tu vi thực nhận, bảy trạng thái chỉ dẫn, 24 tổ hợp qua chín ải, giữ hồ sơ v1. | Quan sát ở cổng, thời gian người thật thiếu tu vi, nguyên nhân bỏ cuộc. | Máy chủ, UI, QA |
 | **GD-02A** | Đã đo gốc, A, B với 20 rồi 100 lượt mỗi trường hợp và săn 10 phút. Có 27 lượt thua bầy ở bản gốc. | Kiểm ở đúng bậc, nhiều kiểu di chuyển và trang bị trước khi đề xuất chỉnh luật. Giữ gốc. | Cân bằng, QA |
-| **P0b** | Tinh anh, boss, báo đòn, sáu phái sau đột phá | Thử hai lựa chọn công pháp trước Trúc Cơ. Mỗi lựa chọn có tình huống mạnh, có đánh đổi và hoạt động được khi chơi riêng lẫn chung. | Cân bằng, nội dung, hình ảnh, máy chủ, QA |
+| **P0b / GD-02C** | [Đã triển khai trong Playtest](P0B-PLAYTEST.md). Nhập Môn, Tụ Phong, Tán Vân, kiểm solo và hai phiên. | Kiểm với người thật sau quan sát đồ đầu, đánh giá ngưỡng hạ cả bầy bằng một chiêu, nhịp đánh và đóng góp trước khi bật chính thức. | Cân bằng, nội dung, hình ảnh, máy chủ, QA |
 | **P0c** | Luyện đan cơ bản, Đường tu, Thử Mạch | Chứng minh cả hai nhánh chế tác qua được ải solo. Kiểm điều kiện, thử lại và ngắt mạng. Chốt riêng việc có dùng Trúc Cơ Đan hay không trước khi sửa luật. | BA, máy chủ, máy khách, QA |
 | **P1** | Bách khoa, Linh Lô, nhiệm vụ phụ, Hộ Tống Dược Thuyền | Thử một lý do quay lại vùng cũ, một lựa chọn có hệ quả và một lượt bí cảnh có kết thúc rõ. Thưởng một lần, xóa hiệu ứng tạm khi rời. | Nội dung, cân bằng, máy chủ |
 | **P2** | Chơi chung, chat khu, mua bán NPC, chiêu triệu hồi | Thiết kế sở hữu linh thú, tổ đội, giao dịch, tông môn, động phủ. Kiểm quyền, giao dịch đồng thời, khôi phục và tải trước khi mở rộng. | BA, máy chủ, QA |
@@ -56,7 +58,7 @@ Sau UI-01, chủ dự án giao bổ sung [thuộc tính PvE và kiểm cân bằ
 
 Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đọc đòn, né và phản công. [Định nghĩa giao tranh](../../encounters.mjs) và [thử hai phiên](../../tests/world-encounters.mjs) là điểm bắt đầu. Giữ bộ Nhập Môn gồm Lạc Diệp, Tụ Khí Chưởng và Dưỡng Tức theo [máy chủ](../../world.mjs). Tinh Xuyên là tên ở tài liệu cũ, chưa có trong bộ đang chạy.
 
-- Còn thiếu hai công pháp có thể thử ở Luyện Khí. Đề xuất so hướng đánh một mục tiêu với hướng đánh nhiều mục tiêu, cùng tầng, ngân sách đồ, vị trí, nhịp điều khiển và một lượt đối chứng Nhập Môn. Ghi số lượt, thời gian hạ, HP mất, linh lực dùng, số lần né và đóng góp từng người. Kiểm đổi lựa chọn, kích hoạt dây chuyền, vào lại và phần thưởng khi chơi chung.
+- Chạy `npm.cmd run playtest:p0b`. Sau nhiệm vụ 03, mở Công pháp trong Đường tu. Đổi miễn phí ngoài giao tranh và ngoài ải, độc lập với kiếm hoặc đan. Lên Trúc Cơ chỉ xem lịch sử. [So sánh từng cặp cùng seed](P0B-CONG-PHAP.csv) gồm hai mức trang bị, bầy, boss và hai người. Tách khỏi [đo giữ tầm, né và hồi ở sáu phái](P0B-SAN.csv).
 - Giữ sáu phái sau Thử Mạch, kể cả Trận Tu, và tối đa tám ô chủ động theo [võ học](../../martial.mjs). Bí tịch về sau chưa thay được hai lựa chọn đầu game. Chốt cách ghi công hồi máu và tạo khiên trước khi dùng chúng để tính thưởng hỗ trợ. Không mặc định người hồi máu đã được tính sát thương.
 
 ### P0c · Thử Mạch và mở Trúc Cơ
@@ -71,7 +73,7 @@ Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đ�
 | --- | --- | --- |
 | 6, 11 · Vòng chơi và địa danh | **Một phần.** [Nhiệm vụ và điểm đến](../../campaign-data.mjs) đã nối thôn, bãi săn và bia. | Dùng tên và mã hiện có. Thôn Thanh Trúc, Mộc Tâm, Huyết Lang Vương, biến dị và bảng vật phẩm mẫu chưa thay các địa danh, nhân vật, boss trong game. Chỉ thêm vật liệu khi đã có nơi tiêu. |
 | 7 · Chỉ số | **Một phần.** [Máy chủ](../../world.mjs) đang dùng phòng ngự trừ trực tiếp. | Mô phỏng riêng công thức K, tám thuộc tính gốc và tương khắc. Kiểm sát thương trực tiếp, định kỳ, chiêu nhiều hệ, hiệu ứng và thời gian hạ trước khi đổi công thức. |
-| 8–9 · Tiến trình và công pháp | **Có tuyến chính.** [Chín ải Phàm giới](../../tests/campaign.mjs), [mở và gán chiêu](../../tests/martial-progression.mjs). | Cần thử P0b và P0c. Hệ thuần thục, nhánh Lạc Diệp, cảnh giới và phái bổ sung vẫn là đề xuất. |
+| 8–9 · Tiến trình và công pháp | **Có tuyến chính.** [Chín ải Phàm giới](../../tests/campaign.mjs), [mở và gán chiêu](../../tests/martial-progression.mjs), [P0b thử riêng](P0B-PLAYTEST.md). | Cần đánh giá P0b với người mới rồi mới xét P0c. Hệ thuần thục, nhánh Lạc Diệp, cảnh giới và phái bổ sung vẫn là đề xuất. |
 | 10 · Trang bị | **Một phần.** [Đồ rơi](../../ground-loot.mjs), [Linh Lô](../../linh-lo-content.mjs), [lưu tiến độ](../../saves.mjs). | Trước khi thêm dòng ngẫu nhiên hoặc bộ đồ, chốt định danh từng món, cách lưu khi vào lại, đổi đồ cũ, kiểm số ô mặc hợp lệ và so phần hiệu ứng bị mất. |
 | 12 · Bí cảnh, cơ duyên | **Có hoạt động riêng** như [Hộ Tống Dược Thuyền](../../tests/duoc-thuyen-quest.mjs). | Chưa có bằng chứng cho chuỗi bí cảnh ngẫu nhiên và cơ duyên nhánh như mẫu. Thử một lượt P1 có lựa chọn, bỏ cuộc, nối lại, chốt thưởng và dọn hiệu ứng tạm. |
 | 13 · Nghề và kinh tế | **Một phần.** Đã có nghề chế tác, mua bán NPC và [mã giao dịch Linh Lô](../../linh-lo-ledger.mjs). | Theo dõi phát hành, tiêu hao, chuyển tiền và phí riêng. P2 cần kiểm quyền hai bên, sức chứa, tranh chấp và khôi phục nếu một bên mất mạng. |
@@ -96,3 +98,4 @@ Dùng **Bàn Căn Mộc Ảnh** và **Hàm Tỏa Sương Lang** để thử đ�
 | 14/12/2026 | P0a và GD-05A | Kiểm lại 67/67, so sánh Bàn Căn Mộc Ảnh hai trạng thái, xem trước tỷ lệ PvE và nâng vũ khí công 0. | [Đo với người chơi mới](GD-V1.md). |
 | 14/12/2026 | GD-01A | 68/68, 24/24 hành trình, 81 mốc tầng, thay phiên và kiểm giao diện. [Kết quả](GD-V1.md). | Đo GD-02A, chưa mở Ôn mạch hoặc giảm thưởng. |
 | 14/12/2026 | GD-02A | [69/69 tệp, 12.600 trận xác nhận, 18 lượt săn, 27 tử vong ở bầy gốc](GD-V1.md). Hai lượt Chrome hai tab đối chiếu HP và vào lại. | Giữ gốc, kiểm người thật, xem lại bầy Phù Tu và Trận Tu. Chưa đưa A/B lên máy chủ. |
+| 15/12/2026 | Playtest, bổ sung P0a, 02-A và thử P0b / 02-C | [71/71 tệp, 24 hành trình, 27 seed tái hiện, 120 lượt săn và so công pháp](P0B-PLAYTEST.md). Chrome hai tab ở bốn kích thước. Máy chủ chính giữ cấu hình cũ. | Quan sát 5–8 người mới, bổ sung máy cảm ứng thật. Đánh giá giá trị của kiếm khi công pháp cùng mở, rủi ro hạ cả bầy và chia công trước quyết định phát hành. |

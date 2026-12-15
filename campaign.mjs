@@ -1504,6 +1504,7 @@ export function campaignInput(player, action, target, ctx, operationId) {
       if (item.poisonCleanse) {
         if (!ctx.cleansePoison?.()) return ctx.note('Chỉ dùng Giải Độc Đan khi đang Trúng Độc.');
         addItem(state, target, -1);
+        ctx.record?.('item_used', { source: 'bag', templateId: target, count: 1 });
         ctx.note('Giải Độc Đan đã gỡ Trúng Độc.');
         ctx.commit();
         return;
@@ -1512,6 +1513,7 @@ export function campaignInput(player, action, target, ctx, operationId) {
       addItem(state, target, -1);
       const previousHp = player.hp;
       player.hp = Math.min(player.maxHp, player.hp + item.heal);
+      ctx.record?.('item_used', { source: 'bag', templateId: target, count: 1, healing: player.hp - previousHp });
       if (target === 'ho-mach-dan') ctx.note(item.name + ' · Hồi ' + (player.hp - previousHp) + ' sinh lực.');
       ctx.effect('heal', { x: player.x, y: player.y, actorId: player.id });
       ctx.commit();

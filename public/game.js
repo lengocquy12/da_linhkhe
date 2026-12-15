@@ -417,6 +417,17 @@ function observeGear(campaign) {
 }
 
 gearOffer.addEventListener('click', () => {
+  if (gearOffer.dataset.item === 'wolf-hint') {
+    viewedGear.add('wolf-hint');
+    gearOffer.hidden = true;
+    const wolf = state.monsters.filter(m => m.kind === 'wolf' && !m.story && !m.mirage && m.hp > 0)
+      .sort((a,b) => distance(localPlayer(), a) - distance(localPlayer(), b))[0];
+    if (wolf) {
+      guideToQuestPoint({ ...wolf, hunt: true });
+      showFieldFeedback('Thử đánh thường rồi dùng Lạc Diệp. Đòn có thể hụt hoặc bạo kích.');
+    } else showFieldFeedback('Chưa có Lang Sương ở gần. Có thể tiếp tục nhiệm vụ.');
+    return;
+  }
   const item = firstGearOffer(state.campaign);
   if (!item) return;
   viewedGear.add(item.id);
@@ -677,7 +688,10 @@ function syncHud(scene) {
   fieldNavigation.hidden = !campaign;
   syncSettlementTravel(scene, self);
   profileDock.hidden = !campaign;
-  pathChoiceButton.hidden = !campaign?.pathAvailable;
+  const practice = campaign?.practice?.choices;
+  pathChoiceButton.hidden = !campaign?.pathAvailable && !practice;
+  const pathLabel = practice ? 'Công pháp' : 'Chọn đường tu';
+  if (pathChoiceButton.textContent !== pathLabel) pathChoiceButton.textContent = pathLabel;
   setBar('hp-fill', self.hp / self.maxHp);
   setBar('qi-fill', self.energy / energyMax);
   for (const button of profileOpeners) button.disabled = !campaign;
@@ -1073,6 +1087,15 @@ function syncQuestObjective(scene, self, selectedEnemy) {
     gearOffer.dataset.item = offer.id;
     gearOffer.textContent = 'So sánh ' + offer.name + ' ›';
   }
+  if (!danger && !offer && campaign.playtest?.swordHint && campaign.realm === 0 &&
+      campaign.equipment.weapon?.id === 'phan-luu-doan-kiem' && scene.map.id === 'coc-lam-vu' &&
+      !viewedGear.has('wolf-hint')) {
+    gearOffer.hidden = false;
+    if (gearOffer.dataset.item !== 'wolf-hint') {
+      gearOffer.dataset.item = 'wolf-hint';
+      gearOffer.textContent = 'Thử kiếm trên Lang Sương ›';
+    }
+  }
   if (danger) return;
   const quest = pinnedQuest(campaign.quests, pinnedQuestId);
   const point = questTarget(quest, scene, self);
@@ -1365,8 +1388,45 @@ function workshopRows(scene) {
   return rows;
 }
 
+function practicePanel(practice) {
+  const panel = create('section', 'early-practice');
+  panel.append(create('h3', '', 'Công pháp Luyện Khí'));
+  if (!practice.choices) {
+    panel.append(create('p', '', practice.history ? 'Đã cất · ' + practice.history + ' · Không còn hiệu lực' : practice.reason));
+    return panel;
+  }
+  const labels = create('div', 'practice-line practice-labels');
+  for (const title of ['Chọn một', 'Lạc Diệp', 'Chưởng', 'Từ 3 đích', 'Bán kính']) labels.append(create('span', '', title));
+  panel.append(labels);
+  const base = practice.choices[0];
+  for (const choice of practice.choices) {
+    const active = choice.id === practice.selected;
+    const row = create('button', 'practice-line');
+    row.type = 'button';
+    row.dataset.practice = choice.id;
+    row.setAttribute('aria-pressed', String(active));
+    row.disabled = active || Boolean(practice.reason);
+    const name = create('strong', '', choice.name);
+    name.append(create('small', '', active ? '✓ Đang dùng' : practice.reason ? 'Tạm khóa' : 'Chọn'));
+    row.append(name);
+    for (const key of ['strike', 'pulse', 'group', 'radius']) {
+      const delta = choice[key] - base[key];
+      const value = create('span', delta > 0 ? 'higher' : delta < 0 ? 'lower' : '',
+        (delta > 0 ? '↑' : delta < 0 ? '↓' : '') + choice[key].toLocaleString('vi-VN', { maximumFractionDigits: 1 }));
+      row.append(value);
+    }
+    row.addEventListener('click', () => sendAction('choosePractice', choice.id));
+    panel.append(row);
+  }
+  panel.append(create('p', 'practice-status', practice.reason ?? 'Đổi miễn phí ngoài giao tranh và ngoài ải.'),
+    create('p', '', 'Sát thương dự kiến trên mỗi mục tiêu. Tán Vân tăng sức Tụ Khí Chưởng khi trúng ít nhất 3 đích.'),
+    create('p', '', 'Giữ nguyên linh lực và hồi chiêu. Công pháp hết hiệu lực khi lên Trúc Cơ.'));
+  return panel;
+}
+
 function pathsRows(campaign) {
   const rows = [];
+  if (campaign.practice) rows.push(practicePanel(campaign.practice));
   const introduction = campaign.pathLocked
     ? 'Đường tu đã được xác lập.'
     : campaign.pathAvailable ? 'Chọn một đường tu để học bộ chiêu riêng và theo đến cuối Phàm giới.'
@@ -1541,7 +1601,7 @@ function renderPanel() {
       withinMarkerReach(self, trialMarker(state))],
     workshop: () => [map.id, campaign.realm, campaign.recipes, campaign.canRefine, campaign.inventory, campaign.coins,
       campaign.markers.filter(marker => marker.kind === 'station').map(marker => distance(self, marker) <= fieldRange)],
-    paths: () => [map.id, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
+    paths: () => [map.id, campaign.practice, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
       campaign.practiceMapId, isRegionOpen(campaign.practiceMapId),
       campaign.markers.some(marker => marker.id === 'bia-thu-phai' && distance(self, marker) <= fieldRange), pendingPath],
     world: () => [map.id, map.districts, campaign.regions],

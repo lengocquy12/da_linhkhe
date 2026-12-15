@@ -7,6 +7,28 @@ Set-Location -LiteralPath 'D:\Linh-Khe-Online'
 npm.cmd test
 ```
 
+## Playtest và P0b / GD-02C
+
+Xem [hướng dẫn chạy nhóm đối chứng, dữ liệu cần giữ riêng, kết quả và ảnh](docs/ba/P0B-PLAYTEST.md). Hai bài `tests/p0b.mjs` và `tests/playtest.mjs` nằm trong `npm.cmd test`. Lệnh đo dài chạy riêng ở thư mục gốc.
+
+```powershell
+node tests/gd01-matrix.mjs
+node tests/pve-balance.mjs
+node tests/pve-balance.mjs --boss
+node tests/gd02-balance.mjs --confirm --raw
+foreach ($policy in 'close','range','dodge','sustain') {
+  node tests/gd02-balance.mjs --base --seeds=100 --raw --policy=$policy
+  node tests/gd02-balance.mjs --replay --policy=$policy
+  node tests/gd02-balance.mjs --base --farm --seeds=5 --policy=$policy
+}
+foreach ($quest in 3..6) {
+  node tests/p0b-balance.mjs --confirm --raw --quest=$quest
+}
+node tests/p0b-balance.mjs --confirm --raw --quest=3 --conserve
+```
+
+Vào thử bằng hai tab với hồ sơ mới, chọn hai công thức khác nhau, so bảng Đường tu khi chưa và đã mặc kiếm. Đổi công pháp, cùng đánh một Lang Sương, so HP theo cùng ID và đăng nhập lại. Kiểm nút bị khóa khi giao tranh, kết thúc ải chỉ còn lịch sử. Lặp lại trên màn hình nhỏ. Trên máy chủ mặc định, xác nhận không có lựa chọn sớm hoặc ghi sự kiện Playtest.
+
 ## UI-01
 
 Phiếu nghiệm thu cho [bảng Nhân vật, mục 2–5](docs/Tu_Tien_2D_Agent.md) theo [lộ trình chung](docs/ba/LO-TRINH-PHAT-TRIEN.md). Đây là các ca cần chạy khi triển khai. Dùng máy chủ và hồ sơ thử riêng. Kho hiện có `npm.cmd start` và `npm.cmd test`. Đối chiếu [package.json](package.json) nếu quy trình dựng thay đổi.

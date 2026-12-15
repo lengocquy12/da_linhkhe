@@ -1,4 +1,5 @@
 import { createHmac, randomUUID } from 'node:crypto';
+import { choosePractice, currentPractice, practiceFactor, practiceTargets, practiceView } from './early-practice.mjs';
 import { MAPS, MONSTERS, PATHS } from './campaign-data.mjs';
 import { incomingImpact, MONSTER_ELEMENT, rollImpact } from './pve-attributes.mjs';
 import { duocThuyenDamageFloor } from './duoc-thuyen-combat.mjs';
@@ -127,23 +128,28 @@ const shieldFor = (player, skill) => skill.shield + player.progress.realm * 5;
 const splashRadiusFor = skill => skill.splashRadius ?? SPLASH_RADIUS;
 
 function visibleSkills(player, now, canRecast) {
+  const practice = currentPractice(player);
   const base = Object.fromEntries(Object.keys(SKILLS).map(kind => [kind, skillOf(player, kind)]));
   return Object.fromEntries(Object.entries(martialSkills(player, base, now)).map(([slot, skill]) => {
     const kind = skill.id;
     const recast = !player.pathPreview && canRecast(player, kind, now);
     const pointedRecast = recast && (kind === 'luu_ky_tran' || kind === 'dan_lo_lenh');
+    const damage = skill.damage > 0 ? skillDamage(player, kind, skill) : undefined;
+    const factor = practiceFactor(practice, kind, 1);
     return [slot, {
       ...skill,
       ...(recast ? { recast: true, cost: 0 } : {}),
       ...(pointedRecast ? { aim: 'target' } : {}),
-      hitDamage: skill.damage > 0 ? skillDamage(player, kind, skill) : undefined,
+      hitDamage: damage === undefined || factor === 1 ? damage : Math.round(damage * factor),
+      ...(kind === 'pulse' && practice.minimum ? { groupDamage: Math.round(damage * practice.pulse),
+        groupMinimum: practice.minimum } : {}),
       healing: kind === 'heal'
         ? (skill.aim === 'ally' ? Math.round(healingFor(player, skill) * .56) : healingFor(player, skill)) : undefined,
       shield: skill.shield ? shieldFor(player, skill) : undefined,
       wardDuration: skill.shield
         ? (kind === 'heal' && getMartialConfig(player).manual === 'phan_chan_quyen_kinh' && !player.pathPreview
           ? PHAN_CHAN_WARD_DURATION : skill.wardDuration ?? 3400) : undefined,
-      splashRadius: kind === 'pulse' && skill.damage > 0 ? splashRadiusFor(skill) : skill.splashRadius,
+      splashRadius: kind === 'pulse' && skill.damage > 0 ? splashRadiusFor(skill) * practice.radius : skill.splashRadius,
     }];
   }));
 }
@@ -188,7 +194,7 @@ function resetPosition(player, arrival = mapOf(player).sanctuary) {
   player.tanKhiWard = false;
 }
 
-export function createWorld({ onProgress = () => {}, onEvent, random = Math.random, combatRandom = Math.random, simulation } = {}) {
+export function createWorld({ onProgress = () => {}, onEvent, random = Math.random, combatRandom = Math.random, simulation, playtest } = {}) {
   const salt = onEvent && randomUUID();
   const players = new Map();
   const monsters = new Map();
@@ -439,15 +445,23 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       huntReconnect: saveKey && previousPlayer?.saveKey === saveKey ? previousPlayer.huntReconnect : null,
     };
     if (simulation?.stats) player.simulatedStats = simulation.stats;
+    if (playtest?.practice) player.practiceEnabled = true;
     if (onEvent) {
       const profileId = createHmac('sha256', salt).update(saveKey || player.id).digest('hex');
       player.record = (type, data) => {
         const eventId = randomUUID();
-        const event = { type, eventId, profileId, time: now, config: simulation?.id ?? 'base', realm: progress.realm,
+        const event = { type, eventId, profileId, time: now, config: playtest?.practice ? 'p0b' : simulation?.id ?? 'base', realm: progress.realm,
           level: levelOf(player), ...data };
         if (type.startsWith('item_')) Object.assign(event, { version: 1, quality: null });
+        if (playtest && type === 'item_refined') {
+          event.refinement = data.level;
+          event.level = levelOf(player);
+        }
+        if (playtest && type === 'item_created' && data.templateId === 'ho-mach-dan' &&
+            player.hp > 0 && player.hp < player.maxHp) event.canUse = true;
         if (type === 'trial_attempt') event.attemptId = eventId;
         try { onEvent(event); } catch { /* Diagnostics cannot interrupt an award. */ }
+        if (event.canUse) player.record('pill_available');
         return eventId;
       };
     }
@@ -458,12 +472,16 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     }
     refreshStats(player);
     resetPosition(player);
+    if (player.practiceEnabled && saveKey && previousPlayer?.saveKey === saveKey) {
+      player.battleUntil = previousPlayer.battleUntil;
+    }
     players.set(player.id, player);
     return player;
   }
 
   function connect(player) {
     crowdIndex = undefined;
+    if (playtest && !player.active) player.record?.('connected', { quest: player.progress.quest });
     if (player.huntReconnect?.playerId === player.id) player.huntReconnect = null;
     player.active = true;
     syncStoryEncounter(player);
@@ -476,6 +494,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
 
   function disconnect(player, expiresAt = now + SESSION_GRACE) {
     crowdIndex = undefined;
+    const wasActive = player.active;
     if (player.trial) player.huntReconnect = null;
     // A saved profile restarts at the entrance. Repeated drops there keep the original deadline.
     else if (player.active && !(player.huntReconnect?.expiresAt > now)) {
@@ -497,6 +516,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       player.trial = null;
       resetPosition(player);
     }
+    if (playtest && wasActive) player.record?.('disconnected');
   }
 
   function canReceiveKill(player, monster) {
@@ -590,6 +610,11 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
   function recordMonsterDamage(player, monster, contributor, damage, kind, armored, statusId, directContext, impact) {
     const beforePhase = encounterPhase(monster);
     monster.hp -= damage;
+    if (playtest && directContext?.type === 'hit' && damage > 0) {
+      player.record?.('impact', { skill: kind, species: monster.kind, damage, hpAfter: monster.hp,
+        critical: Boolean(impact?.critical), practice: currentPractice(player).id,
+        weapon: player.progress.equipment.weapon });
+    }
     if (statusId) measure?.({ dot: damage });
     if (directContext) recordDivine(player, directContext, now);
     const phase = encounterPhase(monster);
@@ -825,11 +850,17 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       player.battleUntil = now + 2300;
       if (target) player.facing = target.x < player.x ? -1 : 1;
       const center = target || player;
-      const radius = kind === 'pulse' ? splashRadiusFor(skill) : undefined;
+      const practice = currentPractice(player);
+      const radius = kind === 'pulse' ? splashRadiusFor(skill) * practice.radius : undefined;
       const variant = kind === 'pulse' ? advanced.manualPulse(player, skill, target, now) : null;
-      const victims = variant?.victims ?? (kind === 'pulse'
+      const candidates = variant?.victims ?? (kind === 'pulse'
         ? pulseTargets(player, center, target, radius, skill.splashLimit)
         : [target]);
+      const victims = kind === 'pulse' && practice.minimum
+        ? practiceTargets(candidates, m => monsters.get(m.id) === m && visibleMonster(player, m) &&
+          m.hp > damageFloorFor(player, m, m.crowdUntil > now))
+        : candidates;
+      const factor = (variant?.factor ?? 1) * practiceFactor(practice, kind, victims.length);
       if (kind === 'pulse' && combatPath(player) === 'tran_tu') advanced.formFlags(player, center, now);
       if (!variant) effect(mapId, kind, {
         ...visual, x: center.x, y: center.y, targetId: target?.id, radius,
@@ -840,7 +871,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       applySkillShield(player, skill);
       let count = 0;
       for (const monster of victims) {
-        if (hit(player, monster, kind, skill, { factor: variant?.factor ?? 1, center, primary: kind === 'strike' || kind === 'pulse' })) count++;
+        if (hit(player, monster, kind, skill, { factor, center, primary: kind === 'strike' || kind === 'pulse' })) count++;
       }
       player.energy -= skill.cost;
       if (kind === 'pulse') advanced.bonusForArea(player, count, center, now);
@@ -857,6 +888,8 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     if (!message || !Number.isSafeInteger(message.seq) || message.seq <= player.lastSequence) return;
     player.lastSequence = message.seq;
     crowdIndex = undefined;
+    if (playtest && (message.action || message.skill || message.basicMode || point(message.destination) ||
+        (point(message.direction) && (message.direction.x || message.direction.y)))) player.record?.('activity');
     if (player.deadUntil) return;
     const rooted = advanced.rooted(player, now);
     if (!rooted && point(message.direction)) {
@@ -868,6 +901,10 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     if (!rooted && point(message.destination)) {
       player.destination = bounded(message.destination, mapOf(player));
       player.direction = { x: 0, y: 0 };
+    }
+    if (player.practiceEnabled && message.action === 'choosePractice') {
+      choosePractice(player, message.target, context(player));
+      return;
     }
     if (message.action === 'pickup' && typeof message.target === 'string') {
       const found = groundLoot.take(player, message.target, now);
@@ -888,6 +925,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
   function losePlayerHp(target, damage, audience, data, directSource) {
     const actual = Math.min(target.hp, Math.max(0, damage));
     target.hp -= actual;
+    if (playtest && actual && target.hp > 0 && target.progress.inventory['ho-mach-dan']) target.record?.('pill_available');
     measure?.({ taken: actual });
     if (directSource) advanced.afterHurt(target, actual, directSource, now);
     effect(target.progress.mapId, 'hurt', {
@@ -1466,6 +1504,11 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     const { id, name, theme, width, height, sanctuary, districts, city, settlement, huntMapId, townMapId } = map;
     const skills = visibleSkills(self, now, advanced.canRecast);
     const campaign = includeCampaign ? campaignView(self, skills, now) : undefined;
+    if (campaign && playtest) {
+      campaign.playtest = { swordHint: Boolean(playtest.swordHint) };
+      if (self.practiceEnabled) campaign.practice = practiceView(self, now,
+        skillDamage(self, 'strike', SKILLS.strike), skillDamage(self, 'pulse', SKILLS.pulse), splashRadiusFor(SKILLS.pulse));
+    }
     if (campaign) campaign.markers.push(...groundLoot.viewFor(self, now));
     const region = crowded ? crowdRegion(id) : undefined;
     const visiblePlayers = crowded ? crowdPlayers(self, region) : [...players.values()].filter(p =>

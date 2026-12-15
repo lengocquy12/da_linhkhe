@@ -335,6 +335,7 @@ function skillValues(skill) {
   const values = el('dl', 'profile-item-stats');
   const hit = skill.hitDamage ?? skill.damage;
   if (hit) labelled(values, 'Sát thương dự kiến', number(hit));
+  if (skill.groupDamage) labelled(values, 'Từ ' + skill.groupMinimum + ' mục tiêu', number(skill.groupDamage) + ' mỗi đích');
   if (skill.healing) {
     labelled(values, skill.aim === 'ally' ? 'Lượng hồi khi tự dùng' : 'Lượng hồi phục',
       'Tối đa ' + number(skill.healing) + ' sinh lực');

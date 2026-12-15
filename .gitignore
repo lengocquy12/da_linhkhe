@@ -13,3 +13,4 @@ node_modules/
 /.codex/agents/*
 !/.codex/agents/*.toml
 .linh-khe/
+.linh-khe-playtest/

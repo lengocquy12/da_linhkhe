@@ -105,7 +105,7 @@ const streamIsOpen = stream => stream && !stream.destroyed && !stream.writableEn
 const streamHasBackpressure = stream =>
   stream.writableNeedDrain || stream.writableLength >= STREAM_BACKPRESSURE_BYTES;
 
-export function createServer({ saveDirectory = null, onEvent } = {}) {
+export function createServer({ saveDirectory = null, onEvent, playtest } = {}) {
   let previous = Date.now();
   const saves = createSaves(saveDirectory);
   const sessions = new Map();
@@ -119,7 +119,7 @@ export function createServer({ saveDirectory = null, onEvent } = {}) {
   let storageError = false;
   let saving;
   let broadcastTick = 0;
-  const world = createWorld({ onEvent, onProgress: player => {
+  const world = createWorld({ onEvent, playtest, onProgress: player => {
     saves.changed(player.saveKey);
     const session = sessions.get(byCharacter.get(player.saveKey));
     if (session) session.campaignDirty = true;

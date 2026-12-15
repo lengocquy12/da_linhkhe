@@ -99,6 +99,38 @@ async function fight(directory, saveKey, recipe) {
   assert.deepEqual(totals(campaign()), [24, 37, 58]);
   assert.equal(campaign().xp, 470);
   if (recipe === sword) {
+    // Independent copies from this same save. Each command is followed by 20 x 40 ms.
+    stamps.combos = [];
+    for (const [species, skills, remaining] of [
+      ['wolf', ['basic','strike'], [11,0]],
+      ['wolf', ['strike','strike'], [0,0]],
+      ['wolf', ['basic','basic','basic'], [0,0]],
+      ['spirit', ['basic','strike'], [49,33]],
+      ['spirit', ['strike','strike'], [28,10]],
+    ]) {
+      const result = [];
+      for (const equipped of [false,true]) {
+        const arena = createWorld({ random: () => 1, combatRandom: () => .5 });
+        const hero = arena.addPlayer(progress.name, { progress: JSON.parse(JSON.stringify(progress)) });
+        arena.connect(hero);
+        const send = cmd => arena.input(hero, { seq: hero.lastSequence + 1, ...cmd });
+        if (equipped) send({ action: 'equip', target: sword });
+        const view = () => arena.snapshot(hero);
+        const foe = view().monsters.find(m => m.kind === species && !m.story);
+        assert.equal(foe.hp, species === 'wolf' ? 106 : 144);
+        Object.assign(hero, { x: foe.x, y: foe.y });
+        let clock = Date.now();
+        for (const skill of skills) {
+          send({ skill, target: foe.id });
+          for (let i=0; i<20; i++) arena.step(clock += 40, .04);
+        }
+        const after = view().monsters.find(m => m.id === foe.id);
+        if (!after) assert.equal(hero.progress.kills, progress.kills + 1);
+        result.push(after?.hp ?? 0);
+      }
+      assert.deepEqual(result, remaining);
+      stamps.combos.push({ species, skills, remaining: result });
+    }
     // Replay the story encounter from the same save, without advancing the control.
     stamps.valve = [];
     for (const equipped of [false, true]) {

@@ -56,6 +56,39 @@ body:has(#field[data-in-game]) { overflow: hidden; }
 }
 #first-gear:is(:hover, :focus-visible) { border-color: #fff0b4; background: #245446; }
 #field:has(#journey-panel:not([hidden])) #first-gear { display: none; }
+.early-practice {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  color: #ffedbf;
+  background: linear-gradient(140deg, #193c34, #0c201f 75%);
+  border: 1px solid #b2945e;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.early-practice h3 { margin: 0; font: bold 18px Georgia, serif; text-align: center; }
+.early-practice p { margin: 0; color: #d6dece; }
+.early-practice .practice-status { color: #ffd88c; }
+.practice-line {
+  display: grid;
+  grid-template-columns: minmax(68px, 1.7fr) repeat(4, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  padding: 4px;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.practice-labels { font-size: 11px; color: #e1ceb2; }
+button.practice-line { width: 100%; min-height: 46px; border: 1px solid #657265; border-radius: 4px; background: #102526; }
+button.practice-line:enabled:is(:hover,:focus-visible) { border-color: #ffe19c; background: #294b41; }
+button.practice-line:disabled { opacity: 1; cursor: default; }
+button.practice-line[aria-pressed="true"] { border-color: #f4d28b; background: #235746; }
+.practice-line strong { text-align: left; }
+.practice-line small { display: block; font-size: 10px; font-weight: 400; }
+.practice-line .higher { color: #90f9c7; }
+.practice-line .lower { color: #ffad94; }
 #map-location {
   background: linear-gradient(90deg,#1019262b,#101926e8 20%,#101926e8 80%,#1019262b);
   color: #fff2d2;

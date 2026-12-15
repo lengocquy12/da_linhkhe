@@ -6,6 +6,8 @@ Giữ các mốc của [thiết kế Tu Tiên 2D, mục 16](docs/Tu_Tien_2D_Agen
 
 Các mốc 1–5 dưới đây ghi lịch sử và phạm vi dự án. Giữ nội dung đang chơi được, mục tiêu 260 giờ chủ động solo và kế hoạch kiểm tải 1.000 người. Khả năng khôi phục tài khoản và kiểm soát tương tác xã hội vẫn cần được kiểm trước khi mở Alpha công khai.
 
+**15/12/2026.** Giữ P0a, 05-A, 01-A và số đo đối chứng 02-A ở `f4c58ce`. [Playtest nội bộ và P0b / 02-C](docs/ba/P0B-PLAYTEST.md) đã có bản chạy riêng với hồ sơ tách biệt. Ưu tiên quan sát người mới ở nhóm đối chứng trước khi đánh giá công pháp. Giữ nguyên bản mặc định. Chưa làm 01-B, 02-B hoặc đổi cấu trúc đồ.
+
 ## Các mốc của bản demo và Phàm giới
 
 Mục tiêu của bản demo là cho hai người vào cùng một bãi săn tu tiên 2D, đọc được chuyển động của nhau, phân biệt ba kỹ năng và thấy nhất quán kết quả đánh quái. Hướng hình ảnh là pixel art nhìn từ trên xuống. Linh Khê có bản đồ, nhân vật, quái và kỹ năng riêng. [Tham khảo cách đọc màn hình và tín hiệu chiến đấu của Bát Hoang Lục](https://bathoangluc.online/huong-dan/co-ban.html)

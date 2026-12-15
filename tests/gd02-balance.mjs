@@ -5,6 +5,8 @@ import { createWorld } from '../world.mjs';
 import { levelOf, newProgress } from '../campaign.mjs';
 import { MONSTERS, PATHS, ITEMS } from '../campaign-data.mjs';
 import { variants } from './gd02-config.mjs';
+import { controller } from './gd02-controls.mjs';
+import { readFileSync } from 'node:fs';
 
 const map = 'tram-tinh-mon';
 const targets = [
@@ -14,14 +16,28 @@ const targets = [
   ['group', map, 'dinh-nham-thu'],
 ];
 const farm = process.argv.includes('--farm');
-const runs = farm ? 1 : process.argv.includes('--confirm') ? 100 : 20;
+const option = name => {
+  const flag = '--' + name;
+  const i = process.argv.indexOf(flag);
+  return i < 0 ? process.argv.find(s => s.startsWith(flag + '='))?.slice(flag.length + 1) : process.argv[i+1];
+};
+const runs = Number(option('seeds') ?? (farm ? 1 : process.argv.includes('--confirm') ? 100 : 20));
+if (!Number.isSafeInteger(runs) || runs < 1) throw Error('Expected positive --seeds');
+const policy = option('policy') ?? 'close';
+if (!['close','range','dodge','sustain'].includes(policy)) throw Error('Unknown --policy');
+const replay = process.argv.includes('--replay');
+if (replay && farm) throw Error('Replay uses the group fixture');
+const failures = replay ? readFileSync(new URL('../docs/ba/GD-02A-that-bai.csv', import.meta.url),'utf8')
+  .trim().split(/\r?\n/).slice(1).map(line => line.split(',')) : [];
+const selected = replay || process.argv.includes('--base') ? variants.slice(0,1) : variants;
+const scenarios = farm ? [['farm',map,'normal']] : targets;
 const tick = 65;
 const skills = ['pulse', 'strike', 'basic'];
 const log = data => console.log(JSON.stringify(data));
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
-log({ commit: git('rev-parse', 'HEAD'), dirty: Boolean(git('status', '--porcelain')), runs,
+log({ commit: git('rev-parse', 'HEAD'), dirty: Boolean(git('status', '--porcelain')), runs: replay ? failures.length : runs, policy, replay,
   realm: 1, tier: 1, gear: [], players: 1, tick, skills, targets: farm ? [['farm', map, 'normal']] : targets,
-  control: farm ? 'nearest normal, approach, loot, repeat for ten minutes' : 'stationary at 48, no healing or dodge' });
+  control: farm ? 'nearest normal, approach, loot, repeat for ten minutes' : policy === 'close' ? 'stationary at 48' : 'follow skill ranges' });
 
 const rng = seed => () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 2 ** 32);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -46,7 +62,7 @@ function scene(variant, { path, mapId, seed, mode, kind }) {
   const input = command => world.input(hero, { seq: ++seq, ...command });
   const startHp = hero.hp;
   return {
-    hero, progress, input, stats, startHp,
+    hero, progress, input, stats, startHp, ready: slot => hero.cooldown[slot] <= now,
     view: (includeCampaign = false) => world.snapshot(hero, { includeCampaign }),
     attack(target) {
       for (const skill of skills) if (hero.cooldown[skill] <= now) input({ skill, target });
@@ -56,16 +72,23 @@ function scene(variant, { path, mapId, seed, mode, kind }) {
 }
 
 function fight(variant, spec) {
-  const { hero, view, attack, stats, startHp, step } = scene(variant, spec);
+  const context = scene(variant, spec);
+  const { hero, view, attack, stats, startHp } = context;
+  const control = controller(context, policy);
   const enemies = view().monsters.filter(m => m.kind === spec.kind);
   const expected = spec.mode === 'group' ? 5 : 1;
   if (enemies.length < expected) throw Error('Missing spawn');
   const ids = new Set(enemies.slice(0, expected).map(m => m.id));
-  Object.assign(hero, { x: enemies[0].x - 48, y: enemies[0].y });
+  Object.assign(hero, { x: enemies[0].x - (policy === 'close' ? 48 : control.range), y: enemies[0].y });
   let foe = enemies[0], ms = 0, outcome = 'timeout';
   while (ms + tick <= 35000) {
-    attack(foe.id);
-    step();
+    let phase = 'combatMs';
+    if (policy === 'close') {
+      const beforeCast = Object.values(hero.cooldown).join();
+      attack(foe.id);
+      if (beforeCast !== Object.values(hero.cooldown).join()) stats.attackTicksMs += tick;
+    } else phase = control.act(view(),foe,null,tick);
+    control.advance(phase,tick);
     ms += tick;
     foe = view().monsters.find(m => ids.has(m.id));
     if (hero.deadUntil) { outcome = 'death'; break; }
@@ -75,12 +98,14 @@ function fight(variant, spec) {
       break;
     }
   }
-  return { outcome, ms, approach: 0, startHp, endHp: hero.hp, lost: startHp - hero.hp,
+  return { outcome, ms, approach: control.times.approachMs, ...control.times, startHp, endHp: hero.hp, lost: startHp - hero.hp,
     healed: hero.hp - startHp + stats.taken - stats.tierHp, ...stats };
 }
 
 function hunt(variant, spec) {
-  const { hero, progress, input, view, attack, step, stats, startHp } = scene(variant, spec);
+  const context = scene(variant, spec);
+  const { hero, progress, input, view, attack, stats, startHp } = context;
+  const control = controller(context, policy);
   const coins = progress.coins;
   let target, bag, previous, deaths = 0, approach = 0, firstAttack, pickups = 0, cappedAt, moving = 0;
   const seen = new Set();
@@ -88,29 +113,39 @@ function hunt(variant, spec) {
     const dt = Math.min(tick, 600000 - ms);
     const before = progress.kills;
     const wasDead = Boolean(hero.deadUntil);
+    let phase = wasDead ? 'deadMs' : 'idleMs';
     if (!wasDead) {
-      const candidates = view().monsters.filter(m => MONSTERS[m.kind]?.rank === 'normal' && !m.story);
+      const frame = view();
+      const candidates = frame.monsters.filter(m => MONSTERS[m.kind]?.rank === 'normal' && !m.story);
       target = candidates.find(m => m.id === target?.id) ?? candidates.sort((a,b) => distance(hero,a) - distance(hero,b))[0];
       if (bag && (ms >= bag.until || distance(hero, bag) <= 78)) {
         if (ms < bag.until) {
+          phase = 'lootMs';
           input({ action: 'pickup', target: bag.id });
           if (!view(true).campaign.markers.some(m => m.id === bag.id)) pickups++;
         }
         bag = undefined;
       }
       const goal = bag ?? target;
-      if (goal && distance(hero, goal) > 65) {
+      if (policy !== 'close') {
+        if (phase !== 'lootMs') phase = control.act(frame,target,bag,dt);
+        if (phase === 'combatMs') firstAttack ??= ms;
+      } else if (goal && distance(hero, goal) > 65) {
+        if (phase !== 'lootMs') phase = bag ? 'lootMs' : 'approachMs';
         if (previous !== goal.id || !hero.destination) input({ destination: { x: goal.x, y: goal.y } });
         previous = goal.id;
         moving += dt;
         if (!bag && !seen.has(goal.id)) approach += dt;
       } else if (target && !bag) {
+        if (phase !== 'lootMs') phase = 'combatMs';
         firstAttack ??= ms;
         seen.add(target.id);
+        const beforeCast = Object.values(hero.cooldown).join();
         attack(target.id);
+        if (beforeCast !== Object.values(hero.cooldown).join()) stats.attackTicksMs += dt;
       }
     }
-    step(dt);
+    control.advance(phase,dt);
     if (!wasDead && hero.deadUntil) { deaths++; bag = undefined; target = undefined; }
     if (progress.kills !== before) {
       const loot = view(true).campaign.markers.filter(m => m.kind === 'loot')
@@ -121,7 +156,10 @@ function hunt(variant, spec) {
     if (progress.mapId !== spec.mapId) throw Error('Hunter left the field');
   }
   const materials = Object.entries(progress.inventory).reduce((sum, [id,n]) => sum + (ITEMS[id].kind === 'material' ? n : 0), 0);
-  return { outcome: 'complete', ms: 600000, firstAttack, approach, moving, deaths, kills: progress.kills,
+  if (Object.values(control.times).reduce((n,x) => n+x,0) !== 600000) throw Error('Lost farm time');
+  if (!stats.direct) throw Error('No damage dealt in ten minutes. Check controller navigation.');
+  if (policy !== 'close') { moving = stats.walkingMs; approach = control.times.approachMs; }
+  return { outcome: 'complete', ms: 600000, firstAttack, approach, moving, ...control.times, deaths, kills: progress.kills,
     coins: progress.coins - coins, materials, pickups, xp: progress.xp, cappedAt, startHp, endHp: hero.hp,
     healed: hero.hp - startHp + stats.taken - stats.tierHp - stats.reviveHp, ...stats };
 }
@@ -138,25 +176,28 @@ function summary(rows) {
     [k, rows.filter(r => r.outcome === k).length])), p50: pct(.5), p90: pct(.9), averages };
 }
 
-for (const variant of variants) {
+for (const variant of selected) {
   for (const path of Object.keys(PATHS)) {
     const rows = [];
-    for (const [i, [mode, mapId, kind]] of (farm ? [['farm', map, 'normal']] : targets).entries()) {
+    for (const [i, [mode, mapId, kind]] of scenarios.entries()) {
+      const seeds = failures.filter(row => row[1] === path && row[3] === mode && row[4] === kind).map(row => Number(row[5]));
+      if (replay && !seeds.length) continue;
+      if (option('mode') && mode !== option('mode')) continue;
       const batch = [];
-      for (let j = 0; j < runs; j++) {
+      for (let j = 0; j < (replay ? seeds.length : runs); j++) {
         // First 20 match the legacy seeds, including boss index zero. Preserve them when extending to 100.
         const index = mode === 'boss' ? 0 : i;
-        const ordinal = j < 20 ? index * 20 + j : 200 + index * 80 + (j - 20);
-        const spec = { config: variant.id, path, mapId, mode, kind, seed: Math.imul(ordinal + 17, 2654435761) };
+        const ordinal = j < 20 ? index * 20 + j : j < 100 ? 200 + index * 80 + (j - 20) : 1000 + (j - 100) * 7 + index;
+        const spec = { config: variant.id, policy, path, mapId, mode, kind, seed: replay ? seeds[j] : Math.imul(ordinal + 17, 2654435761) };
         let result;
         try { result = farm ? hunt(variant, spec) : fight(variant, spec); }
         catch (error) { result = { outcome: 'error', reason: error.message }; process.exitCode = 1; }
-        if (farm || result.outcome !== 'win' || process.argv.includes('--raw')) log({ ...spec, ...result });
+        if (farm || replay || result.outcome !== 'win' || process.argv.includes('--raw')) log({ ...spec, ...result });
         batch.push(result);
       }
       if (!farm) log({ config: variant.id, path, mode, kind, ...summary(batch) });
       if (mode === 'single') rows.push(...batch);
     }
-    if (!farm) log({ config: variant.id, path, mode: 'solo', ...summary(rows) });
+    if (rows.length) log({ config: variant.id, path, mode: 'solo', ...summary(rows) });
   }
 }
