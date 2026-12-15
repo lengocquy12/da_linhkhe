@@ -6,7 +6,14 @@ import { createWorld } from '../world.mjs';
 
 const star = 'tram-tinh-mon';
 const starTown = 'thanh-vong-tinh';
-const world = createWorld({ random: () => 1 });
+// Keep combat rolls reproducible independently of loot. Seed 8 causes early Phản Quang.
+const options = new URL(import.meta.url).searchParams;
+const seed = Number(options.get('seed') ?? process.argv.find(s => s.startsWith('--seed='))?.slice(7) ?? 8);
+assert.ok(Number.isSafeInteger(seed) && seed >= 0 && seed <= 0xffffffff);
+const control = process.argv.includes('--control');
+let state = seed;
+const combatRandom = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+const world = createWorld({ random: () => 1, combatRandom });
 let now = Date.now();
 
 function advance(ms) {
@@ -233,14 +240,36 @@ const mirror = () => sword.view().monsters.find(monster => monster.story === 'mi
 const mirrorId = mirror()?.id;
 assert.ok(mirrorId);
 assert.ok(!other.view().monsters.some(monster => monster.id === mirrorId));
-Object.assign(sword.player, { x: mirror().x + 111, y: mirror().y });
-waitFor(() => {
+// At 111 the stationary player can already stand in the gap between the rays.
+// Stay inside the warning until the HP floor has been observed, then dodge deliberately.
+const offset = control ? 111 : 32;
+Object.assign(sword.player, { x: mirror().x + offset, y: mirror().y });
+const start = now, hits = new Map();
+let firstReflection;
+try {
+  waitFor(() => {
+    const view = sword.view();
+    const enemy = view.monsters.find(m => m.id === mirrorId);
+    for (const fx of view.effects) {
+      if (fx.actorId === mirrorId && fx.kind === 'damage') hits.set(fx.id, fx.amount);
+    }
+    if (!firstReflection && enemy?.intent?.name === 'Kính Khôi · Lưỡng Tuyến') {
+      firstReflection = { ms: now - start, hp: enemy.hp,
+        threatened: enemy.intent.zones.some(zone => inEncounterZone(zone, sword.player)) };
+    }
+    if (enemy?.hp === 1) return enemy;
+    sword.send({ skill: 'strike', target: mirrorId });
+    sword.send({ skill: 'pulse', target: mirrorId });
+    sword.send({ skill: 'heal' });
+  }, 15_000);
+} catch (error) {
   const enemy = mirror();
-  if (enemy?.hp === 1) return enemy;
-  sword.send({ skill: 'strike', target: mirrorId });
-  sword.send({ skill: 'pulse', target: mirrorId });
-  sword.send({ skill: 'heal' });
-}, 15_000);
+  console.error(JSON.stringify({ seed, offset, elapsedMs: now - start, firstReflection,
+    hits: hits.size, damage: [...hits.values()], playerHp: sword.player.hp,
+    mirrorHp: enemy?.hp ?? null, mirrorPresent: Boolean(enemy), intent: enemy?.intent?.name ?? null,
+    quest: sword.progress.side.ttm_manual_sword, owned: sword.owned('thu_phong_kiem_pho') }));
+  throw error;
+}
 assert.equal(sword.owned('thu_phong_kiem_pho'), false, 'Damage cannot finish the practice before the dodge');
 const reflection = waitFor(() => {
   const attack = mirror()?.intent;

@@ -4,19 +4,24 @@ import {createRequire} from 'node:module';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {once} from 'node:events';
 import {createServer} from '../server.mjs';
+import { watchGraphics, checkGraphics } from './playtest-graphics.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const args=process.argv.slice(2);
 const before=args.includes('--before');
-const out='.linh-khe/ui03';
+const live=args.includes('--live'), combined=live||args.includes('--combined');
+assert.ok(!live||args.includes('--checks'),'Use --live only for the two-character check');
+const out=combined?'.linh-khe/ui03-p0b1'+(live?'/live':''):'.linh-khe/ui03';
 await mkdir(out,{recursive:true});
 const browser=await chromium.launch({channel:'chrome',headless:true});
 const screens=[[1366,768],[360,740],[390,844]];
 async function run([width,height]) {
   const touch=width<720;
-  const server=createServer({playtest:{practice:true}});
-  server.listen(0,'127.0.0.1');
-  await once(server,'listening');
-  const url='http://127.0.0.1:'+server.address().port;
+  const server=live?null:createServer({playtest:{practice:true,p0b1:combined}});
+  if(server){
+    server.listen(0,'127.0.0.1');
+    await once(server,'listening');
+  }
+  const url='http://127.0.0.1:'+(live?4178:server.address().port);
   const viewport={width,height};
   const record=!before&&args.includes('--video')&&!touch;
   const context=await browser.newContext({viewport,hasTouch:touch,isMobile:touch,deviceScaleFactor:1,
@@ -24,26 +29,41 @@ async function run([width,height]) {
   const page=await context.newPage();
   // Record only effect IDs, without copying addresses, profiles or session keys.
   const listen=()=>{
+    window.heals=[];
+    window.deaths=0;
+    let dead=false;
+    new MutationObserver(()=>{
+      const defeat=document.getElementById('defeat');
+      if(!defeat)return;
+      if(!dead&&!defeat.hidden)window.deaths++;
+      dead=!defeat.hidden;
+    }).observe(document,{subtree:true,attributes:true,attributeFilter:['hidden']});
     window.pulses=[];
     window.EventSource=class extends EventSource {
       constructor(...args){
         super(...args);
         this.addEventListener('message',event=>{
           const data=JSON.parse(event.data);
+          window.heroId=data.self;
+          const choices=data.campaign?.practice?.choices;
+          if(choices)window.echoMs=choices.find(c=>c.id==='tan-van')?.echoMs;
+          for(const fx of data.effects||[])if(fx.kind==='heal'&&fx.actorId===data.self&&!heals.includes(fx.id))heals.push(fx.id);
           for(const fx of data.effects||[])if(fx.kind==='pulse'&&!window.pulses.includes(fx.id))window.pulses.push(fx.id);
         });
       }
     };
   };
-  if(args.includes('--checks'))await page.addInitScript(listen);
+  if(combined||args.includes('--checks'))await page.addInitScript(listen);
+  if(combined)await watchGraphics(page);
   const press=async selector=>touch?page.locator(selector).tap():page.locator(selector).click();
   const shot=async label=>page.screenshot({path:out+'/'+width+'-'+label+'.png'});
   const errors=[];
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
   page.setDefaultTimeout(9000);
   try {
-    await page.goto(url+(args.includes('--checks')?'/?gfx=compare':''));
-    await page.fill('#name','Thanh Vân');
+    await page.goto(url+(combined?'/?gfx=c':args.includes('--checks')?'/?gfx=compare':''));
+    const suffix=live?' '+String(Date.now()).slice(-5):'';
+    await page.fill('#name','Thanh Vân'+suffix);
     await press('#join-form button[type=submit]');
     await page.waitForSelector('#open-journey:visible');
     await page.waitForTimeout(650);
@@ -56,6 +76,7 @@ async function run([width,height]) {
       return;
     }
     const start=Date.now(), steps=[], inputs=[], layout=[];
+    let dodgeHint;
     async function measure(label) {
       const result=await page.evaluate(()=>{
         const box=selector=>document.querySelector(selector)?.getBoundingClientRect();
@@ -112,7 +133,16 @@ async function run([width,height]) {
         await note();
         assert.ok(!inputs.slice(old).some(i=>i.skill||i.action==='interact'),title+' auto');
       }
-      if(kind==='select') {await measure('elite');await shot('elite');}
+      if(kind==='select') {
+        await measure('elite');await shot('elite');
+        if(combined){
+          const hint=page.locator('#quest-hint');
+          console.log('dodge hint',await hint.innerText(),'visible',await hint.isVisible());
+          dodgeHint=await hint.innerText();
+          assert.ok(await hint.isVisible());
+          assert.match(dodgeHint,/Né vệt báo/);
+        }
+      }
       if(title.includes('Thềm cống')){await measure('arrived');await shot('arrived');}
       if(title.includes('Gạt Van'))await shot('valve');
       await press(hud);
@@ -188,19 +218,20 @@ async function run([width,height]) {
       const peer=await context.newPage();
       await peer.addInitScript(listen);
       peer.on('pageerror',e=>errors.push(e.message));
-      await peer.goto(url+'/?gfx=low');
-      await peer.fill('#name','Hạ Lam');
+      await peer.goto(url+(live?'/?gfx=c':'/?gfx=low'));
+      await peer.fill('#name','Hạ Lam'+suffix);
       await peer.click('#join-form button[type=submit]');
       await peer.waitForSelector('#open-journey:visible');
       await peer.click('#settlement-travel');
       await peer.waitForFunction(()=>document.querySelector('#region-name').textContent==='Cốc Lam Vụ');
-      assert.equal(await peer.locator('#gfx-mode').inputValue(),'low');
+      assert.equal(await peer.locator('#gfx-mode').inputValue(),live?'c':'low');
       await page.waitForFunction(()=>document.querySelector('#player-count').textContent.includes('2'));
       if(!touch){
-        for(const mode of ['b','c','base']){
+        for(const mode of combined?['base','b','c']:['b','c','base']){
           await page.keyboard.press('F8');
           await page.waitForTimeout(800);
           console.log('graphics requested',mode,'reported',await page.locator('#gfx-mode').inputValue());
+          assert.equal(await page.locator('#gfx-mode').inputValue(),mode);
           await shot('mode-'+mode);
         }
       }
@@ -215,8 +246,11 @@ async function run([width,height]) {
       await Promise.all(pages.map(p=>p.waitForFunction(()=>window.pulses.length>=2)));
       const casts=await Promise.all(pages.map(p=>p.evaluate(()=>window.pulses)));
       assert.deepEqual(casts[0],casts[1]);
+      const ids=await Promise.all(pages.map(p=>p.evaluate(()=>window.heroId)));
+      assert.ok(ids.every(Boolean)&&ids[0]!==ids[1]);
+      console.log('Two distinct characters',url,live?'B+C / B+C':'including low');
       console.log('shared pulses',casts);
-      console.log(width,'journal, pin, prompt, cancel across maps, two sessions including low passed');
+      console.log(width,'journal, pin, prompt, cancel across maps, two sessions passed');
       assert.deepEqual(errors,[]);
       return;
     }
@@ -303,6 +337,8 @@ async function run([width,height]) {
       if(await page.locator(btn).isEnabled())await press(btn);
       await page.waitForTimeout(slot==='heal'?100:290);
     }
+    const combat=combined?await page.evaluate(dodgeHint=>({deathsBeforeValve:window.deaths,heals:window.heals.length,
+      echoMs:window.echoMs,dodgeHint}),dodgeHint):undefined;
     await step('Gạt Van');
     await wait('Gài nêm',['walk','interact']);
     await page.waitForTimeout(600);
@@ -311,7 +347,12 @@ async function run([width,height]) {
     assert.equal(journalOpens,0);
     assert.equal(inputs.filter(i=>i.action==='interact'&&i.target==='van-tren').length,1);
     assert.equal(inputs.slice(uninterrupted).filter(i=>i.destination && i.ms<inputs.find(i=>i.target==='them-cong').ms).length,1);
-    await writeFile(out+'/'+width+'-journey.json',JSON.stringify({viewport,steps,inputs,journalOpens,layout,completedMs:Date.now()-start},null,2));
+    const paint=combined?await checkGraphics(page):undefined;
+    if(combined){
+      assert.equal(combat.echoMs,390);
+      console.log('combat',JSON.stringify(combat));
+    }
+    await writeFile(out+'/'+width+'-journey.json',JSON.stringify({viewport,steps,inputs,journalOpens,combat,paint,layout,completedMs:Date.now()-start},null,2));
     console.log(width,'completed, no journal, no duplicate interactions, HUD fits');
     assert.deepEqual(errors,[]);
   } catch (e) {
@@ -321,7 +362,7 @@ async function run([width,height]) {
   } finally {
     await context.close();
     if(record)await page.video().saveAs(out+'/ui03.webm');
-    server.close();
+    server?.close();
   }
 }
 try {

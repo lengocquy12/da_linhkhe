@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { createPlaytest } from '../playtest.mjs';
 import { createSaves } from '../saves.mjs';
 import { expandFrame } from '../public/network-frame.mjs';
+import { watchGraphics, checkGraphics } from './playtest-graphics.mjs';
 const { chromium }=createRequire(import.meta.url)('playwright');
 const directory=await mkdtemp(join(tmpdir(),'p0b1-ui-'));
-const out='.linh-khe/p0b1-ui';
+const combined=process.argv.includes('--combined'), pixel=process.argv.includes('--pixel');
+const out=combined?'.linh-khe/ui03-p0b1/'+(pixel?'pixel':'c'):'.linh-khe/p0b1-ui';
 await mkdir(out,{recursive:true});
 const {server,saveDirectory,stream}=createPlaytest({directory,p0b1:true});
 const saves=createSaves(saveDirectory);
@@ -25,6 +27,7 @@ async function enter(channel,practice,mobile) {
   const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1366,height:768},
     hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
   page.setDefaultTimeout(9500);
+  if(combined)await watchGraphics(page);
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
   const saveKey=randomUUID(), name=mobile?'Minh Phong':'Lam Vân';
   const progress=saves.create(saveKey,name);
@@ -38,6 +41,10 @@ async function enter(channel,practice,mobile) {
         super(...args);
         this.addEventListener('message',e=>{
           window.packet=JSON.parse(e.data);
+          // An expensive screenshot can outlast the short server effect window.
+          if (packet.effects.some(f=>f.echo)) window.echoPacket ??= packet;
+          window.wave ??= packet.effects.find(f=>f.kind==='pulse');
+          window.slash ??= packet.effects.find(f=>f.kind==='strike');
           if (!window.signal && packet.effects.some(f=>f.echoMs && f.age<f.echoMs)) {
             requestAnimationFrame(()=>requestAnimationFrame(()=>{
               window.signal ??= document.getElementById('scene').toDataURL();
@@ -60,7 +67,7 @@ async function enter(channel,practice,mobile) {
   const move=async(x,y)=>assert.equal(await page.evaluate(async({x,y,token})=>
     (await fetch('/api/input',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({destination:{x,y}})})).status,{x,y,token}),204);
-  await page.goto(url);
+  await page.goto(url+(combined?'/?gfx=c':''));
   await login();
   await press('#open-path-choice');
   await press('[data-practice="'+practice+'"]');
@@ -72,51 +79,43 @@ async function enter(channel,practice,mobile) {
   await page.reload();await login();
   assert.equal(await page.evaluate(()=>window.packet.campaign.practice.selected),practice);
   console.log(channel,browser.version(),practice,'restored');
-  return {page,id,move,skill:slot=>press('#skill-hud [data-skill="'+slot+'"]'),
-    snap:async()=>expandFrame(await page.evaluate(()=>window.packet))};
+  return {page,id,move,skill:slot=>press('#skill-hud [data-skill="'+slot+'"]')};
 }
 try {
   const a=await enter('chrome','tan-van',false);
   const b=await enter('msedge','tu-phong',true);
   await a.page.waitForFunction(()=>packet.players.length===2);
+  if(combined)await Promise.all([a,b].map(async ({page})=>{
+    await page.waitForFunction(()=>window.paintLog.sluice>0);
+    if(pixel)await page.keyboard.press('F8');
+  }));
   await a.move(936,427);
-  await a.page.waitForFunction(async id=>{
-    const {expandFrame}=await import('/network-frame.mjs');
-    return Math.abs(expandFrame(packet).players.find(p=>p.id===id)?.x-936)<18;
-  },a.id);
-  // Let the pack converge on A. Moving the peer first splits its aggro.
-  await a.page.waitForTimeout(1000);
-  await a.page.waitForFunction(async id=>{
-    const {expandFrame}=await import('/network-frame.mjs');
-    const {players,monsters}=expandFrame(packet);
+  // Wait for a settled pack in one snapshot before the click. Moving B first splits aggro.
+  await a.page.evaluate(async()=>{window.unpack=(await import('/network-frame.mjs')).expandFrame});
+  await a.page.waitForFunction(id=>{
+    const {players,monsters}=window.unpack(packet);
     const self=players.find(p=>p.id===id);
     const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
-    // Require three enemies near the caster so a last-tick change of nearest
-    // enemy does not put the edge of the pack outside the target circle.
-    return monsters.filter(m=>dist(m,self)<48).length>=3;
+    return dist(self,{x:936,y:427})<3 && monsters.filter(m=>dist(m,self)<44&&!m.moving).length>=3;
   },a.id);
   await a.skill('pulse');
   const wave=await Promise.all([a,b].map(async c=>{
-    await c.page.waitForFunction(id=>packet.effects.some(f=>f.kind==='pulse'&&f.actorId===id),a.id);
-    const state=await c.snap();
-    return state.effects.find(f=>f.kind==='pulse'&&f.actorId===a.id);
+    await c.page.waitForFunction(id=>window.wave?.actorId===id,a.id);
+    return c.page.evaluate(()=>window.wave);
   }));
   console.log('pulse',wave.map(w=>[w.id,w.targets.length,w.echoMs]));
   assert.equal(wave[0].id,wave[1].id);
   assert.equal(wave[0].echoMs,390);
   await a.page.waitForFunction(()=>Boolean(window.signal));
   await writeFile(out+'/signal.png',Buffer.from((await a.page.evaluate(()=>window.signal)).split(',')[1],'base64'));
-  const compare=async (predicate,id)=>{
-    const frames=await Promise.all([a,b].map(async c=>{
-      await c.page.waitForFunction(predicate,id);
-      const s=await c.snap();
-      return {hits:s.effects.filter(f=>f.echo).map(e=>[e.id,e.actorId,e.amount]),
-        hp:s.monsters.map(m=>[m.id,m.hp]).sort()};
-    }));
-    assert.deepEqual(frames[0],frames[1]);
-    return frames[0].hits;
-  };
-  const hits=await compare(()=>packet.effects.some(f=>f.echo));
+  const frames=await Promise.all([a,b].map(async c=>{
+    await c.page.waitForFunction(()=>Boolean(window.echoPacket));
+    const s=expandFrame(await c.page.evaluate(()=>window.echoPacket));
+    return {hits:s.effects.filter(f=>f.echo).map(e=>[e.id,e.actorId,e.amount]),
+      hp:s.monsters.map(m=>[m.id,m.hp]).sort()};
+  }));
+  assert.deepEqual(frames[0],frames[1]);
+  const {hits,hp}=frames[0];
   assert.ok(hits.length);
   console.log('shared echo',hits);
   await a.page.waitForTimeout(85);
@@ -125,13 +124,14 @@ try {
   await b.page.waitForTimeout(1650);
   await b.skill('strike');
   const slashes=await Promise.all([a,b].map(async c=>{
-    await c.page.waitForFunction(id=>packet.effects.some(f=>f.actorId===id&&f.kind==='strike'),b.id);
-    return (await c.snap()).effects.find(f=>f.kind==='strike'&&f.actorId===b.id).id;
+    await c.page.waitForFunction(id=>window.slash?.actorId===id,b.id);
+    return c.page.evaluate(()=>window.slash.id);
   }));
   assert.equal(slashes[0],slashes[1]);
   assert.deepEqual(errors,[]);
   console.log('Both browsers saw the same strike',slashes);
-  await writeFile(out+'/shared.json',JSON.stringify({wave:wave.map(w=>[w.id,w.targets.length,w.echoMs]),hits,slashes},null,2));
+  const paint=combined?await Promise.all([a,b].map(c=>checkGraphics(c.page,{pixel,wave:wave[0].id}))):undefined;
+  await writeFile(out+'/shared.json',JSON.stringify({wave:wave.map(w=>[w.id,w.targets.length,w.echoMs]),hits,hp,slashes,paint},null,2));
 }finally{
   await Promise.all(clients.map(b=>b.close()));
   const done=once(stream,'close');

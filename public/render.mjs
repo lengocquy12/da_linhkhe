@@ -1169,6 +1169,10 @@ export function createRenderer(canvas, minimap) {
     const color = fx.color || PATH_COLORS[path] || '#e7c58d';
     const effect = fx.kind === 'heal' ? { ...fx, facing: actor?.facing } : fx;
     drawPixelSkill(ctx, effect, age, LIFE[fx.kind], path, color, lowMotion, drawSprite);
+  }
+
+  // Practice cues belong to the encounter, even when WebGL draws the spell.
+  function drawPracticeCue(fx, age, lowMotion) {
     if (fx.repeatStrike && age < 380) label('Tụ Phong', fx.fromX, fx.fromY + 29, '#ffe195', 16, 800);
     if (fx.echoMs && fx.radius && age < fx.echoMs) {
       // Telegraph the original fixed circle, even if the first enemy moves or dies.
@@ -1272,7 +1276,7 @@ export function createRenderer(canvas, minimap) {
           ctx.restore();
         }
       }
-      if (owned?.has(fx.id) || hasGroundEffect(fx) !== groundLayer) continue;
+      if (hasGroundEffect(fx) !== groundLayer) continue;
       const extension = fx.zones?.some(zone =>
         inView(zone, Math.max(zone.radius || 0, (zone.length || 0) + (zone.width || 0) / 2)));
       const reach = [fx.centers, fx.vertices, fx.starts].some(points => points?.some(point =>
@@ -1282,6 +1286,8 @@ export function createRenderer(canvas, minimap) {
       const age = time - fx.start - lag;
       const life = fx.kind === 'martial' ? fx.duration || 580 : LIFE[fx.kind];
       if (!life || age < 0 || age >= life) continue;
+      if (fx.echoMs || fx.repeatStrike) drawPracticeCue(fx, age, lowMotion);
+      if (owned?.has(fx.id)) continue;
       if (fx.skillId === 'cuu_tieu_giang_loi' && fx.stage === 'windup') {
         const lock = [fx.actorId, fx.pulse, fx.x, fx.y].join(':');
         if (chargedPulses.has(lock)) continue;
