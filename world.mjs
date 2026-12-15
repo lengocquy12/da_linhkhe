@@ -141,6 +141,9 @@ function visibleSkills(player, now, canRecast) {
       ...(recast ? { recast: true, cost: 0 } : {}),
       ...(pointedRecast ? { aim: 'target' } : {}),
       hitDamage: damage === undefined || factor === 1 ? damage : Math.round(damage * factor),
+      ...(kind === 'strike' && practice.repeatStrike ? {
+        repeatDamage: Math.round(damage * practice.repeatStrike), focusMs: practice.focusMs } : {}),
+      ...(kind === 'pulse' && practice.echoMs ? { echoMs: practice.echoMs } : {}),
       ...(kind === 'pulse' && practice.minimum ? { groupDamage: Math.round(damage * practice.pulse),
         groupMinimum: practice.minimum } : {}),
       healing: kind === 'heal'
@@ -242,6 +245,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
   }
 
   function clearCombat(player) {
+    if (player.p0b1) player.practiceFocus = player.practiceEcho = null;
     advanced.clear(player);
     divine.clear(player);
     player.martialWard = null;
@@ -446,11 +450,12 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     };
     if (simulation?.stats) player.simulatedStats = simulation.stats;
     if (playtest?.practice) player.practiceEnabled = true;
+    if (playtest?.practice && playtest.p0b1) player.p0b1 = true;
     if (onEvent) {
       const profileId = createHmac('sha256', salt).update(saveKey || player.id).digest('hex');
       player.record = (type, data) => {
         const eventId = randomUUID();
-        const event = { type, eventId, profileId, time: now, config: playtest?.practice ? 'p0b' : simulation?.id ?? 'base', realm: progress.realm,
+        const event = { type, eventId, profileId, time: now, config: player.p0b1 ? 'p0b1' : playtest?.practice ? 'p0b' : simulation?.id ?? 'base', realm: progress.realm,
           level: levelOf(player), ...data };
         if (type.startsWith('item_')) Object.assign(event, { version: 1, quality: null });
         if (playtest && type === 'item_refined') {
@@ -607,10 +612,10 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     return Math.max(Number(protectedStory || gathering), duocThuyenDamageFloor(monster));
   }
 
-  function recordMonsterDamage(player, monster, contributor, damage, kind, armored, statusId, directContext, impact) {
+  function recordMonsterDamage(player, monster, contributor, damage, kind, armored, statusId, directContext, impact, echo = false) {
     const beforePhase = encounterPhase(monster);
     monster.hp -= damage;
-    if (playtest && directContext?.type === 'hit' && damage > 0) {
+    if (playtest && (directContext?.type === 'hit' || echo) && damage > 0) {
       player.record?.('impact', { skill: kind, species: monster.kind, damage, hpAfter: monster.hp,
         critical: Boolean(impact?.critical), practice: currentPractice(player).id,
         weapon: player.progress.equipment.weapon });
@@ -630,6 +635,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     if (monster.contribution) monster.contribution.set(contributor, (monster.contribution.get(contributor) || 0) + damage);
     effect(monster.mapId, 'damage', {
       x: monster.x, y: monster.y, amount: damage, actorId: monster.id, sourcePlayerId: player.id, skill: kind, armored, statusId,
+      ...(echo ? { echo: true } : {}),
       critical: impact?.critical || undefined, advantage: impact?.advantage || undefined,
     }, monster.owner);
     if (monster.hp === 0) kill(monster);
@@ -648,7 +654,27 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     } else if (result) statusEffect(monster, 'freeze', result === 'freeze' ? 'apply' : 'resist');
   }
 
-  function hit(player, monster, kind, skill, { direct = kind === 'basic' || kind === 'strike', factor = 1, castKey, center, primary = false } = {}) {
+  // A single outstanding pulse per caster (390 ms versus a 4600 ms cooldown).
+  // Consume it before applying damage so a kill, replay or disconnect cannot pay twice.
+  function stepPracticeEcho(player) {
+    const echo = player.practiceEcho;
+    if (now < echo.due) return;
+    player.practiceEcho = null;
+    if (!player.active || player.deadUntil || player.progress.mapId !== echo.mapId ||
+        !currentPractice(player).echoMs || inSanctuary(player)) return;
+    for (const { id, bonus, armored } of echo.hits) {
+      const monster = monsters.get(id);
+      if (!monster || monster.mirage || !visibleMonster(player, monster) ||
+          distance(monster, echo) > echo.radius) continue;
+      const floor = damageFloorFor(player, monster, monster.crowdUntil > now);
+      const damage = Math.min(bonus, monster.hp - floor);
+      if (damage <= 0) continue;
+      recordMonsterDamage(player, monster, characterKey(player), damage, 'pulse', armored,
+        undefined, undefined, undefined, true);
+    }
+  }
+
+  function hit(player, monster, kind, skill, { direct = kind === 'basic' || kind === 'strike', factor = 1, castKey, center, primary = false, echo } = {}) {
     if (monster.mirage) return 0;
     // Only the initial impacts of basic, strike and pulse roll here. Procs, allies and DoTs do not reroll.
     const impact = primary && !player.pathPreview
@@ -685,6 +711,11 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       campaignEncounterCounter(player, monster.mapId, monster.kind, context(player), monster.lastPattern, monster.story);
     }
     if (damage <= 0) return 0;
+    // Freeze the old total before HP/XP changes. No second roll, proc or rounding of a percentage of rounded damage.
+    if (echo && damage < availableHp) {
+      const total = Math.round(baseDamage * echo.factor * (impact?.factor ?? 1) * multiplier);
+      if (total > potential) echo.hits.push({ id: monster.id, bonus: total - potential, armored });
+    }
     if (damage < monster.hp) {
       if (deferred && combatStatuses.applyDamage(monster, dotKind, player, contributor, deferred, now)) {
         statusEffect(monster, dotKind, 'apply');
@@ -699,6 +730,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
 
   function queueBasic(player, skill, target) {
     if (player.cooldown.basic > now || player.pendingBasic || advanced.rooted(player, now)) return;
+    if (player.p0b1 && player.practiceFocus?.id !== target.id) player.practiceFocus = null;
     player.cooldown.basic = now + skill.cooldown;
     player.battleUntil = now + 2300;
     player.facing = target.x < player.x ? -1 : 1;
@@ -860,10 +892,17 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
         ? practiceTargets(candidates, m => monsters.get(m.id) === m && visibleMonster(player, m) &&
           m.hp > damageFloorFor(player, m, m.crowdUntil > now))
         : candidates;
-      const factor = (variant?.factor ?? 1) * practiceFactor(practice, kind, victims.length);
+      if (player.p0b1 && player.practiceFocus?.id !== target?.id) player.practiceFocus = null;
+      const repeat = practice.repeatStrike && kind === 'strike' && player.practiceFocus?.until > now;
+      const factor = (variant?.factor ?? 1) * practiceFactor(practice, kind, victims.length, repeat);
+      const echo = practice.echoMs && kind === 'pulse' && victims.length >= practice.minimum
+        ? { mapId, x: center.x, y: center.y, radius, due: now + practice.echoMs, factor: practice.pulse, hits: [] }
+        : undefined;
       if (kind === 'pulse' && combatPath(player) === 'tran_tu') advanced.formFlags(player, center, now);
       if (!variant) effect(mapId, kind, {
         ...visual, x: center.x, y: center.y, targetId: target?.id, radius,
+        ...(echo ? { echoMs: practice.echoMs } : {}),
+        ...(repeat ? { repeatStrike: true } : {}),
         splashStyle: kind === 'pulse' ? (skill.selfCentered ? 'self' : 'target') : undefined,
         ward: Boolean(skill.shield),
         targets: kind === 'pulse' ? victims.map(monster => ({ id: monster.id, x: monster.x, y: monster.y })) : undefined,
@@ -871,7 +910,11 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       applySkillShield(player, skill);
       let count = 0;
       for (const monster of victims) {
-        if (hit(player, monster, kind, skill, { factor, center, primary: kind === 'strike' || kind === 'pulse' })) count++;
+        if (hit(player, monster, kind, skill, { factor, center, echo, primary: kind === 'strike' || kind === 'pulse' })) count++;
+      }
+      if (echo?.hits.length) player.practiceEcho = echo;
+      if (practice.repeatStrike && kind === 'strike') {
+        player.practiceFocus = count && target.hp > 0 ? { id: target.id, until: now + practice.focusMs } : null;
       }
       player.energy -= skill.cost;
       if (kind === 'pulse') advanced.bonusForArea(player, count, center, now);
@@ -1247,6 +1290,7 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       else actMonster(monster, nearby.get(monster.mapId) || [], seconds);
     }
     for (const player of players.values()) {
+      if (player.practiceEcho) stepPracticeEcho(player);
       if (player.active && !player.deadUntil && player.martialCombat?.zone) advanced.stepZone(player, now);
       if (player.active && !player.deadUntil && player.martialCombat?.awake) advanced.stepAwakeZones(player, now);
       if (player.active && !player.deadUntil && player.martialCombat?.late) advanced.stepLateZones(player, now);

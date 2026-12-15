@@ -1418,9 +1418,20 @@ function practicePanel(practice) {
     row.addEventListener('click', () => sendAction('choosePractice', choice.id));
     panel.append(row);
   }
-  panel.append(create('p', 'practice-status', practice.reason ?? 'Đổi miễn phí ngoài giao tranh và ngoài ải.'),
-    create('p', '', 'Sát thương dự kiến trên mỗi mục tiêu. Tán Vân tăng sức Tụ Khí Chưởng khi trúng ít nhất 3 đích.'),
-    create('p', '', 'Giữ nguyên linh lực và hồi chiêu. Công pháp hết hiệu lực khi lên Trúc Cơ.'));
+  panel.append(create('p', 'practice-status', practice.reason ?? 'Đổi miễn phí ngoài giao tranh và ngoài ải.'));
+  const wind = practice.choices.find(c => c.repeatDamage);
+  const cloud = practice.choices.find(c => c.echoMs);
+  if (wind && cloud) {
+    panel.append(
+      create('p', '', 'Tụ Phong · Lạc Diệp ' + wind.strike + ' → ' + wind.repeatDamage +
+        ' nếu tiếp tục đánh cùng địch trong ' + wind.focusMs / 1000 + ' giây. Chưởng yếu hơn từ ' + wind.minimum + ' đích.'),
+      create('p', '', 'Tán Vân · Trúng từ ' + cloud.minimum + ' đích, Chưởng gây ' + cloud.pulse + ' ngay và thêm ' +
+        (cloud.group - cloud.pulse) + ' sau ' + cloud.echoMs + ' ms nếu địch còn trong vòng xanh.'),
+      create('p', '', 'Dự kiến mỗi đích trước giáp và bạo kích. Cột “Từ 3 đích” là tổng hai nhịp của Tán Vân.'));
+  } else {
+    panel.append(create('p', '', 'Sát thương dự kiến trên mỗi mục tiêu. Tán Vân tăng sức Tụ Khí Chưởng khi trúng ít nhất 3 đích.'));
+  }
+  panel.append(create('p', '', 'Giữ nguyên linh lực và hồi chiêu. Công pháp hết hiệu lực khi lên Trúc Cơ.'));
   return panel;
 }
 

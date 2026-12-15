@@ -2,7 +2,8 @@ import { createWorld } from '../world.mjs';
 import { newProgress } from '../campaign.mjs';
 import assert from 'node:assert/strict';
 
-const world = createWorld();
+// This assertion checks the position of a landed bite. A random evade has no hurt event.
+const world = createWorld({ combatRandom: () => .5 });
 const first = world.addPlayer('Mộc An');
 const second = world.addPlayer('Vân Chi');
 world.connect(first);
