@@ -4,7 +4,8 @@ import { endgameLedger } from './final-realms-scene.mjs';
 import { mountBestiary } from './bestiary.mjs';
 import { paintSkillIcon } from './skill-art.mjs';
 import { expandFrame, PACKED_ACTORS } from './network-frame.mjs';
-import { breakthroughGuide, fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget, questPlan, sameAction, routeCheck, stepKey } from './quest-guide.mjs';
+import { ascension, fieldObjective, firstTrialGuide, routeObjective, trialBand,
+  breakthroughGuide, fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget, questPlan, sameAction, routeCheck, stepKey } from './quest-guide.mjs';
 import { createLinhLoPanel } from './linh-lo-panel.mjs';
 import { createHudChat } from './hud-chat.mjs';
 import { createFieldHud } from './field-hud.mjs';
@@ -104,7 +105,13 @@ let closeMarker;
 let lastRoster = '';
 let lastFeed = '';
 let lastFieldEvent = 0;
-let fieldFeedbackTimer;
+let fieldFeedbackTimer, ascensionTimer;
+const victory = byId('ascension');
+const reminders = byId('craft-reminder');
+reminders.addEventListener('click', () => {
+  reminders.setAttribute('aria-expanded', String(reminders.getAttribute('aria-expanded') !== 'true'));
+  syncQuestObjective(state, localPlayer(), state.monsters.find(m => m.id === selected));
+});
 const gearOffer = byId('first-gear');
 const viewedGear = new Set();
 let gearStatus;
@@ -112,7 +119,7 @@ let gearRequest;
 let gearTimer;
 let activePanel = 'journal';
 let teleportOrigin;
-let pendingPath;
+let pendingPath, viewedPath;
 let panelSignature = '';
 let dialogueSignature = '';
 let lastDismissedDialogue = '';
@@ -168,11 +175,19 @@ const profileView = createProfilePanels({
 }, {
   paintPortrait: renderer.paintPortrait?.bind(renderer),
   canOpenJournal: () => !field.classList.contains('quest-danger'),
-  guideBreakthrough() {
+  trialAction() {
+    const q = firstTrialGuide(state.campaign);
+    if (!q) return;
+    const plan = currentPlan(q);
+    return { plan, label: plan.label, status: plan.title, details: plan.hint,
+      target: plan.kind === 'paths' ? 'paths' : 'field' };
+  },
+  guideBreakthrough(plan) {
     if (!streamReady || !state) return;
     const { campaign } = state;
     const guide = breakthroughGuide(campaign);
     profileDialog.close();
+    if (plan) return actOnQuest(plan);
     if (guide?.target === 'paths') return setPanel('paths', true);
     if (guide?.target === 'field') return closeJourney(true);
     if (guide?.target === 'marker') {
@@ -440,7 +455,7 @@ gearOffer.addEventListener('click', () => {
   if (!item) return;
   viewedGear.add(item.id);
   gearOffer.hidden = true;
-  profileView.openSlot(item.slot, item.id);
+  profileView.openSlot(item.slot ?? item.kind, item.id);
 });
 
 function trialMarker(scene) {
@@ -479,6 +494,9 @@ function guideToMarker(marker, action) {
   const inRange = walkThrough ? distance(self, marker) <= marker.walkRadius : withinMarkerReach(self, marker);
   action ??= actionForMarker(marker);
   if (marker.kind !== 'station' || !inRange) closeJourney(true);
+  // A click on a distant shrine may guide the player but cannot opt into the trial.
+  const gate = action === 'startTrial' && firstTrialGuide(state.campaign);
+  if (gate) return actOnQuest(currentPlan(gate));
   if (inRange) {
     performInteraction(marker, action);
     return;
@@ -545,9 +563,9 @@ function refreshFieldControls(scene, self) {
   let shortest = Infinity;
   closeMarker = undefined;
   if (!self.reviveIn && !pendingRoute && !queuedFieldTravel) {
-    const tracked = pinnedQuest(scene.campaign.quests, pinnedQuestId);
+    const tracked = fieldObjective(scene.campaign, pinnedQuestId);
     const plan = tracked && currentPlan(tracked);
-    const preferredId = plan && ['interact','choices','craft'].includes(plan.kind) ? plan.point?.id : preferredFieldMarker;
+    const preferredId = plan && ['interact','choices','craft','enter'].includes(plan.kind) ? plan.point?.id : preferredFieldMarker;
     const preferred = markers.find(marker =>
       marker.id === preferredId && !marker.nonInteractive && !isWalkGate(marker));
     if (preferred && withinMarkerReach(self, preferred)) closeMarker = preferred;
@@ -580,12 +598,18 @@ function refreshFieldControls(scene, self) {
   const trial = scene.campaign?.trial;
   const band = byId('trial-band');
   band.hidden = trial?.status !== 'active';
+  const water = trialBand(scene.campaign);
+  field.classList.toggle('water-trial', Boolean(water));
   if (!band.hidden) {
-    byId('trial-name').textContent = [trial.name, 'Đợt ' + trial.round + '/' + trial.rounds, trial.rhythm].filter(Boolean).join(' · ');
-    byId('trial-timer').textContent = Number.isFinite(trial.remainingMs)
-      ? Math.ceil(trial.remainingMs / 1000) + ' giây' : '';
+    byId('trial-name').textContent = water?.title ??
+      [trial.name, 'Đợt ' + trial.round + '/' + trial.rounds, trial.rhythm].filter(Boolean).join(' · ');
+    byId('trial-timer').textContent = water?.timer ?? (Number.isFinite(trial.remainingMs)
+      ? Math.ceil(trial.remainingMs / 1000) + ' giây' : '');
+    const warning = byId('trial-warning');
+    warning.hidden = !water?.warning;
+    if (warning.textContent !== (water?.warning || '')) warning.textContent = water?.warning || '';
     const hint = byId('trial-hint');
-    const instruction = trial.hint;
+    const instruction = water?.hint ?? trial.hint;
     hint.hidden = !instruction;
     if (instruction && hint.textContent !== instruction) hint.textContent = instruction;
   }
@@ -694,6 +718,7 @@ function syncHud(scene) {
   const self = localPlayer(scene);
   if (!self) return;
   const campaign = scene.campaign;
+  field.classList.toggle('p0c', Boolean(campaign?.p0c));
   characterHud.hidden = !campaign;
   skillHud.hidden = !campaign;
   if (characterName.textContent !== self.name) characterName.textContent = self.name;
@@ -819,7 +844,7 @@ function syncHud(scene) {
     linhLo.observe(scene);
     if (teleportOrigin && !canUseTeleportOrigin(scene, self)) closeJourney(true);
     refreshFieldControls(scene, self);
-    syncDialogue(campaign.dialogue);
+    syncDialogue(trialBand(campaign) ? null : campaign.dialogue);
     syncQuestObjective(scene, self, target);
     renderPanel();
     renderProfile(scene);
@@ -859,6 +884,7 @@ function setPanel(panel, focusTab = false) {
       focus.focus({ preventScroll: true });
     }
   }
+  if (state.campaign.p0c && panel === 'paths') hideAscension();
   if (panel === 'journal' && focusTab) byId('close-journey').focus({ preventScroll: true });
   byId('panel-teleport').hidden = !teleport;
   if (teleport) {
@@ -872,7 +898,7 @@ function setPanel(panel, focusTab = false) {
 function closeJourney(focusCanvas = false) {
   if (journeyPanel.hidden) return;
   journeyPanel.hidden = true;
-  pendingPath = undefined;
+  pendingPath = viewedPath = undefined;
   teleportOrigin = undefined;
   showTeleportFeedback();
   for (const opener of journeyOpeners) opener.setAttribute('aria-expanded', 'false');
@@ -929,7 +955,22 @@ function openProfile(tab, focusTab = false) {
   if (focusTab) profileTabs.find(button => button.dataset.profileTab === tab)?.focus({ preventScroll: true });
 }
 
+function hideAscension() {
+  clearTimeout(ascensionTimer);
+  victory.hidden = true;
+}
+
+function celebrate(campaign) {
+  victory.querySelector('strong').textContent = campaign.realmName + ' · Tầng ' + campaign.level;
+  victory.querySelector('span').textContent = 'Đã mở ' + campaign.paths.length + ' môn phái';
+  victory.hidden = false;
+  ascensionTimer = setTimeout(hideAscension, 3600);
+}
+
 function resetPanels() {
+  hideAscension();
+  reminders.setAttribute('aria-expanded', 'false');
+  field.classList.remove('p0c', 'water-trial');
   clearTimeout(gearTimer);
   gearStatus = gearRequest = undefined;
   viewedGear.clear();
@@ -1125,9 +1166,11 @@ function syncQuestObjective(scene, self, selectedEnemy) {
   questCardBox.hidden = Boolean(self.reviveIn || campaign.trial?.status === 'active');
   const offer = !danger && firstGearOffer(campaign);
   gearOffer.hidden = !offer || viewedGear.has(offer.id) || Boolean(gearStatus?.pending);
-  if (!gearOffer.hidden && gearOffer.dataset.item !== offer.id) {
+  if (!gearOffer.hidden) {
     gearOffer.dataset.item = offer.id;
-    gearOffer.textContent = 'So sánh ' + offer.name + ' ›';
+    const text = offer.heal ? (self.hp >= self.maxHp ? 'Đã đầy sinh lực · Giữ đan để dùng sau'
+      : offer.name + ' · Hồi ' + Math.min(offer.heal, self.maxHp - self.hp) + ' HP ›') : 'So sánh ' + offer.name + ' ›';
+    if (gearOffer.textContent !== text) gearOffer.textContent = text;
   }
   if (!danger && !offer && campaign.playtest?.swordHint && campaign.realm === 0 &&
       campaign.equipment.weapon?.id === 'phan-luu-doan-kiem' && scene.map.id === 'coc-lam-vu' &&
@@ -1138,9 +1181,31 @@ function syncQuestObjective(scene, self, selectedEnemy) {
       gearOffer.textContent = 'Thử kiếm trên Lang Sương ›';
     }
   }
-  const quest = pinnedQuest(campaign.quests, pinnedQuestId);
+  const quest = fieldObjective(campaign, pinnedQuestId);
   const plan = quest && currentPlan(quest);
   hudPlan = plan;
+  const guideQuest = firstTrialGuide(campaign);
+  const guiding = guideQuest && quest?.id === guideQuest.id;
+  // Keep both secondary actions accessible without stacking over the objective and dialogue.
+  const folded = campaign.p0c && campaign.realm === 0 && !danger && !gearOffer.hidden && campaign.practice?.choices;
+  reminders.hidden = !folded;
+  if (folded) {
+    const open = reminders.getAttribute('aria-expanded') === 'true';
+    const text = open ? 'Thu gọn' : offer?.heal && self.hp >= self.maxHp
+      ? 'Đã đầy sinh lực · Giữ đan để dùng sau ▾' : (offer?.heal ? 'Đan' : 'Trang bị') + ' · Công pháp  ▾';
+    if (reminders.textContent !== text) reminders.textContent = text;
+    pathChoiceButton.hidden = gearOffer.hidden = !open;
+  } else if (campaign.p0c) {
+    pathChoiceButton.hidden = Boolean(guideQuest || danger || (!campaign.pathAvailable && !campaign.practice?.choices));
+  }
+  const walking = pendingRoute?.quest ?? queuedFieldTravel?.quest;
+  if (guideQuest && !guiding && walking?.id === guideQuest.id) {
+    // A side pin must survive navigation started in Đường tu. Keep a separate Stop in this case.
+    byId('walking-status').textContent = currentPlan(guideQuest).title;
+    byId('field-interact').hidden = byId('walking-guide').hidden = false;
+  }
+  questCardBox.classList.toggle('breakthrough', Boolean(guiding));
+  questCardBox.classList.toggle('retry', Boolean(guiding && quest.failed));
   const guide = pinnedQuestId !== null && breakthroughGuide(campaign);
   const title = plan?.title || (campaign.finished ? 'Ký lục Phàm giới' :
     guide ? guide.status : pinnedQuestId === null ? 'Chưa ghim nhiệm vụ' : campaign.endgame?.objective || 'Nhiệm vụ');
@@ -1150,14 +1215,16 @@ function syncQuestObjective(scene, self, selectedEnemy) {
   const update = (id, value) => {
     if (byId(id).textContent !== value) byId(id).textContent = value;
   };
-  update('quest-step', branch + step);
+  update('quest-step', !guiding ? branch + step : quest.type === 'path' ? 'Đường tu' :
+    quest.failed ? 'Thử Mạch · Trúng 2 đợt nước' : 'Đột phá · Luyện Khí → Trúc Cơ');
   update('quest-objective', title);
-  update('quest-hint', plan?.hint || guide?.label || 'Mở nhật ký');
+  update('quest-hint', guiding && quest.failed && kind !== 'enter' ? 'Ra khỏi cả hai vòng' :
+    plan?.hint || guide?.label || 'Mở nhật ký');
   update('quest-cta', plan?.label || 'Chi tiết');
   questLauncher.dataset.kind = kind;
   questLauncher.title = title;
   questLauncher.disabled = !canNavigate() || kind === 'wait' || (danger && ['details','craft','choices'].includes(kind));
-  const arrival = ['select','choices','interact','craft'].includes(kind) && plan?.point ? plan.key + kind + plan.point.id : '';
+  const arrival = ['select','choices','interact','craft','enter'].includes(kind) && plan?.point ? plan.key + kind + plan.point.id : '';
   if (arrival !== lastArrival) {
     lastArrival = arrival;
     if (arrival && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1166,7 +1233,7 @@ function syncQuestObjective(scene, self, selectedEnemy) {
   }
   renderer.guideQuest(questCardBox.hidden ? undefined : plan?.point);
   // Keep the physical E binding, with only one visible action for the same marker.
-  if (closeMarker && closeMarker.id === plan?.point?.id && ['interact','choices','craft'].includes(kind)) {
+  if (closeMarker && closeMarker.id === plan?.point?.id && ['interact','choices','craft','enter'].includes(kind)) {
     byId('interact').hidden = byId('field-interact').hidden = true;
   }
 }
@@ -1187,7 +1254,7 @@ function pinQuest(id) {
 
 function actOnQuest(displayed, markerId) {
   if (!canNavigate()) return;
-  const q = state.campaign.quests.find(q => q.id === displayed?.id);
+  const q = routeObjective(state.campaign, displayed?.id);
   const plan = q && currentPlan(q, markerId);
   if (!sameAction(displayed, plan)) return;
   const { point, kind } = plan;
@@ -1200,6 +1267,15 @@ function actOnQuest(displayed, markerId) {
   if (kind === 'wait' || performance.now() < nextQuestClick) return;
   if (field.classList.contains('quest-danger') && ['details','choices','craft'].includes(kind)) return;
   nextQuestClick = performance.now() + 350;
+  if (kind === 'paths') return setPanel('paths', true);
+  if (kind === 'enter') {
+    if (state.campaign.breakthrough.status !== 'ready' || trialMarker(state) !== point ||
+        !withinMarkerReach(localPlayer(), point)) return;
+    closeJourney(true);
+    clearRoute();
+    clearTarget();
+    return sendAction('startTrial', point.id);
+  }
   if (kind === 'details') return setPanel('journal', true);
   if (kind === 'choices') {
     closeJourney(true);
@@ -1228,7 +1304,7 @@ function actOnQuest(displayed, markerId) {
     renderer.select(selected);
     return;
   }
-  if (pinnedQuest(state.campaign.quests, pinnedQuestId)?.id !== q.id) pinQuest(q.id);
+  if (q.id !== firstTrialGuide(state.campaign)?.id && fieldObjective(state.campaign, pinnedQuestId)?.id !== q.id) pinQuest(q.id);
   const route = { key: plan.key, id: q.id, name: point?.name ?? q.title };
   if (kind === 'travel') {
     if (isRegionOpen(plan.region)) travelToRegion(plan.region, { quest: route });
@@ -1239,7 +1315,7 @@ function actOnQuest(displayed, markerId) {
 }
 
 function useFieldAction() {
-  if (hudPlan && ['interact','craft','choices'].includes(hudPlan.kind)) return actOnQuest(hudPlan);
+  if (hudPlan && ['interact','craft','choices','enter'].includes(hudPlan.kind)) return actOnQuest(hudPlan);
   if (closeMarker && canNavigate()) guideToMarker(closeMarker);
 }
 
@@ -1253,7 +1329,7 @@ function refreshQuestWalk(scene, self) {
     route.last = { x: self.x, y: self.y };
   } else if (status === 'continue') {
     queuedFieldTravel = undefined;
-    const quest = scene.campaign.quests.find(q => q.id === route.id);
+    const quest = routeObjective(scene.campaign, route.id);
     const next = currentPlan(quest);
     if (next.kind === 'walk') guideToQuestPoint(next.point, { id: quest.id, name: next.point.name, key: next.key });
     else if (next.kind === 'details') showFieldFeedback('Chưa thấy mục tiêu ở vùng này. Xem Chi tiết.');
@@ -1380,6 +1456,18 @@ function questCard(quest, scene, isPinned, openDetails) {
   return card;
 }
 
+function trialRow(campaign) {
+  const quest = firstTrialGuide(campaign);
+  const gate = campaign.breakthrough;
+  const source = gate.source;
+  const message = gate.status === 'xp' && source ?
+    source.mapName + ' · ' + source.name + ' · ' + source.xp + ' tu vi mỗi lần · Cần hạ ' + source.count :
+    gate.status === 'path' ? 'Công pháp Luyện Khí đã kết thúc.' :
+    quest.failed ? 'Trúng 2 đợt nước. Hãy ra khỏi cả hai vòng.' :
+    gate.mapName + ' · ' + gate.pointName + ' · Vào ải được hồi đầy sinh lực và linh lực.';
+  return detailRow('Đột phá · Luyện Khí → Trúc Cơ', currentPlan(quest).title, message, questAction(quest));
+}
+
 function journalRows(scene) {
   const campaign = scene.campaign;
   const gate = campaign.breakthrough;
@@ -1411,6 +1499,8 @@ function journalRows(scene) {
     }
     ending.append(route);
     rows.push(ending);
+  } else if (firstTrialGuide(campaign)) {
+    rows.push(trialRow(campaign));
   } else if (gate?.status === 'path') {
     rows.push(detailRow('Đột phá', guide.label, guide.details, actionButton(guide.label, () => setPanel('paths', true))));
   } else if (gate?.status === 'xp' && gate.source) {
@@ -1577,9 +1667,20 @@ function practicePanel(practice) {
 
 function pathsRows(campaign) {
   const rows = [];
-  if (campaign.practice) rows.push(practicePanel(campaign.practice));
+  if (campaign.p0c && campaign.realm === 0) {
+    const gate = campaign.breakthrough;
+    if (firstTrialGuide(campaign)) rows.push(trialRow(campaign));
+    else if (gate.status === 'quest') {
+      const main = pinnedQuest(campaign.quests);
+      rows.push(detailRow('Đột phá · Luyện Khí → Trúc Cơ', gate.questTitle,
+        breakthroughGuide(campaign).details, main && questAction(main)));
+    }
+  }
+  const choosing = campaign.p0c && campaign.realm === 1 && campaign.pathAvailable;
+  if (campaign.practice && !choosing) rows.push(practicePanel(campaign.practice));
   const introduction = campaign.pathLocked
     ? 'Đường tu đã được xác lập.'
+    : choosing ? 'Chọn môn phái · Xem chiêu trước khi xác nhận'
     : campaign.pathAvailable ? 'Chọn một đường tu để học bộ chiêu riêng và theo đến cuối Phàm giới.'
       : 'Luyện Khí dùng bộ chiêu Nhập Môn. Đạt Trúc Cơ để chọn một đường tu chính.';
   rows.push(create('p', 'path-guide', introduction));
@@ -1594,7 +1695,35 @@ function pathsRows(campaign) {
   } else if (campaign.pathAvailable && state.map.id !== campaign.practiceMapId && isRegionOpen(campaign.practiceMapId)) {
     rows.push(buildTravelAction(campaign.practiceMapId, 'Đến Bia Thử Phái ở Thành Vọng Tinh', { markerId: 'bia-thu-phai' }));
   }
+  if (choosing) {
+    const options = create('div', 'school-options');
+    options.setAttribute('role', 'group');
+    options.setAttribute('aria-label', 'Xem đặc trưng môn phái');
+    const current = viewedPath ?? campaign.pathPreview?.id ?? campaign.paths[0].id;
+    for (const path of campaign.paths) {
+      const view = actionButton(path.name, () => {
+        pendingPath = undefined;
+        viewedPath = path.id;
+        renderPanel();
+        byId('panel-paths').querySelector('[data-school="' + path.id + '"]')?.focus({ preventScroll: true });
+      });
+      view.dataset.school = path.id;
+      view.setAttribute('aria-pressed', String(current === path.id));
+      options.append(view);
+    }
+    // Put optional training and the retired practice below the actual choice.
+    const extras = rows.splice(1);
+    rows.push(options);
+    if (campaign.practice) extras.push(practicePanel(campaign.practice));
+    return [...rows, ...pathCards(campaign, nearbyTrial, current), ...extras];
+  }
+  return [...rows, ...pathCards(campaign, nearbyTrial)];
+}
+
+function pathCards(campaign, nearbyTrial, current) {
+  const rows = [];
   for (const path of campaign.paths) {
+    if (current && current !== path.id) continue;
     const active = path.selected || path.id === campaign.path;
     const canChoose = campaign.pathAvailable && path.available !== false;
     const confirm = canChoose && pendingPath === path.id;
@@ -1741,11 +1870,15 @@ function renderPanel() {
     }
     return;
   }
+  const guide = firstTrialGuide(campaign);
+  const trialStep = guide && currentPlan(guide).kind;
+  const mainQuest = campaign.p0c && campaign.realm === 0 && pinnedQuest(campaign.quests);
+  const mainPlan = mainQuest && currentPlan(mainQuest);
   const signature = {
     journal: () => [map.id, campaign.quests, campaign.completedQuests, campaign.finished, campaign.epilogue, campaign.endgame?.ending, campaign.trial?.status,
       campaign.endgame?.cycle?.key, Math.ceil((campaign.endgame?.cycle?.remainingMs ?? 0) / 1000),
       campaign.trial?.mapId, campaign.trial?.pointId, campaign.markers.map(marker => marker.id),
-      campaign.trialLocked, campaign.breakthrough, state.monsters.map(monster => monster.id), campaign.regions.map(region => region.open),
+      campaign.trialLocked, campaign.breakthrough, trialStep, state.monsters.map(monster => monster.id), campaign.regions.map(region => region.open),
       pinnedQuestId === null ? false : pinnedQuestId, byId('dialogue').hidden ? null : campaign.dialogue,
       campaign.quests.map(q => currentPlan(q).kind),
       campaign.quests.filter(quest => quest.choices?.length)
@@ -1753,9 +1886,11 @@ function renderPanel() {
       withinMarkerReach(self, trialMarker(state))],
     workshop: () => [map.id, campaign.realm, campaign.recipes, campaign.canRefine, campaign.inventory, campaign.coins,
       campaign.markers.filter(marker => marker.kind === 'station').map(marker => distance(self, marker) <= fieldRange)],
-    paths: () => [map.id, campaign.practice, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
+    paths: () => [map.id, trialStep, mainPlan && [mainPlan.key, mainPlan.kind, mainPlan.point?.id],
+      campaign.p0c && campaign.realm === 0 && campaign.breakthrough,
+      campaign.practice, campaign.paths, campaign.path, campaign.pathLocked, campaign.pathAvailable, campaign.pathPreview,
       campaign.practiceMapId, isRegionOpen(campaign.practiceMapId),
-      campaign.markers.some(marker => marker.id === 'bia-thu-phai' && distance(self, marker) <= fieldRange), pendingPath],
+      campaign.markers.some(marker => marker.id === 'bia-thu-phai' && distance(self, marker) <= fieldRange), pendingPath, viewedPath],
     world: () => [map.id, map.districts, campaign.regions],
     teleport: () => [map.id, campaign.regions],
   };
@@ -1844,14 +1979,20 @@ function connect(joined) {
       renderer.markGround(undefined);
     }
     const justOpenedPath = state?.campaign?.realm === 0 && incoming.campaign?.pathAvailable;
-    if (incoming.campaign?.pathLocked) pendingPath = undefined;
+    const won = ascension(state?.campaign, incoming.campaign);
+    if (incoming.campaign?.p0c && state?.campaign?.pathAvailable && incoming.campaign.pathLocked) {
+      hideAscension();
+      closeJourney(true);
+    }
+    if (incoming.campaign?.pathLocked) pendingPath = viewedPath = undefined;
     state = incoming;
     renderer.sync(incoming);
     syncHud(incoming);
     if (changedMap && incoming.map.settlement && byId('field-feedback').hidden) {
       showFieldFeedback(incoming.map.name + ' · Khu an toàn');
     }
-    if (justOpenedPath && !profileDialog.open) setPanel('paths');
+    if (won) celebrate(incoming.campaign);
+    else if (justOpenedPath && !incoming.campaign?.p0c && !profileDialog.open) setPanel('paths');
     if (queuedFieldTravel && !queuedFieldTravel.quest) {
       const { mapId, point, markerId, materialSource, expires } = queuedFieldTravel;
       if (Date.now() > expires) queuedFieldTravel = undefined;
@@ -1869,6 +2010,7 @@ function connect(joined) {
   });
   source.addEventListener('error', () => {
     if (stream !== source) return;
+    hideAscension();
     renderer.suspendGraphics();
     pauseInputs();
     if (source.readyState !== EventSource.CLOSED) {
@@ -1994,6 +2136,9 @@ function useSkill(slot) {
 }
 
 function dismissDialogue() {
+  // Reading the last seal and closing Mộc Tầm's text are two separate user actions.
+  // An immediate travel tap must not be eaten by the preceding interaction debounce.
+  if (!byId('dialogue').hidden && firstTrialGuide(state?.campaign ?? {}) && hudPlan?.kind === 'walk') nextQuestClick = 0;
   lastDismissedDialogue = dialogueSignature;
   byId('dialogue').hidden = true;
 }
@@ -2006,22 +2151,25 @@ byId('resume').addEventListener('click', () => {
   const profile = profiles[Number(profileSelect.value)];
   if (profile) join(profile.name, profile.saveKey);
 });
-// A kill may replace "Chọn quái" with a different target or action before release.
-let pressedHunt;
+// A kill or arrival may change the card between pressing and releasing it.
+let pressedPlan;
 questLauncher.addEventListener('pointerdown', () => {
-  pressedHunt = ['select', 'walk', 'stop'].includes(hudPlan?.kind) ? hudPlan : undefined;
+  pressedPlan = (state?.campaign?.p0c || ['select', 'walk', 'stop'].includes(hudPlan?.kind)) ? hudPlan : undefined;
 });
-questLauncher.addEventListener('pointercancel', () => { pressedHunt = undefined; });
+questLauncher.addEventListener('keydown', event => {
+  if (state?.campaign?.p0c && !event.repeat && ['Space', 'Enter'].includes(event.code)) pressedPlan = hudPlan;
+});
+questLauncher.addEventListener('pointercancel', () => { pressedPlan = undefined; });
 questLauncher.addEventListener('click', event => {
-  const pressed = pressedHunt;
-  pressedHunt = undefined;
-  if (event.detail && pressed && !sameAction(pressed, hudPlan)) {
+  const pressed = pressedPlan;
+  pressedPlan = undefined;
+  if ((event.detail || state?.campaign?.p0c) && pressed && !sameAction(pressed, hudPlan)) {
     // Keep Stop available when the nearest monster changes along the same route.
     if (pressed.kind !== 'stop' || hudPlan?.kind !== 'stop' ||
         pressed.key !== hudPlan.key || pressed.map !== hudPlan.map) return;
   }
   if (!hudPlan) return setPanel('journal', true);
-  if (pinnedQuest(state.campaign.quests, pinnedQuestId)?.id === hudPlan.id) actOnQuest(hudPlan);
+  if (fieldObjective(state.campaign, pinnedQuestId)?.id === hudPlan.id) actOnQuest(hudPlan);
 });
 for (const opener of journeyOpeners) {
   opener.addEventListener('click', () => {
@@ -2165,7 +2313,7 @@ window.addEventListener('keydown', event => {
   } else if (weaponKeys[event.code] && !event.repeat) {
     event.preventDefault();
     useSkill(weaponKeys[event.code].dataset.skill);
-  } else if (event.code === 'KeyE' && !event.repeat && (closeMarker || hudPlan?.kind === 'interact')) {
+  } else if (event.code === 'KeyE' && !event.repeat && (closeMarker || ['interact', 'enter'].includes(hudPlan?.kind))) {
     useFieldAction();
   } else if (event.code === 'Escape') {
     dismissDialogue();

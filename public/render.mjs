@@ -174,7 +174,7 @@ export function createRenderer(canvas, minimap) {
   let world = FALLBACK_MAP;
   let mapKey = '';
   let markers = [];
-  let trial;
+  let trial, waterTrial;
   let story;
   let duocThuyen;
   let duocWaveEnds = 0;
@@ -364,6 +364,7 @@ export function createRenderer(canvas, minimap) {
     }
     markers = scene.campaign?.markers ?? [];
     trial = scene.campaign?.trial;
+    waterTrial = scene.campaign?.p0c && scene.campaign.realm === 0 && trial?.status === 'active';
     story = scene.campaign?.story;
     duocThuyen = scene.campaign?.duocThuyen;
     actTwo = scene.campaign?.actTwo;
@@ -1084,6 +1085,42 @@ export function createRenderer(canvas, minimap) {
     }
   }
 
+  // World units keep the outside edge on the server radius at every zoom.
+  function waterBoundary({ x, y, radius, remainingMs }) {
+    ctx.save();
+    ctx.translate(x, y);
+    const urgent = remainingMs < 450;
+    const rim = urgent ? '#fff3a2' : '#fff8dc';
+    const ink = '#451923';
+    const unit = Math.min(1.5, 1 / camera.zoom);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fillStyle = urgent ? '#f44d324f' : '#d7453933';
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 5 * unit;
+    ctx.stroke();
+    ctx.setLineDash([Math.PI * radius / 12, Math.PI * radius / 36]);
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = 2.5 * unit;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    for (let i = 0; i < 8; i++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.beginPath();
+      ctx.moveTo(radius - 3 * unit, -5 * unit);
+      ctx.lineTo(radius - 12 * unit, 0);
+      ctx.lineTo(radius - 3 * unit, 5 * unit);
+      ctx.closePath();
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3 * unit;
+      ctx.stroke();
+      ctx.fillStyle = urgent ? rim : '#ffa46a';
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function warning(x, y, radius, urgent = false) {
     ctx.save();
     ctx.setLineDash(urgent ? [] : [5, 5]);
@@ -1559,6 +1596,10 @@ export function createRenderer(canvas, minimap) {
     drawEffects(time, true);
     for (const hazard of trial?.hazards ?? []) {
       if (!inView(hazard, hazard.radius)) continue;
+      if (waterTrial) {
+        waterBoundary(hazard);
+        continue;
+      }
       if (drawEndgameHazard(ctx, world.id, hazard) || drawActFourHazard(ctx, hazard)) continue;
       if (trial.theme === 'water') {
         const radius = hazard.radius * .68;

@@ -54,6 +54,7 @@
               </button>
               <button type="button" id="quest-journal" data-glyph="scroll" data-open-journey="journal" aria-controls="journey-panel" aria-expanded="false">Nhật ký</button>
             </div>
+            <button type="button" id="craft-reminder" aria-controls="first-gear open-path-choice" aria-expanded="false" hidden></button>
             <button type="button" id="open-path-choice" class="action-button action-primary path-choice-launch" aria-controls="journey-panel" hidden>Chọn đường tu</button>
           </div>
           <button type="button" id="first-gear" aria-controls="profile-dialog" hidden></button>
@@ -140,8 +141,14 @@
             </section>
             <div class="trial-band" id="trial-band" hidden>
               <p id="trial-hint" hidden></p>
+              <p id="trial-warning" role="status" hidden></p>
               <strong id="trial-name"></strong><span id="trial-timer"></span>
               <button type="button" id="leave-trial">Rời ải</button>
+            </div>
+            <div id="ascension" role="status" hidden>
+              <small>Đột phá thành công</small>
+              <strong></strong><span></span>
+              <small>Công pháp Luyện Khí đã kết thúc</small>
             </div>
             <div class="field-feedback" id="field-feedback" role="status" hidden><span></span></div>
           </div>

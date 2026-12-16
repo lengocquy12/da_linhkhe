@@ -193,6 +193,9 @@ export function gearConfirmation(before, after, item, removing) {
 export function firstGearOffer(campaign) {
   if (campaign.realm !== 0) return;
   const quest = campaign.quests?.find(entry => !entry.side);
+  if (campaign.p0c && quest?.id === 'clv_main_04' && campaign.firstCraft === 'ho-mach-dan') {
+    return campaign.inventory.find(item => item.id === campaign.firstCraft && item.count > 0);
+  }
   const id = quest?.id === 'clv_main_04' ? 'phan-luu-doan-kiem' : quest?.id === 'clv_main_05' ? 'lam-vu-y' : null;
   if (!id) return;
   return campaign.inventory.find(item => item.id === id && !item.equipped && !campaign.equipment[item.slot]);
@@ -699,7 +702,7 @@ export function createProfilePanels(roots, actions) {
     meter.value = progress.xp;
     meter.setAttribute('aria-label', 'Tu vi');
     const blocked = action.target === 'journal' && !actions.canOpenJournal();
-    const next = button(action.label, actions.guideBreakthrough,
+    const next = button(action.label, () => actions.guideBreakthrough(action.plan),
       { disabled: blocked || !action.target });
     next.className = 'profile-advance';
     next.id = 'profile-advance';
@@ -719,7 +722,7 @@ export function createProfilePanels(roots, actions) {
     const trial = campaign.trial;
     const signature = JSON.stringify([self.id, self.name, self.maxHp, pathId, pathName, campaign.realm,
       campaign.pathAvailable, campaign.finished, progress, slots, campaign.attributes, campaign.trialLocked,
-      trial?.status, trial?.name, trial?.round, campaign.breakthrough, actions.canOpenJournal(),
+      trial?.status, trial?.name, trial?.round, campaign.breakthrough, actions.trialAction?.()?.label, actions.canOpenJournal(),
       campaign.skills?.basic, Object.values(campaign.skills ?? {}).find(skill => skill.id === 'heal'),
       campaign.martial?.passive, campaign.martial?.manual]);
     if (signature !== characterSignature) {
@@ -727,7 +730,7 @@ export function createProfilePanels(roots, actions) {
       const reading = detailRow?.firstElementChild.dataset.reading;
       closeDetail();
       vitals.clear();
-      const action = breakthroughGuide(campaign) ?? cultivationAction(campaign);
+      const action = actions.trialAction?.() ?? breakthroughGuide(campaign) ?? cultivationAction(campaign);
       const summary = characterStage(campaign, self, pathId, slots, progress, action);
       const attributes = attributePanel(campaign, self, pathName, progress, action);
       roots.character.replaceChildren(summary, attributes);
@@ -749,7 +752,7 @@ export function createProfilePanels(roots, actions) {
     const pendingEquipment = feedback?.pending;
     const poisoned = self?.statuses?.some(status => status.id === 'poison') ?? false;
     const signature = JSON.stringify([items, campaign.equipment, campaign.merchant, campaign.canTrade, campaign.realm,
-      campaign.attributes, campaign.coins, self?.essence, self?.maxHp, self?.hp >= self?.maxHp, poisoned,
+      campaign.attributes, campaign.coins, self?.essence, self?.maxHp, campaign.p0c ? self?.hp : self?.hp >= self?.maxHp, poisoned,
       search.value, kind.value, chosenItem, matchingRecipe, lock, feedback, actions.canOpenJournal()]);
     if (signature === bagSignature) return;
     bagSignature = signature;
@@ -859,11 +862,13 @@ export function createProfilePanels(roots, actions) {
       if (choice.kind === 'consumable') {
         if (choice.heal) {
           const value = el('dl', 'profile-item-stats');
-          labelled(value, 'Hồi sinh lực', '+' + number(choice.heal));
+          const heal = campaign.p0c ? Math.min(choice.heal, self.maxHp - self.hp) : choice.heal;
+          labelled(value, 'Hồi sinh lực', '+' + number(heal));
           detail.append(value);
         }
         if (!available) detail.append(el('p', 'profile-item-description', 'Chưa đủ cảnh giới để sử dụng.'));
         const full = Boolean(choice.heal && self?.hp >= self?.maxHp);
+        if (campaign.p0c && full) detail.append(el('p', 'profile-item-description', 'Đã đầy sinh lực · Giữ đan để dùng sau'));
         const noPoison = choice.poisonCleanse && !poisoned;
         const label = noPoison ? 'Chưa bị Trúng Độc' : full ? 'Sinh lực đã đầy' : 'Dùng';
         group.append(button(label, () => actions.sendAction('use', choice.id),

@@ -157,3 +157,64 @@ const escortQuest=field().campaign.quests.find(q=>q.id==='clv_main_02');
 assert.equal(escortQuest.type,'kill');
 assert.equal(escortQuest.target,'wolf');
 console.log('Lang Sương chung +24 tu vi, vẫn ở bước 2 của hộ tống và giữ nguyên Lang Sương riêng.');
+
+import { fieldObjective, firstTrialGuide, ascension, trialBand } from '../public/quest-guide.mjs';
+
+{
+  const stone = { id: 'bia-da', name: 'Bia Thử Mạch', x: 240, y: 100 };
+  const b = { status: 'travel', pointId: stone.id, pointName: stone.name, mapId: 'clv', mapName: 'Cốc Lam Vụ' };
+  const c = { realm: 0, markers: [stone], quests: [side], breakthrough: b, trial: { status: 'ready', rounds: 3 },
+    regions: [{ id: 'clv', name: b.mapName, open: true }] };
+  const field = { campaign: c, map: { id: 'clv' } };
+  const plan = (pos = self, opts) => questPlan(firstTrialGuide(c), field, pos, opts);
+  assert.equal(firstTrialGuide(c), undefined);
+  c.p0c = true;
+  assert.equal(fieldObjective(c, side.id), side);
+  assert.equal(fieldObjective(c, null).target, stone.id);
+  const walk = plan();
+  assert.equal(walk.kind, 'walk');
+  const route = { id: walk.id, key: walk.key, mapId: 'clv', destination: stone, last: self };
+  const stop = plan(self, { walking: route });
+  assert.equal(stop.kind, 'stop');
+  field.map.id = 'thon';
+  assert.equal(plan().kind, 'travel');
+  c.regions[0].open = false;
+  assert.equal(plan().kind, 'details');
+  field.map.id = 'clv';
+  b.status = 'ready';
+  const enter = plan(stone, { walking: route });
+  assert.equal(enter.kind, 'enter');
+  assert.equal(sameAction(stop, enter), false);
+  assert.equal(sameAction(walk, enter), false);
+  c.trialResult = { result: 'left' };
+  assert.equal(plan(stone).label, 'Vào ải');
+  c.trialResult.result = 'failed';
+  assert.equal(plan(stone).label, 'Thử lại');
+  b.status = 'travel';
+  assert.equal(plan().label, 'Về bia');
+  b.status = 'xp';
+  b.xpMissing = 10;
+  b.source = { mapId: 'clv', name: 'Lang Sương', point: { x: 240, y: 100, hunt: true } };
+  assert.equal(plan().label, 'Tới bãi');
+  assert.equal(plan(stone).kind, 'wait');
+  b.status = 'quest';
+  c.quests.push(main);
+  assert.equal(fieldObjective(c), main);
+  b.status = 'active';
+  c.trial = { status: 'active', round: 2, rounds: 3, attemptId: 'a', hits: 1, hazards: [], remainingMs: 600 };
+  assert.equal(trialBand(c).hint, 'Chuẩn bị đợt tiếp');
+  assert.equal(trialBand(c).timer, '');
+  Object.assign(c.trial, { hazards: [{}, {}], remainingMs: 1320 });
+  assert.match(trialBand(c).timer, /1,3/);
+  assert.match(trialBand(c).hint, /cả hai vòng/);
+  const won = { p0c: true, realm: 1, pathAvailable: true, trialResult: { result: 'won', attemptId: 'a' },
+    breakthrough: { status: 'path' } };
+  assert.equal(ascension(c, won), true);
+  assert.equal(ascension(won, won), false);
+  assert.equal(ascension(undefined, won), false);
+  assert.equal(ascension(c, { ...won, trialResult: { result: 'won', attemptId: 'b' } }), false);
+  c.realm = 1;
+  assert.equal(firstTrialGuide(c), undefined);
+  assert.equal(trialBand(c), undefined);
+}
+console.log('P0c HUD: pin, travel, gate, stale release, XP, retry, water cues and one-shot ascension passed.');

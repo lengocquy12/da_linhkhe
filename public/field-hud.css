@@ -617,3 +617,69 @@ button.practice-line[aria-pressed="true"] { border-color: #f4d28b; background: #
   #field .game-chat:has(#chat-body[hidden]) #chat-toggle { min-width: 42px; grid-template-columns: auto; }
   #field .game-chat:has(#chat-body[hidden]) #chat-toggle :is(strong,.chat-caret) { display: none; }
 }
+
+/* P0c · only the first water trial uses these cues. */
+#quest-card.breakthrough {
+  border-color: #dcc18b;
+  background: linear-gradient(105deg, #133932f7, #0b1e26f5);
+  box-shadow: 0 2px 7px #04181260, inset 3px 0 #ffdc86;
+}
+#quest-card.breakthrough #quest-step { display: block; color: #ffe5a2; }
+#quest-card.retry { border-color: #ffad82; box-shadow: inset 3px 0 #ef8e62; }
+#quest-card.retry #quest-step { color: #ffba8b; }
+#open-journey[data-kind="enter"] #quest-cta, #open-journey[data-kind="paths"] #quest-cta {
+  background: linear-gradient(#ffea9d, #e3b866); color: #241c0e; border-color: #ffecc2;
+}
+@media (pointer: fine) {
+  #open-journey[data-kind="enter"] #quest-hint::before { content: "E · "; color: #ffdf8c; }
+}
+#craft-reminder {
+  cursor: pointer; pointer-events: auto; min-height: 36px; max-width: 100%; padding: 4px 9px;
+  justify-self: start; border: 1px solid #719b89; background: var(--hud-ink);
+  color: #d9f8d7; font: 600 12px "Segoe UI", sans-serif; border-radius: 3px;
+}
+@media (pointer: coarse) { #craft-reminder { min-height: 44px; } }
+#field.water-trial :is(.field-functions,.field-tools,#toggle-functions,#field-feedback,
+  #game-chat,#target,#world-boss,#open-path-choice,#dialogue,#profile-shortcuts,#side-shortcuts,.field-status) { display: none; }
+#field.water-trial .field-overlays { --combat-offset: 0px; padding-top: 0; }
+#field.water-trial .field-combat-status { margin: 0; width: min(392px, 100%); max-width: 100%; }
+#field.water-trial #trial-band {
+  width: 100%; grid-template-columns: minmax(0,1fr) 44px auto;
+  gap: 3px 6px; padding: 7px 9px; border-color: #c5a767;
+  background: linear-gradient(105deg, #10251ff5, #102130f5);
+  box-shadow: 0 3px 14px #061d2280, inset 3px 0 #eaca87;
+}
+.water-trial #trial-name { grid-area: 1 / 1 / 2 / 3; color: #ffdf9c; font-size: 13px; }
+.water-trial #trial-hint { grid-area: 2 / 1 / 3 / 2; color: #fffbef; font: 700 16px/1.2 Cambria, Georgia, serif; }
+.water-trial #trial-timer { grid-area: 2 / 2; text-align: right; color: #fff4bf; font: 700 13px monospace; }
+.water-trial #trial-warning { grid-area: 3 / 1 / 4 / 3; color: #ffae87; font-weight: 700; }
+.water-trial #leave-trial { grid-area: 1 / 3 / 4 / 4; min-height: 44px; min-width: 56px; font-size: 12px; }
+#ascension {
+  display: grid; justify-items: center; gap: 3px; min-width: 230px; padding: 12px 20px;
+  border-block: 1px solid #ffe59a;
+  background: radial-gradient(ellipse at 50% 0%, #366351, #102e2bf5 60%, #0c191fee);
+  color: #fff0c4; box-shadow: 0 4px 22px #0c1c20a0; text-align: center;
+}
+#ascension strong { font: 700 25px/1.1 Cambria, Georgia, serif; color: #ffdf7c; text-shadow: 0 1px 3px #291e0a; }
+#ascension span { font-weight: 700; font-size: 14px; }
+#ascension small { font-size: 12px; color: #b3e9cd; }
+#field:has(#ascension:not([hidden])) #field-feedback { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #ascension:not([hidden]) { animation: reveal-realm .42s ease-out; }
+  @keyframes reveal-realm { from { opacity: 0; transform: translateY(8px); } }
+}
+#field.p0c .dossier:has(.school-options) #panel-paths { max-height: min(65svh, 478px); }
+.school-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.school-options .action-button { width: 100%; min-height: 44px; padding: 4px; color: #ffeab8; }
+.school-options [aria-pressed="true"] {
+  background: linear-gradient(135deg, #326957, #16463e);
+  border-color: #efd085; box-shadow: inset 0 -2px #e4ba69; color: #fff6cf;
+}
+.school-options + .path-row { border-color: #a28e5d; }
+.school-options + .path-row .path-choice-actions button { min-height: 44px; }
+#field.p0c:has(#ascension:not([hidden])) #field-interact { visibility: hidden; }
+@media (max-width: 600px) {
+  #quest-card.breakthrough #quest-step { font-size: 10px; }
+  #field.p0c #ascension { gap: 1px; padding-block: 7px; }
+  #field.p0c #ascension strong { font-size: 21px; }
+}

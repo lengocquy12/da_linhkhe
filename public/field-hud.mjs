@@ -303,7 +303,8 @@ export function createFieldHud({ renderer, canvas, sendAction, feedback, weaponK
       if (count.textContent !== qty) count.textContent = qty;
       potion.disabled = !item?.count || self.hp >= self.maxHp || Boolean(self.reviveIn) || scene.campaign?.trial?.status === 'active';
       const hint = !item?.count ? 'Chưa có Hộ Mạch Đan · Mở Chế tác để luyện'
-        : self.hp >= self.maxHp ? 'Hộ Mạch Đan · Đã đầy sinh lực' : 'Dùng Hộ Mạch Đan · Hồi ' + item.heal + ' HP';
+        : self.hp >= self.maxHp ? 'Hộ Mạch Đan · Đã đầy sinh lực' : 'Dùng Hộ Mạch Đan · Hồi ' +
+          (scene.campaign.p0c ? Math.min(item.heal, self.maxHp - self.hp) : item.heal) + ' HP';
       if (potion.title !== hint) {
         potion.title = hint;
         potion.setAttribute('aria-label', hint);

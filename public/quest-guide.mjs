@@ -26,6 +26,53 @@ export function pinnedQuest(quests, pin) {
   return quests.find(quest => quest.id === pin) ?? quests.find(quest => !quest.side && !quest.optional);
 }
 
+// An objective for routing only. Never send this id as a quest or as a marker.
+const trialObjective = '@thu-mach';
+export function firstTrialGuide(campaign) {
+  const b = campaign.breakthrough;
+  if (!campaign.p0c || !b) return;
+  const base = { id: trialObjective, type: 'interact', stepNumber: 1 };
+  if (campaign.realm === 1 && b.status === 'path') {
+    return { ...base, title: 'Đã lên Trúc Cơ · Chọn môn phái', type: 'path' };
+  }
+  if (campaign.realm !== 0) return;
+  if (b.status === 'xp') {
+    return { ...base, type: 'xp', mapId: b.source?.mapId, target: b.source?.name,
+      title: 'Thiếu ' + b.xpMissing + ' tu vi' };
+  }
+  if (!['ready', 'travel'].includes(b.status)) return;
+  const failed = campaign.trialResult?.result === 'failed';
+  return { ...base, mapId: b.mapId, target: b.pointId, progress: campaign.trialResult?.attemptId,
+    title: 'Đến ' + b.pointName, failed };
+}
+
+export function fieldObjective(campaign, pin) {
+  const quest = pinnedQuest(campaign.quests, pin);
+  if (quest?.side || quest?.optional) return quest;
+  return firstTrialGuide(campaign) ?? quest;
+}
+
+export function routeObjective(campaign, id) {
+  return id === trialObjective ? firstTrialGuide(campaign) : campaign.quests.find(q => q.id === id);
+}
+
+export function ascension(before, after) {
+  return Boolean(before?.p0c && after?.p0c && before.realm === 0 && after.realm === 1 &&
+    before.trial?.status === 'active' && after.trialResult?.result === 'won' &&
+    before.trial.attemptId && before.trial.attemptId === after.trialResult.attemptId);
+}
+
+export function trialBand({ p0c, realm, trial }) {
+  if (!p0c || realm !== 0 || trial?.status !== 'active') return;
+  const count = trial.hazards.length;
+  return {
+    title: trial.name + ' · Đợt ' + trial.round + '/' + trial.rounds + ' · Trúng ' + trial.hits + '/2',
+    hint: !count ? 'Chuẩn bị đợt tiếp' : count === 1 ? 'Ra ngoài vòng nước' : 'Ra ngoài cả hai vòng',
+    warning: trial.hits === 1 ? 'Trúng thêm 1 đợt sẽ thua' : '',
+    timer: count ? (trial.remainingMs / 1000).toFixed(1).replace('.', ',') + ' s' : '',
+  };
+}
+
 export function questTarget(quest, scene, self) {
   if (!quest || (quest.mapId && quest.mapId !== scene.map.id)) return undefined;
   const markers = scene.campaign.markers;
@@ -135,6 +182,28 @@ export function questPlan(q, scene, self, { walking, selected, markerId } = {}) 
   const [title, verb] = shortStep(q);
   const base = { key, id: q.id, map: map.id, title: title || q.text || q.title,
     kind: 'details', label: 'Chi tiết', hint: 'Xem nhiệm vụ' };
+  if (q.id === trialObjective) {
+    const b = campaign.breakthrough;
+    if (!self || self.reviveIn) return base;
+    if (q.type === 'path') return { ...base, kind: 'paths', label: 'Chọn phái', hint: 'Xem sáu môn phái' };
+    const xp = q.type === 'xp';
+    const point = q.mapId !== map.id ? undefined :
+      xp ? b.source?.point : campaign.markers.find(m => m.id === q.target);
+    if (b.status === 'ready' && point) {
+      return { ...base, point, kind: 'enter', label: q.failed ? 'Thử lại' : 'Vào ải',
+        title: 'Né ' + campaign.trial.rounds + ' đợt nước · Trúng 2 đợt sẽ thua', hint: b.pointName };
+    }
+    const remote = campaign.regions?.find(r => r.id === q.mapId && r.open);
+    if (!point && (!remote || q.mapId === map.id)) return base;
+    const hint = xp ? b.source.name : b.mapName;
+    if (walking?.key === key) return { ...base, kind: 'stop', label: 'Dừng', hint,
+      title: 'Đang đến ' + (xp ? b.source.name : b.pointName), point };
+    if (xp && point && span(self, point) <= 45) {
+      return { ...base, point, kind: 'wait', label: 'Dùng chiêu', hint: 'Hạ ' + hint };
+    }
+    return { ...base, point, kind: point ? 'walk' : 'travel', region: q.mapId, hint,
+      label: xp ? 'Tới bãi' : q.failed ? 'Về bia' : 'Tự đi' };
+  }
   // Repeatable hunts expose a server target list and counter instead of numbered steps.
   const hunt = q.type === 'kill' && q.huntTargets?.includes(q.target);
   if (!q.target || !q.mapId || (!q.stepNumber && !hunt) || !self || self.reviveIn || campaign.trial?.status === 'active') return base;
@@ -186,7 +255,7 @@ export function sameAction(a, b) {
 }
 
 export function routeCheck(route, scene, self, now) {
-  const q = scene.campaign.quests.find(q => q.id === route.id);
+  const q = routeObjective(scene.campaign, route.id);
   if (!self || self.reviveIn || scene.campaign.trial?.status === 'active' || stepKey(q) !== route.key) return 'cancel';
   if (now > route.expires) return 'expired';
   if (route.from) {
