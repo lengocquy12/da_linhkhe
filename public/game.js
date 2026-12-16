@@ -515,6 +515,7 @@ function guideToQuestPoint(point, quest) {
   const now = Date.now();
   pendingRoute = { mapId: state.map.id, destination: command.destination,
     quest: quest && { ...quest, mapId: state.map.id, destination: command.destination,
+      huntId: point.hunt ? point.id : undefined,
       last: { x: self.x, y: self.y }, moved: now, expires: now + 30000 },
     fieldMarker: point.nonInteractive ? undefined : markerId };
   renderer.markGround(command.destination);
@@ -2005,7 +2006,16 @@ byId('resume').addEventListener('click', () => {
   const profile = profiles[Number(profileSelect.value)];
   if (profile) join(profile.name, profile.saveKey);
 });
-questLauncher.addEventListener('click', () => {
+// A kill may replace "Chọn quái" with a different target or action before release.
+let pressedHunt;
+questLauncher.addEventListener('pointerdown', () => {
+  pressedHunt = hudPlan?.kind === 'select' ? hudPlan : undefined;
+});
+questLauncher.addEventListener('pointercancel', () => { pressedHunt = undefined; });
+questLauncher.addEventListener('click', event => {
+  const pressed = pressedHunt;
+  pressedHunt = undefined;
+  if (event.detail && pressed && !sameAction(pressed, hudPlan)) return;
   if (!hudPlan) return setPanel('journal', true);
   if (pinnedQuest(state.campaign.quests, pinnedQuestId)?.id === hudPlan.id) actOnQuest(hudPlan);
 });

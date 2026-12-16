@@ -81,6 +81,21 @@ assert.equal(plan(current,area,{...stair,reviveIn:10}).kind,'details');
 assert.equal(plan(current,{...area,campaign:{...area.campaign,trial:{status:'active'}}}).kind,'details');
 assert.equal(plan(fight,area,root).kind,'select');
 assert.equal(plan(fight,area,root,{selected:root.id}).kind,'wait');
+// An active repeatable patrol has a kill counter, but no numbered story step.
+const {duocThuyenView} = await import('../duoc-thuyen.mjs');
+const patrol = duocThuyenView({progress:{realm:1,mapId:valley.id,
+  duocThuyen:{stage:'done',route:'people',survey:3,practice:0,hunt:{count:0}}}},0).huntQuest;
+const wolf = {id:'wolf-1',kind:'wolf',x:824,y:395,hp:106};
+const spirit = {id:'spirit-1',kind:'spirit',x:920,y:325,hp:144};
+const patrolArea = {...area,monsters:[root,{...wolf,id:'escort',story:'escort'},wolf,spirit]};
+assert.equal(plan(patrol,patrolArea,self).kind,'walk');
+assert.equal(plan(patrol,patrolArea,wolf).point.id,wolf.id);
+assert.equal(plan(patrol,patrolArea,wolf).kind,'select');
+const emptied = {...patrolArea,monsters:patrolArea.monsters.slice(0,2)};
+assert.equal(plan(patrol,emptied,patrol.huntSite).kind,'wait');
+assert.equal(plan(patrol,emptied,patrol.huntSite).point.id,undefined);
+assert.equal(plan(patrol,{...emptied,monsters:[...emptied.monsters,spirit]},wolf).point.id,spirit.id);
+assert.equal(plan({...patrol,huntTargets:undefined},patrolArea,wolf).kind,'details');
 assert.equal(plan(fight,{...area,monsters:[{...root,story:null}]},root).hint,'Chờ quái xuất hiện');
 assert.equal(plan(fight,{...area,monsters:[{...root,hp:0}]}).kind,'walk');
 assert.equal(plan(fight,{...area,monsters:[{...root,mirageHidden:true}]},root).point.id,undefined);
@@ -106,4 +121,39 @@ assert.equal(routeCheck(walking,area,self,2400),'stuck');
 assert.equal(routeCheck(walking,area,stair,500),'arrived');
 assert.equal(routeCheck(walking,area,valve,800),'moving');
 assert.equal(routeCheck(walking,home,self,800),'cancel');
+const trackWolf={...walking,id:patrol.id,key:stepKey(patrol),huntId:wolf.id};
+const activeHunt={...patrolArea,campaign:{...area.campaign,quests:[patrol]}};
+assert.equal(routeCheck(trackWolf,activeHunt,self,800),'pending');
+assert.equal(routeCheck(trackWolf,{...activeHunt,monsters:[spirit]},self,800),'cancel');
+assert.equal(routeCheck(trackWolf,{...activeHunt,monsters:[{...wolf,hp:0}]},self,800),'cancel');
+assert.equal(routeCheck(trackWolf,{...activeHunt,monsters:[{...wolf,id:'respawn'}]},self,800),'cancel');
 console.log('UI-03: travel, arrival, stop, stale actions, branch IDs, hidden and absent monsters, wait and retry passed.');
+
+// A wolf in the common pack awards hunting XP but never clears the private escort.
+const { createWorld } = await import('../world.mjs');
+const { newProgress } = await import('../campaign.mjs');
+const credits=[];
+const shared=createWorld({random:()=>.99,combatRandom:()=>.5,playtest:{practice:true,p0b1:true},
+  onEvent:e=>{if(e.type==='xp_granted')credits.push([e.sourceId,e.credited]);}});
+const escortState={...newProgress('B',valley.id),quest:1,step:1,xp:100,
+  actOne:{escortRoute:'stone',stoneStarted:true}};
+const hunter=shared.addPlayer('B',{progress:escortState});
+shared.connect(hunter);
+const field=()=>shared.snapshot(hunter);
+const ordinary=field().monsters.find(m=>m.kind==='wolf'&&!m.story);
+const ambush=field().monsters.find(m=>m.story==='escort');
+assert.ok(ordinary&&ambush&&ordinary.id!==ambush.id);
+Object.assign(hunter,{x:ordinary.x-48,y:ordinary.y});
+shared.input(hunter,{seq:1,skill:'pulse',target:ordinary.id});
+shared.input(hunter,{seq:2,skill:'strike',target:ordinary.id});
+assert.deepEqual(credits,[['wolf',24]]);
+assert.equal(escortState.xp,124);
+assert.equal(escortState.kills,1);
+assert.equal(escortState.step,1);
+assert.ok(!escortState.actOne.stoneCleared);
+assert.ok(!field().monsters.some(m=>m.id===ordinary.id));
+assert.ok(field().monsters.some(m=>m.id===ambush.id&&m.hp===ambush.hp));
+const escortQuest=field().campaign.quests.find(q=>q.id==='clv_main_02');
+assert.equal(escortQuest.type,'kill');
+assert.equal(escortQuest.target,'wolf');
+console.log('Lang Sương chung +24 tu vi, vẫn ở bước 2 của hộ tống và giữ nguyên Lang Sương riêng.');

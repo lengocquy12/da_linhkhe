@@ -135,7 +135,9 @@ export function questPlan(q, scene, self, { walking, selected, markerId } = {}) 
   const [title, verb] = shortStep(q);
   const base = { key, id: q.id, map: map.id, title: title || q.text || q.title,
     kind: 'details', label: 'Chi tiết', hint: 'Xem nhiệm vụ' };
-  if (!q.target || !q.mapId || !q.stepNumber || !self || self.reviveIn || campaign.trial?.status === 'active') return base;
+  // Repeatable hunts expose a server target list and counter instead of numbered steps.
+  const hunt = q.type === 'kill' && q.huntTargets?.includes(q.target);
+  if (!q.target || !q.mapId || (!q.stepNumber && !hunt) || !self || self.reviveIn || campaign.trial?.status === 'active') return base;
   const remote = campaign.regions?.find(r => r.id === q.mapId);
   const moving = walking?.key === key;
   const stop = (name, hint) => ({ ...base, kind: 'stop', label: 'Dừng', title: 'Đang đến ' + name, hint });
@@ -193,6 +195,8 @@ export function routeCheck(route, scene, self, now) {
     return 'pending';
   }
   if (scene.map.id !== route.mapId) return 'cancel';
+  // Do not finish walking to an old spawn, or follow a replacement without a click.
+  if (route.huntId && !scene.monsters.some(m => m.id === route.huntId && m.hp > 0)) return 'cancel';
   if (span(self, route.destination) <= 4) return 'arrived';
   if (span(self, route.last) >= 3) return 'moving';
   return now - route.moved > 2200 ? 'stuck' : 'pending';
