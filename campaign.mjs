@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { ITEMS, MAPS, MONSTERS, PATHS, REALMS, RECIPES, SIDE_QUESTS } from './campaign-data.mjs';
 import { pveAttributes, pveBonuses } from './pve-attributes.mjs';
 import { awardManual, martialInput, martialView } from './martial.mjs';
@@ -1216,6 +1217,7 @@ function choosePath(player, target, ctx) {
   const path = PATHS[target];
   const equippedWeapon = state.equipment.weapon;
   state.path = target;
+  if (player.p0c) delete player.trialResult;
   player.pathPreview = null;
   if (!state.inventory[path.weapon]) {
     addItem(state, path.weapon, 1);
@@ -1320,6 +1322,10 @@ function startTrial(player, target, ctx) {
   }
   player.trial = { name: trial.name, pointId: trial.pointId, round: 1, rounds: trial.rounds, hits: 0 };
   player.trial.attemptId = ctx.record?.('trial_attempt', { pointId: target });
+  if (player.p0c && player.progress.realm === 0) {
+    delete player.trialResult;
+    player.trial.attemptId ??= randomUUID();
+  }
   if (player.progress.realm >= 1) player.dialogue = null;
   player.hp = player.maxHp;
   player.energy = PLAYER_LIMITS.energyMax;
@@ -1340,9 +1346,19 @@ function startTrial(player, target, ctx) {
   ctx.note('Bắt đầu ' + trial.name + '. ' + guidance);
 }
 
-function cancelTrial(player, ctx, message, result = 'left') {
-  ctx.record?.('trial_result', { attemptId: player.trial.attemptId, result });
+// Keep the first trial's feedback on the live session only, never in progress.
+export function endTrial(player, result, record) {
+  const { attemptId, hits, round } = player.trial;
+  const outcome = { attemptId, result };
+  if (player.p0c && player.progress.realm === 0) {
+    player.trialResult = Object.assign(outcome, { hits, round });
+  }
+  record?.('trial_result', outcome);
   player.trial = null;
+}
+
+function cancelTrial(player, ctx, message, result = 'left') {
+  endTrial(player, result, ctx.record);
   ctx.resetPosition();
   ctx.note(message);
 }
@@ -1361,7 +1377,10 @@ export function advanceTrial(player, ctx) {
     player.hp = Math.max(1, player.hp - amount);
     ctx.effect('hurt', { x: player.x, y: player.y, actorId: player.id, amount });
     if (trial.hits >= 2) {
-      cancelTrial(player, ctx, 'Thất bại · Kiếp lực lấn át. Hãy hồi sức rồi thử lại.', 'failed');
+      const message = player.p0c && player.progress.realm === 0
+        ? 'Trúng 2 đợt nước. Hãy ra khỏi cả hai vòng.'
+        : 'Thất bại · Kiếp lực lấn át. Hãy hồi sức rồi thử lại.';
+      cancelTrial(player, ctx, message, 'failed');
       return;
     }
   }
@@ -1373,8 +1392,7 @@ export function advanceTrial(player, ctx) {
     return;
   }
   ctx.effect('heal', { x: player.x, y: player.y, actorId: player.id });
-  ctx.record?.('trial_result', { attemptId: trial.attemptId, result: 'won' });
-  player.trial = null;
+  endTrial(player, 'won', ctx.record);
   const state = player.progress;
   if (state.realm + 1 === REALMS.length) {
     state.finished = true;
@@ -1933,6 +1951,9 @@ export function campaignView(player, skills, now) {
     realm: state.realm, realmName: realm.name, level, xp: state.xp, cap: realm.cap,
     tierFloor: levels[level - 1], tierCeiling: levels[level] ?? realm.cap,
     breakthrough: breakthroughView(player),
+    ...(player.p0c && { p0c: true }),
+    ...(player.p0c && state.realm === 0 && state.actOne?.craft && { firstCraft: state.actOne.craft }),
+    ...(player.trialResult && { trialResult: { ...player.trialResult } }),
     coins: state.coins, path, skills, attributes: { ...attributes, ...PLAYER_LIMITS },
     martial: martialView(player, now),
     transmission: transmissionView(player, now),
@@ -1975,6 +1996,7 @@ export function campaignView(player, skills, now) {
     dialogue: player.dialogue,
     trial: trial ? {
       name: trial.name, pointId: trial.pointId, status: 'active', round: trial.round, rounds: trial.rounds,
+      ...(player.p0c && state.realm === 0 && { hits: trial.hits, attemptId: trial.attemptId }),
       theme: state.realm === 0 || state.realm === 2 ? 'water' : state.realm === 3 ? 'mist' : LATE_TRIALS[state.realm - 4]?.theme,
       rhythm: state.realm === 2 ? KET_ANH_RHYTHMS[trial.round - 1].name
         : state.realm === 3 ? THAN_THUC_RHYTHMS[trial.round - 1].name : LATE_TRIALS[state.realm - 4]?.phases[trial.round - 1]?.[0],

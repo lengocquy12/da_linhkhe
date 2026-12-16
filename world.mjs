@@ -19,7 +19,7 @@ import { encounterPhase, encounterPhaseCount, encounterPhaseName, encounterRange
 import { characterKey, createGroundLoot, LOOT_RULES } from './ground-loot.mjs';
 import {
   advanceEscort, advancePathPreview, advanceQuestMechanics, advanceTrial, campaignEncounterCounter, campaignInput, campaignKill,
-  campaignPracticeResolved, protectActTwoEncounter, isLateStoryEncounter,
+  campaignPracticeResolved, endTrial, protectActTwoEncounter, isLateStoryEncounter,
   campaignView, combatPath, combatStats, levelOf, newProgress, PLAYER_LIMITS, receiveGroundLoot, skillIcon,
   storyEncounterFor,
 } from './campaign.mjs';
@@ -451,11 +451,13 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     if (simulation?.stats) player.simulatedStats = simulation.stats;
     if (playtest?.practice) player.practiceEnabled = true;
     if (playtest?.practice && playtest.p0b1) player.p0b1 = true;
+    if (player.p0b1 && playtest.p0c) player.p0c = true;
     if (onEvent) {
       const profileId = createHmac('sha256', salt).update(saveKey || player.id).digest('hex');
+      const config = player.p0c ? 'p0c' : player.p0b1 ? 'p0b1' : playtest?.practice ? 'p0b' : simulation?.id ?? 'base';
       player.record = (type, data) => {
         const eventId = randomUUID();
-        const event = { type, eventId, profileId, time: now, config: player.p0b1 ? 'p0b1' : playtest?.practice ? 'p0b' : simulation?.id ?? 'base', realm: progress.realm,
+        const event = { type, eventId, profileId, time: now, config, realm: progress.realm,
           level: levelOf(player), ...data };
         if (type.startsWith('item_')) Object.assign(event, { version: 1, quality: null });
         if (playtest && type === 'item_refined') {
@@ -471,6 +473,9 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
       };
     }
     if (saveKey && previousPlayer?.saveKey === saveKey) {
+      if (player.p0c && previousPlayer.trialResult?.result === 'disconnect') {
+        player.trialResult = previousPlayer.trialResult;
+      }
       Object.assign(player.cooldown, previousPlayer.cooldown);
       Object.assign(player.martialCooldown, previousPlayer.martialCooldown);
       Object.assign(player.martialPassiveCooldown, previousPlayer.martialPassiveCooldown);
@@ -516,9 +521,9 @@ export function createWorld({ onProgress = () => {}, onEvent, random = Math.rand
     player.duocActivity = null;
     player.pathPreview = null;
     removeStoryEncounter(player);
+    if (player.p0c && wasActive) delete player.trialResult;
     if (player.trial) {
-      player.record?.('trial_result', { attemptId: player.trial.attemptId, result: 'disconnect' });
-      player.trial = null;
+      endTrial(player, 'disconnect', player.record);
       resetPosition(player);
     }
     if (playtest && wasActive) player.record?.('disconnected');

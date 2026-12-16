@@ -20,11 +20,18 @@ for (const map of Object.values(MAPS)) {
   assert.ok(map.sites.every(site => MONSTERS[site.kind]), map.name + ' references unknown monsters');
 }
 
-const audit = process.env.LINH_KHE_TEST_AUDIT === '1';
+// The optional P0c mode stops after choosing a path. Normal and GD-01 runs
+// keep the entire nine-realm campaign and their original assertions.
+const p0c = process.argv.includes('--p0c');
+const practice = process.env.LINH_KHE_TEST_PRACTICE || 'nhap-mon';
+const useCraft = p0c && process.argv.includes('--use-craft');
+const audit = p0c || process.env.LINH_KHE_TEST_AUDIT === '1';
 const events = [];
-const world = createWorld({ random: () => 1, ...(audit && {
-  combatRandom: () => 0.5, onEvent: event => events.push(event),
-}) });
+const world = createWorld({
+  random: () => 1,
+  ...(p0c && { playtest: { practice: true, p0b1: true, p0c: true } }),
+  ...(audit && { combatRandom: () => 0.5, onEvent: event => events.push(event) }),
+});
 let player = world.addPlayer('Hành Giả', { progress: newProgress('Hành Giả', 'lam-vu-thon') });
 world.connect(player);
 let now = Date.now();
@@ -185,6 +192,48 @@ assert.equal(scene().map.id, initial.map.id);
 const path = process.env.LINH_KHE_TEST_PATH || 'phap_tu';
 const escort = process.env.LINH_KHE_TEST_ESCORT || 'reed';
 const firstCraft = process.env.LINH_KHE_TEST_CRAFT || (escort === 'stone' ? 'ho-mach-dan' : 'phan-luu-doan-kiem');
+let interaction;
+function checkFirstCraft(before) {
+  const { inventory, coins } = player.progress;
+  const recipe = RECIPES[firstCraft];
+  for (const [id, needed] of Object.entries(recipe.materials)) {
+    assert.ok(before.inventory[id] >= needed, id + ' available from the solo route');
+    assert.equal(inventory[id] ?? 0, before.inventory[id] - needed);
+  }
+  assert.ok(before.coins >= recipe.coins);
+  assert.equal(coins, before.coins - recipe.coins + REALMS[0].quests[2].reward.coins);
+  assert.equal(inventory[firstCraft], 1);
+  assert.equal(scene().campaign.firstCraft, firstCraft);
+  assert.equal(scene().campaign.equipment.weapon, undefined);
+  action('choosePractice', practice);
+  assert.equal(scene().campaign.practice.selected, practice);
+  if (!useCraft) return;
+  if (firstCraft === 'phan-luu-doan-kiem') {
+    const power = player.power;
+    action('equip', firstCraft);
+    assert.equal(scene().campaign.equipment.weapon.id, firstCraft);
+    assert.equal(player.power - power, 9);
+    interaction = { equipped: firstCraft, powerGain: player.power - power };
+    return;
+  }
+  assert.equal(self().hp, self().maxHp);
+  action('use', firstCraft);
+  assert.equal(inventory[firstCraft], 1);
+  assert.equal(events.filter(e => e.type === 'item_used').length, 0);
+  visit('coc-lam-vu');
+  const wolf = scene().monsters.filter(m => m.kind === 'wolf').sort((a, b) => span(a, player) - span(b, player))[0];
+  go(wolf, 40);
+  stop();
+  for (let i = 0; i < 80 && player.hp === player.maxHp; i++) advance(65);
+  const injury = player.maxHp - player.hp;
+  assert.ok(injury > 0 && player.hp > 0, 'The wolf injured the player');
+  action('use', firstCraft);
+  assert.equal(inventory[firstCraft], undefined);
+  const healing = Math.min(injury, 56);
+  assert.equal(player.hp, player.maxHp - injury + healing);
+  assert.deepEqual(events.filter(e => e.type === 'item_used').map(e => e.healing), [healing]);
+  interaction = { keptAtFullHp: true, injury, healing };
+}
 action('choosePath', path);
 assert.equal(scene().campaign.path, null, 'The first realm uses the shared novice kit');
 const guide = scene().campaign.quests[0];
@@ -211,6 +260,7 @@ for (let realm = 0; realm < REALMS.length; realm++) {
         if (step.id === 'clv_main_02' && step.target === 'tho-nem' && step.choices) {
           near('tho-nem');
           action('chooseEscortRoute', escort);
+          if (p0c) assert.equal(scene().campaign.story.escort.route, escort);
         } else if (step.id === 'ttm_main_02' && step.target === 'bia-doi-tuyen') {
           for (const target of ['moc-neo-tuyen', 'moc-noi-tuyen', 'moc-chot-tuyen']) {
             near(target);
@@ -259,8 +309,10 @@ for (let realm = 0; realm < REALMS.length; realm++) {
         const station = scene().campaign.markers.find(marker => marker.kind === 'station');
         near(station.id);
         const recipe = step.id === 'clv_main_03' ? firstCraft : step.target;
+        const before = p0c && { coins: player.progress.coins, inventory: { ...player.progress.inventory } };
         action(step.id === 'clv_main_03' ? 'craftQuest' : 'craft', recipe);
         assert.ok(scene().campaign.inventory.some(entry => entry.id === recipe), 'The crafted item is in the bag');
+        if (p0c) checkFirstCraft(before);
         forged = true;
         break;
       }
@@ -283,12 +335,14 @@ for (let realm = 0; realm < REALMS.length; realm++) {
   }
   visit(trial.mapId);
   near(trial.pointId);
+  const beforeTrial = p0c && JSON.parse(JSON.stringify(player.progress));
   action('startTrial', trial.pointId);
   assert.equal(scene().campaign.trial?.status, 'active');
   if (realm <= 3) {
     advance(7500);
     assert.equal(scene().campaign.realm, realm, 'Ignoring telegraphs must not pass a trial');
     assert.equal(scene().campaign.trial?.status, 'ready');
+    if (p0c) assert.deepEqual(player.progress, beforeTrial, 'Failure does not charge or award anything');
     near(trial.pointId);
     action('startTrial', trial.pointId);
   }
@@ -306,25 +360,44 @@ for (let realm = 0; realm < REALMS.length; realm++) {
     assert.ok(scene().campaign.inventory.some(entry => entry.id === PATHS[path].weapon));
     assert.equal(scene().campaign.equipment.weapon.id, equipped?.id ?? PATHS[path].weapon,
       'Choosing a path awards its starter weapon and keeps crafted gear equipped');
+    if (p0c) {
+      action('choosePath', path);
+      assert.equal(scene().campaign.firstCraft, undefined);
+      assert.equal(scene().campaign.practice.selected, undefined);
+      assert.equal(player.progress.coins, beforeTrial.coins);
+      assert.deepEqual(player.progress.inventory, { ...beforeTrial.inventory, [PATHS[path].weapon]: 1 });
+      assert.equal(events.filter(e => e.source === 'path' && e.type === 'item_created').length, 1);
+      assert.equal(scene().campaign.quests[0].target, 'lam-do');
+      if (useCraft && firstCraft === 'phan-luu-doan-kiem') assert.equal(player.progress.equipment.weapon, firstCraft);
+    }
   }
   cleared++;
+  if (p0c) break;
 }
-assert.equal(cleared, 9);
+assert.equal(cleared, p0c ? 1 : 9);
 if (audit) {
   const attempts = events.filter(e => e.type === 'trial_attempt');
   const results = events.filter(e => e.type === 'trial_result');
   assert.equal(new Set(events.map(e => e.eventId)).size, events.length);
-  assert.equal(results.filter(e => e.result === 'won').length, 9);
+  assert.equal(results.filter(e => e.result === 'won').length, cleared);
   for (const a of attempts) assert.equal(results.filter(e => e.attemptId === a.attemptId).length, 1);
   assert.equal(events.filter(e => e.source === 'craft' && e.templateId === firstCraft).length, 1);
-  const excess = REALMS.map(({ cap }, realm) => {
+  const excess = REALMS.slice(0, cleared).map(({ cap }, realm) => {
     const grants = events.filter(e => e.type === 'xp_granted' && e.realm === realm);
     assert.equal(grants.reduce((n, e) => n + e.credited, 0), cap);
     return grants.reduce((n, e) => n + e.overflow, 0);
   });
-  console.log(JSON.stringify({ path, escort, firstCraft, excess, trials: cleared }));
+  if (p0c) {
+    assert.ok(events.every(e => e.config === 'p0c'));
+    assert.equal(attempts.length, 2);
+    assert.deepEqual(results.map(e => [e.result, e.hits, e.round]), [['failed', 2, 2], ['won', 0, 3]]);
+    assert.ok(!useCraft || interaction);
+    console.log(JSON.stringify({ escort, firstCraft, practice, path, trials: results.map(e => e.result), interaction }));
+  } else console.log(JSON.stringify({ path, escort, firstCraft, excess, trials: cleared }));
 }
 assert.ok(forged);
-assert.match(scene().campaign.epilogue, /Phi Thăng Điện/);
-assert.match(scene().campaign.epilogue, /Thần Phần Vực/);
-console.log(PATHS[path].name + ' cleared ' + questActions + ' story steps and all nine personal trials from a new character.');
+if (!p0c) {
+  assert.match(scene().campaign.epilogue, /Phi Thăng Điện/);
+  assert.match(scene().campaign.epilogue, /Thần Phần Vực/);
+  console.log(PATHS[path].name + ' cleared ' + questActions + ' story steps and all nine personal trials from a new character.');
+}
