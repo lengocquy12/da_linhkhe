@@ -1,0 +1,8 @@
+Chrome 159.0.8154.59
+Card pointer events [ 'walk', 'walk', 'stop', 'enter' ]
+Tự đi across regions, held stop and release on arrival: no entry
+1366 low Ra ngoài vòng nước ·  · Thử Mạch · Đợt 1/3 · Trúng 0/2 · 1,0 s · Rời ải
+Voluntary leave, manual stop, Đường tu routing, active reload, resume passed
+Card pointer events [ 'walk', 'walk', 'stop', 'enter' ]
+Tự đi across regions, held stop and release on arrival: no entry
+Voluntary leave, manual stop, Đường tu routing, active reload, resume passed

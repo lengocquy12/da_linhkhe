@@ -1,0 +1,8 @@
+1366 159.0.8154.59
+1366 unpin during walk and manual movement cancelled
+graphics requested base reported base
+graphics requested b reported b
+graphics requested c reported c
+Two distinct characters http://127.0.0.1:65244 including low
+shared pulses [ [ 5, 7 ], [ 5, 7 ] ]
+1366 journal, pin, prompt, cancel across maps, two sessions passed

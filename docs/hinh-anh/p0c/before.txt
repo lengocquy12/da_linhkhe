@@ -1,0 +1,103 @@
+Chrome 159.0.8154.59
+1366 guide Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+1366 ready Chính tuyến
+Tương tác tại Bia Thử Mạch
+Bắt đầu thử thách
+Chi tiết
+Nhật ký
+1366 wave
+
+                Chính tuyến
+                Thử Mạch · Đợt 2/3
+                Trở lại trậnChi tiết
+
+              Nhật ký
+
+1366 loss Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+1366 paths Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+1366 win Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+1366 finished c [ 'failed', 'won' ]
+360 guide Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+360 ready Chính tuyến
+Tương tác tại Bia Thử Mạch
+Bắt đầu thử thách
+Chi tiết
+Nhật ký
+360 wave
+
+                Chính tuyến
+                Thử Mạch · Đợt 2/3
+                Trở lại trậnChi tiết
+
+              Nhật ký
+
+360 loss Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+360 paths Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+360 win Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+360 finished base [ 'failed', 'won' ]
+390 guide Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+390 ready Chính tuyến
+Tương tác tại Bia Thử Mạch
+Bắt đầu thử thách
+Chi tiết
+Nhật ký
+390 wave
+
+                Chính tuyến
+                Thử Mạch · Đợt 2/3
+                Trở lại trậnChi tiết
+
+              Nhật ký
+
+390 loss Chính tuyến
+Đã viên mãn
+Đến bia thử thách
+Chi tiết
+Nhật ký
+390 paths Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+390 win Chính tuyến · Bước 1/4
+Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh.
+Đã đến nơi
+Trò chuyện
+Nhật ký
+390 finished c [ 'failed', 'won' ]

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thử Mạch · Đối chiếu P0c</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1919;color:#fbefd0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1550px;margin:auto;padding:clamp(14px,3vw,48px)}
+header{border-bottom:1px solid #405849;padding-bottom:16px}
+h1,h2{font-family:Cambria,Georgia,serif;margin:0;line-height:1.15}
+h1{font-size:clamp(32px,4vw,60px)} h2{margin:26px 0 12px;font-size:26px}
+p{max-width:82ch;color:#c5d4c9;margin:8px 0}
+small{color:#ecc884;letter-spacing:.12em;font-weight:bold}
+a{color:#9cdec6;text-underline-offset:4px}
+nav,footer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0}
+button,select{background:#1a302b;border:1px solid #516e5b;border-radius:5px;color:inherit;font:inherit;padding:9px 14px;cursor:pointer}
+select{margin-left:auto}
+[aria-pressed=true]{background:#e7c586;color:#10201d;border-color:#ffedbf}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:auto}
+#pair.mobile{max-width:810px}
+figure{margin:0;background:#162c28;border:1px solid #38584b;border-radius:7px;overflow:hidden}
+figcaption{display:flex;justify-content:space-between;align-items:center;color:#efdfbb;padding:10px 14px;font-weight:600}
+img,video{display:block;width:100%;height:auto}
+video{max-width:1060px;border-radius:5px;background:#061110}
+footer{gap:16px}
+@media(max-width:800px){#pair{grid-template-columns:1fr}select{margin:0}#pair.mobile{max-width:390px}}
+</style>
+<main>
+  <header>
+    <small>LINH KHÊ ONLINE　/　P0c　/　16.12.2026</small>
+    <h1>Thử Mạch và đột phá Trúc Cơ</h1>
+    <p>Đối chiếu P0b.1 và P0c trên Chrome 159. Cùng hồ sơ thử sau nhiệm vụ 06, hai máy chủ tạm riêng. Chọn một mốc và kích thước màn hình. Bấm vào ảnh để xem bản gốc.</p>
+  </header>
+  <nav aria-label="Mốc kiểm tra">
+    <button data-shot="guide" aria-pressed="true">Đến bia</button>
+    <button data-shot="ready">Vào ải</button>
+    <button data-shot="wave">Đợt hai</button>
+    <button data-shot="loss">Thất bại</button>
+    <button data-shot="win">Trúc Cơ</button>
+    <button data-shot="paths">Chọn phái</button>
+    <select aria-label="Kích thước màn hình">
+      <option value="1366">Desktop · 1366 × 768</option>
+      <option value="360">Cảm ứng mô phỏng · 360 × 740</option>
+      <option value="390">Cảm ứng mô phỏng · 390 × 844</option>
+    </select>
+  </nav>
+  <div id="pair">
+    <figure><figcaption>Trước · P0b.1</figcaption><a href="before-1366-guide.png"><img alt="Thẻ trước thay đổi" src="before-1366-guide.png"></a></figure>
+    <figure><figcaption>Sau · P0c</figcaption><a href="after-1366-guide.png"><img alt="Thẻ sau thay đổi" src="after-1366-guide.png"></a></figure>
+  </div>
+  <p id="note" aria-live="polite"></p>
+  <h2>Thua → Về bia → Thử lại → Trúc Cơ</h2>
+  <p>Ghi hình kiểm thử tự động bằng Playwright. Lượt đầu đứng yên. Lượt sau công cụ gửi phím di chuyển mỗi đợt. Người chơi tự điều khiển khi vào game.</p>
+  <video controls playsinline preload="metadata" src="thu-mach.webm" poster="after-1366-wave.png"></video>
+  <footer>
+    <a href="after-360-sword.png">So sánh kiếm</a>
+    <a href="after-360-pill.png">Giữ đan</a>
+    <a href="after-360-dialogue.png">Thẻ đồng</a>
+    <a href="after-360-story.png">Sau thoại</a>
+    <a href="after-360-xp.png">Thiếu tu vi</a>
+    <a href="after-1366-low.png">Chế độ Nhẹ</a>
+    <a href="after-390-lam-do.png">Gặp Lam Độ</a>
+    <a href="matrix.txt">Ma trận 72</a>
+    <a href="final.txt">Hồi quy</a>
+    <a href="../../ba/P0C-THU-MACH.md">Biên bản</a>
+  </footer>
+</main>
+<script>
+const notes = {
+  guide:'Thân thẻ dẫn đến Bia Thử Mạch. Cuộn thư vẫn mở nhật ký.',
+  ready:'Tự đi kết thúc ở bia. Người chơi quyết định vào ải sau khi xem quy tắc.',
+  wave:'Đợt hai có hai vòng thật. Cả hai ảnh đều chụp sau lần trúng đầu, ở thời điểm khác nhau trong đợt.',
+  loss:'Sau hai lần trúng, nút Về bia thay cho Chi tiết. Tới bia mới xuất hiện Thử lại.',
+  win:'Ở P0b.1, ảnh chụp sau khi đóng bảng tự mở. P0c báo cảnh giới mới và chờ người chơi mở bảng.',
+  paths:'Sáu phái cùng hiện ở đầu bảng. Xem mô tả và chiêu trước khi chọn, rồi xác nhận riêng.'
+};
+const size = document.querySelector('select');
+const buttons = document.querySelectorAll('[data-shot]');
+let current = buttons[0];
+function update(){
+  document.getElementById('pair').classList.toggle('mobile',size.value !== '1366');
+  for(const b of buttons) b.setAttribute('aria-pressed',String(b===current));
+  document.querySelectorAll('figure a').forEach((link,index)=>{
+    const url = [index ? 'after' : 'before',size.value,current.dataset.shot].join('-')+'.png';
+    link.href=url;
+    link.firstElementChild.src=url;
+    link.firstElementChild.alt=(index?'P0c · ':'P0b.1 · ')+current.textContent+' · '+size.value+' px';
+  });
+  document.getElementById('note').textContent=notes[current.dataset.shot];
+}
+for(const b of buttons) b.onclick=()=>{current=b;update()};
+size.onchange=update;
+update();
+</script>
+</html>

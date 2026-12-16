@@ -1,0 +1,11 @@
+Chrome 159.0.8154.59
+360 sword Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi · Nhật ký
+Stage passed 360 sword
+360 pill Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi · Nhật ký
+Stage passed 360 pill
+360 dialogue Đột phá · Luyện Khí → Trúc Cơ · Đến Bia Thử Mạch · Cốc Lam Vụ · Tự đi · Nhật ký
+360 story Đột phá · Luyện Khí → Trúc Cơ · Đến Bia Thử Mạch · Cốc Lam Vụ · Tự đi · Nhật ký
+After pressing the story card stop
+Stage passed 360 story
+360 xp Đột phá · Luyện Khí → Trúc Cơ · Thiếu 10 tu vi · Hạ Lang Sương · Dùng chiêu · Nhật ký
+Stage passed 360 xp

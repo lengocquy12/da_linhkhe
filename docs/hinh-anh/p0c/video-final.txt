@@ -1,0 +1,25 @@
+Chrome 159.0.8154.59
+1366 guide Đột phá · Luyện Khí → Trúc Cơ · Đến Bia Thử Mạch · Cốc Lam Vụ · Tự đi · Nhật ký
+1366 ready Đột phá · Luyện Khí → Trúc Cơ · Né 3 đợt nước · Trúng 2 đợt sẽ thua · Bia Thử Mạch · Vào ải · Nhật ký
+1366 wave Ra ngoài cả hai vòng ·  · Trúng thêm 1 đợt sẽ thua ·  · Thử Mạch · Đợt 2/3 · Trúng 1/2 · 0,9 s · Rời ải
+1366 loss Thử Mạch · Trúng 2 đợt nước · Đến Bia Thử Mạch · Ra khỏi cả hai vòng · Về bia · Nhật ký
+1366 win Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+1366 paths Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+1366 lam-do Chính tuyến · Bước 1/4 · Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh. · Đã đến nơi · Trò chuyện · Nhật ký
+1366 finished c [ 'failed', 'won' ]
+360 guide Đột phá · Luyện Khí → Trúc Cơ · Đến Bia Thử Mạch · Cốc Lam Vụ · Tự đi · Nhật ký
+360 ready Đột phá · Luyện Khí → Trúc Cơ · Né 3 đợt nước · Trúng 2 đợt sẽ thua · Bia Thử Mạch · Vào ải · Nhật ký
+360 wave Ra ngoài cả hai vòng ·  · Trúng thêm 1 đợt sẽ thua ·  · Thử Mạch · Đợt 2/3 · Trúng 1/2 · 1,2 s · Rời ải
+360 loss Thử Mạch · Trúng 2 đợt nước · Đến Bia Thử Mạch · Ra khỏi cả hai vòng · Về bia · Nhật ký
+360 win Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+360 paths Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+360 lam-do Chính tuyến · Bước 1/4 · Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh. · Đã đến nơi · Trò chuyện · Nhật ký
+360 finished base [ 'failed', 'won' ]
+390 guide Đột phá · Luyện Khí → Trúc Cơ · Đến Bia Thử Mạch · Cốc Lam Vụ · Tự đi · Nhật ký
+390 ready Đột phá · Luyện Khí → Trúc Cơ · Né 3 đợt nước · Trúng 2 đợt sẽ thua · Bia Thử Mạch · Vào ải · Nhật ký
+390 wave Ra ngoài cả hai vòng ·  · Trúng thêm 1 đợt sẽ thua ·  · Thử Mạch · Đợt 2/3 · Trúng 1/2 · 1,2 s · Rời ải
+390 loss Thử Mạch · Trúng 2 đợt nước · Đến Bia Thử Mạch · Ra khỏi cả hai vòng · Về bia · Nhật ký
+390 win Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+390 paths Đường tu · Đã lên Trúc Cơ · Chọn môn phái · Xem sáu môn phái · Chọn phái · Nhật ký
+390 lam-do Chính tuyến · Bước 1/4 · Trao thẻ đồng cho Lam Độ ở Thành Vọng Tinh. · Đã đến nơi · Trò chuyện · Nhật ký
+390 finished c [ 'failed', 'won' ]

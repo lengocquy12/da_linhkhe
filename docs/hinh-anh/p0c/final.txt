@@ -1,0 +1,89 @@
+> linh-khe-online@0.1.0 test
+> node tests/motion.mjs && node tests/npc-art.mjs && node tests/boss-animation.mjs && node tests/boss-atlases.mjs && node tests/entrance.mjs && node tests/combat.mjs && node tests/combat-status.mjs && node tests/status-progression.mjs && node tests/basic.mjs && node tests/encounters.mjs && node tests/world-encounters.mjs && node tests/boss-world.mjs && node tests/loot-world.mjs && node tests/world-boss-live.mjs && node tests/boss-reconnect-reward.mjs && node tests/regional-encounters.mjs && node tests/regional-world.mjs && node tests/bestiary.mjs && node tests/bestiary-ui.mjs && node tests/character-stats.mjs && node tests/pve-attributes.mjs && node tests/quest-guide.mjs && node tests/act-one-visuals.mjs && node tests/act-one.mjs && node tests/path-specializations.mjs && node tests/kiem-vfx.mjs && node tests/pixelfx.mjs && node tests/martial-progression.mjs && node tests/martial-combat.mjs && node tests/martial-ui.mjs && node tests/act-two-visuals.mjs && node tests/act-two.mjs && node tests/act-three.mjs && node tests/act-three-martial.mjs && node tests/act-three-visuals.mjs && node tests/transmission.mjs && node tests/transmission-world.mjs && node tests/act-four.mjs && node tests/act-four-martial.mjs && node tests/act-four-visuals.mjs && node tests/act-four-transmission.mjs && node tests/pham-gioi-endgame.mjs && node tests/pham-gioi-martial.mjs && node tests/final-realms-transmission.mjs && node tests/final-realms-visuals.mjs && node tests/quest-mechanics.mjs && node tests/escort-reconnect.mjs && node tests/duoc-thuyen-world.mjs && node tests/duoc-thuyen-quest.mjs && node tests/duoc-thuyen-combat.mjs && node tests/duoc-thuyen-visuals.mjs && node tests/crowd-view.mjs && node tests/crowd-hunting.mjs && node tests/crowd-streams.mjs && node tests/crowd-saves.mjs && node tests/linh-lo-content.mjs && node tests/linh-lo.mjs && node tests/linh-lo-ui.mjs && node tests/first-equipment.mjs && node tests/town-content.mjs && node tests/settlement-world.mjs && node tests/town-quest-cues.mjs && node tests/online.mjs && node tests/hud-chat.mjs && node tests/hud-chat-view.mjs && node tests/campaign.mjs && node tests/saves.mjs && node tests/gd01.mjs && node tests/gd02.mjs && node tests/p0b.mjs && node tests/playtest.mjs && node tests/p0b1.mjs && node tests/gfx-01.mjs && node tests/p0c.mjs && node tests/p0c-http.mjs && node tests/p0c-matrix.mjs --items-only
+
+Camera coordinates, walk cycles, basic strikes, and cast animation transitions passed.
+Original NPC atlas identities, ground alignment, and sprite interaction passed.
+11 original boss atlases, fixed origin, authoritative attack timing, phase changes and reduced-motion poses passed.
+All 11 regional bosses serve unique 8-frame transparent atlases.
+A player can safely wait at the entrance.
+Both contributors were rewarded; the monster respawned with a new identity and full HP.
+A long-range hit draws aggro before the monster resets.
+Thiêu Đốt, Trúng Độc và Băng Phong được đồng bộ giữa hai phiên, đối chiếu ba cấp quái.
+Giải Độc Đan, Bí tịch độc qua nhiệm vụ solo và trạng thái trên khung nén đã qua.
+Basic attack windup, damage, approach, release and network expiry passed.
+Boss geometry, phase changes and safe spaces passed.
+World boss phases, close-range escapes, and elite behavior patterns passed.
+Shared boss warnings, sidestep, counter window and encounter restart passed.
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Two late Luyện Khí characters can dodge all three world-boss phases, collect private trophies and see a fresh respawn.
+Boss reward reconnect eligibility, private pickup and respawn passed.
+Verified 11 separated regional boss arenas, 44 attack plans, reachable melee openings, phases and unique loot.
+Two prepared characters at the suggested realm win both phases and collect unique trophies in all 11 regions.
+Bestiary rates are generated from the same rules that create actual loot.
+Bách khoa: tìm theo tên quái, đồ rơi, vùng và cấp bậc; hiển thị xác suất và số lượng chính xác.
+Character stats and skill previews update with actual equipment and combat formulas.
+PvE rates, gear, elemental matchups, misses, evasion, burn and synchronized critical hits passed.
+Nhiệm vụ: mặc định ghim chính tuyến, dùng đúng đích hộ tống, đi gần mục tiêu mà không tương tác.
+UI-03: travel, arrival, stop, stale actions, branch IDs, hidden and absent monsters, wait and retry passed.
+Lang Sương chung +24 tu vi, vẫn ở bước 2 của hộ tống và giữ nguyên Lang Sương riêng.
+P0c HUD: pin, travel, gate, stale release, XP, retry, water cues and one-shot ascension passed.
+Act I draws private story, visible evidence and exact water warning in low motion.
+Act I branch choices, personal encounters, craft recovery and two wedge beats verified.
+Trúc Cơ unlock, one-time selection, legacy profiles, six icon sets and shared specialization effects passed.
+Vạn Kiếm Quy Tông draws the same timed seal at both quality levels.
+PixelFX covers all schools, monster attacks, deaths, respawns and three pickup rarities.
+Hồi II: 6 phái, mốc võ học, khóa vòng nghỉ và Bí tịch cấp một lần đã qua.
+Võ học Hồi II kiểm tầm, hình chung hai phiên, hồi chiêu, Phân Lôi, dấu phù, đỡ đòn, cọc và nội tại.
+Võ học: hiển thị đúng ô theo cảnh giới, chỉ cho đổi tại vòng nghỉ và tách thao tác học, gán, gỡ Bí tịch.
+Hồi II: dấu mốc truyện và các tâm tác động trùng dữ liệu máy chủ.
+Hồi II checkpoints, evacuation branches, side quests, and all three solo manual sources passed.
+Hồi III measurements, interrupted holds, solo encounters, legacy saves, three trial rhythms and manual sources passed.
+Hồi III: võ học Nguyên Anh, quyền học Bí tịch, lưu bộ chiêu và vùng tác động hai phiên đã qua.
+Hồi III: dấu mốc cá nhân theo đúng vùng và ba cạnh Thần thông giữ đúng tọa độ máy chủ.
+Six distinct Thần thông conditions, personal practice award, fixed geometry, and cast ownership passed.
+All six solo transmissions earned by real inputs, with isolated peer and saved spell slot.
+Hồi IV fixed-XP story, persistent anchor, delayed signs, personal bosses, true/fake trial and both solo variant sources passed.
+Hồi IV: Sáu bộ Hóa Thần, thân thật/ảnh giả, hiệu ứng công cộng hai phiên và đòn tự tâm vào trận riêng.
+Hồi IV: neo, dấu thật/giả, ba điểm trận, dị bản và 14 glyph pixel hiển thị đúng.
+Hóa Thần variant ownership, equipped slot, real-target seal, and two timed lôi waves passed.
+Phàm giới cuối: tuyến cá nhân, cửa luân phiên, lưu chốt và Phi Thăng, năm lượt ải, bốn nguồn dị bản solo.
+48 late skill nodes, 24 real casts, ordinary hits and synchronized repeats passed.
+Four late variant sources, save eligibility, directional guard, proactive cleanse, formation shift and one-target recall passed.
+Năm vùng cuối: chỉ dấu riêng, thân boss, hình báo chính xác và 52 biểu tượng võ học.
+Ordered clues, hold interruption/retry and verified boss counter objectives passed.
+Both named boss counter quests completed against the real world loop.
+Older escort saves recover at the correct checkpoint and award completion once per character.
+Hộ Tống Dược Thuyền: unlock, checkpoints, owner-only boss, warning visibility, fight reset and credited public patrol passed.
+Hộ Tống Dược Thuyền: chọn bến trực tiếp, hai đường solo, save cũ, thưởng một lần và tuần bến lặp có cộng dồn đã qua.
+Hộ Tống Dược Thuyền: hai pha, luồng nước đổi chiều, vùng né solo và giới hạn bỏ pha đã kiểm.
+Hộ Tống Dược Thuyền: hai pha pixel, dấu sóng, nêm và chỉ đường theo nhánh đã qua.
+Crowded views bound cosmetic peers, preserve personal and boss state, and can omit only the campaign payload.
+Crowd hunting: spacing, spawn budget, respawn floor and a real 1 HP boss burst passed.
+Crowd streams: admission above 24, live frames and interactive campaign update passed.
+Asynchronous crowded saves preserve revisions, handle failed writes, and remain readable after restart.
+Nguồn Linh Lô, Khế Thử Lò và phần vật tư bù thiếu đã qua kiểm tra.
+Linh Lô: station rules, source hints, previews, starter support, old saves and durable operation replays passed.
+Linh Lô chọn đúng công thức, giải thích điều kiện và giữ mã giao dịch khi gửi lại.
+craftQuest ho-mach-dan HTTP ms {"0-join":180,"1-moc-tam":1012,"2-cong-ra-coc":1904,"3-bia-da":2330,"4-cong-ve-lam-vu":3209,"5-moc-tam":3548,"6-cong-ra-coc":4453,"7-tho-nem":5752,"8-coc-trang":6203,"9-cong-ve-lam-vu":7816,"10-moc-tam":8218,"11-ba-lien":9576,"12-cong-ra-coc":11804,"13-luong-thao":13516,"14-via-da":14394,"15-cong-ve-lam-vu":17604,"16-ban-ren":18429,"17-craft-response-lost":18438,"18-replayed":19478} combat simulation ms / HP {"firstHit":160,"used":9400,"reward":10300,"equipped":11100,"bites":[10,8]}
+loCraft phan-luu-doan-kiem HTTP ms {"0-join":135,"1-moc-tam":994,"2-cong-ra-coc":1906,"3-bia-da":2474,"4-cong-ve-lam-vu":3375,"5-moc-tam":3727,"6-cong-ra-coc":4620,"7-tho-nem":5881,"8-coc-trang":6324,"9-cong-ve-lam-vu":7955,"10-moc-tam":8385,"11-ba-lien":9682,"12-cong-ra-coc":11864,"13-luong-thao":13616,"14-via-da":14486,"15-cong-ve-lam-vu":17571,"16-ban-ren":18390,"17-craft-response-lost":18418,"18-replayed":19428} combat simulation ms / HP {"combos":[{"species":"wolf","skills":["basic","strike"],"remaining":[11,0]},{"species":"wolf","skills":["strike","strike"],"remaining":[0,0]},{"species":"wolf","skills":["basic","basic","basic"],"remaining":[0,0]},{"species":"spirit","skills":["basic","strike"],"remaining":[49,33]},{"species":"spirit","skills":["strike","strike"],"remaining":[28,10]}],"valve":[[58,58,58,42],[67,67,67,15]],"firstHit":160,"equipped":400,"firstArmedHit":560,"hpLoss":[[37,58],[44,67],[37,58],[44,67]]}
+loCraft ho-mach-dan HTTP ms {"0-join":132,"1-moc-tam":989,"2-cong-ra-coc":1901,"3-bia-da":2471,"4-cong-ve-lam-vu":3261,"5-moc-tam":3602,"6-cong-ra-coc":4553,"7-tho-nem":5820,"8-coc-trang":6270,"9-cong-ve-lam-vu":7807,"10-moc-tam":8164,"11-ba-lien":9522,"12-cong-ra-coc":11751,"13-luong-thao":13577,"14-via-da":14387,"15-cong-ve-lam-vu":17565,"16-ban-ren":18376,"17-craft-response-lost":18385,"18-replayed":19424} combat simulation ms / HP {"firstHit":160,"used":9400,"reward":10300,"equipped":11100,"bites":[10,8]}
+craftQuest phan-luu-doan-kiem HTTP ms {"0-join":143,"1-moc-tam":1002,"2-cong-ra-coc":1913,"3-bia-da":2485,"4-cong-ve-lam-vu":3386,"5-moc-tam":3844,"6-cong-ra-coc":4675,"7-tho-nem":5993,"8-coc-trang":6426,"9-cong-ve-lam-vu":8071,"10-moc-tam":8393,"11-ba-lien":9690,"12-cong-ra-coc":11872,"13-luong-thao":13624,"14-via-da":14496,"15-cong-ve-lam-vu":17717,"16-ban-ren":18482,"17-craft-response-lost":18488,"18-replayed":19951} combat simulation ms / HP {"combos":[{"species":"wolf","skills":["basic","strike"],"remaining":[11,0]},{"species":"wolf","skills":["strike","strike"],"remaining":[0,0]},{"species":"wolf","skills":["basic","basic","basic"],"remaining":[0,0]},{"species":"spirit","skills":["basic","strike"],"remaining":[49,33]},{"species":"spirit","skills":["strike","strike"],"remaining":[28,10]}],"valve":[[58,58,58,42],[67,67,67,15]],"firstHit":160,"equipped":400,"firstArmedHit":560,"hpLoss":[[37,58],[44,67],[37,58],[44,67]]}
+Khu dân cư, cổng hai chiều, thương nhân và các bước Tinh Sa Ký trỏ tới mốc thật.
+The main quest crosses a safe hub on foot, with no arrival bounce. Return arrays check range, combat and trial state.
+Town quest cues, vendor, side quest and safe boundary passed.
+Two players shared one map, saw movement and saw the same server-side damage.
+Regional chat validates sessions and text and reaches only the sender’s region.
+HUD chat separates messages by area and bounds each display channel.
+Pháp Tu cleared 98 story steps and all nine personal trials from a new character.
+Server restart restores the chosen path and gear using the profile key.
+GD-01A: 81 thresholds, credited XP, gate routing, trial interruption, session replacement and recovery passed.
+GD-02A: three isolated worlds, 8 transitions per config, 9th trial, rates, HP, clipping and wards passed.
+P0b: gating, modifiers, radius, peers, cooldowns, trial and path preview passed.
+Playtest: time accounting, privacy, control isolation, reconnect, item events and restart passed.
+P0b.1: isolation, restart, target identity, delay, HP/XP/loot, replay, interruption, idle, focus and costs passed.
+GFX-01: 120 server ticks identical in 3 modes, 4 targets, one cast, refusal, healing, UV, peer and school guards passed.
+P0c: eligibility, healing between hits, retry, exit, interruption, 0/1 hit wins and unchanged later trials passed.
+P0c HTTP: v1 profile, isolated storage, takeover, exit, fail, drops during/after, restart, single reward and private telemetry passed.
+{"escort":"reed","firstCraft":"phan-luu-doan-kiem","practice":"tu-phong","path":"phap_tu","trials":["failed","won"],"interaction":{"equipped":"phan-luu-doan-kiem","powerGain":9}}
+{"escort":"stone","firstCraft":"ho-mach-dan","practice":"tan-van","path":"phap_tu","trials":["failed","won"],"interaction":{"keptAtFullHp":true,"injury":10,"healing":10}}
