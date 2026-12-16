@@ -4,7 +4,7 @@ import { endgameLedger } from './final-realms-scene.mjs';
 import { mountBestiary } from './bestiary.mjs';
 import { paintSkillIcon } from './skill-art.mjs';
 import { expandFrame, PACKED_ACTORS } from './network-frame.mjs';
-import { ascension, fieldObjective, firstTrialGuide, routeObjective, trialBand,
+import { ascension, fieldObjective, firstTrialGuide, firstTrialTransition, routeObjective, trialBand,
   breakthroughGuide, fixedChoicePoint, guideMove, pinnedQuest, questChoicePoint, questTarget, questPlan, sameAction, routeCheck, stepKey } from './quest-guide.mjs';
 import { createLinhLoPanel } from './linh-lo-panel.mjs';
 import { createHudChat } from './hud-chat.mjs';
@@ -1980,7 +1980,9 @@ function connect(joined) {
     }
     const justOpenedPath = state?.campaign?.realm === 0 && incoming.campaign?.pathAvailable;
     const won = ascension(state?.campaign, incoming.campaign);
-    if (incoming.campaign?.p0c && state?.campaign?.pathAvailable && incoming.campaign.pathLocked) {
+    const transition = firstTrialTransition(state?.campaign, incoming.campaign, pinnedQuestId);
+    if (transition.pathChosen) {
+      pinnedQuestId = transition.pin;
       hideAscension();
       closeJourney(true);
     }
@@ -1991,6 +1993,7 @@ function connect(joined) {
     if (changedMap && incoming.map.settlement && byId('field-feedback').hidden) {
       showFieldFeedback(incoming.map.name + ' · Khu an toàn');
     }
+    if (transition.feedback) showFieldFeedback(transition.feedback);
     if (won) celebrate(incoming.campaign);
     else if (justOpenedPath && !incoming.campaign?.p0c && !profileDialog.open) setPanel('paths');
     if (queuedFieldTravel && !queuedFieldTravel.quest) {

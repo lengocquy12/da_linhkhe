@@ -158,7 +158,7 @@ assert.equal(escortQuest.type,'kill');
 assert.equal(escortQuest.target,'wolf');
 console.log('Lang Sương chung +24 tu vi, vẫn ở bước 2 của hộ tống và giữ nguyên Lang Sương riêng.');
 
-import { fieldObjective, firstTrialGuide, ascension, trialBand } from '../public/quest-guide.mjs';
+import { fieldObjective, firstTrialGuide, ascension, firstTrialTransition, trialBand } from '../public/quest-guide.mjs';
 
 {
   const stone = { id: 'bia-da', name: 'Bia Thử Mạch', x: 240, y: 100 };
@@ -213,6 +213,27 @@ import { fieldObjective, firstTrialGuide, ascension, trialBand } from '../public
   assert.equal(ascension(won, won), false);
   assert.equal(ascension(undefined, won), false);
   assert.equal(ascension(c, { ...won, trialResult: { result: 'won', attemptId: 'b' } }), false);
+  const lamDo = { id: 'ttm_main_01', target: 'lam-do' };
+  const chosen = { p0c: true, realm: 1, pathLocked: true, quests: [side, lamDo], breakthrough: { status: 'quest' } };
+  const unpinned = firstTrialTransition(won, chosen, null);
+  assert.equal(unpinned.pathChosen, true);
+  assert.equal(fieldObjective(chosen, unpinned.pin), lamDo, 'Sau khi gỡ ghim rồi chọn phái, trở lại gặp Lam Độ');
+  assert.equal(fieldObjective(chosen, firstTrialTransition(won, chosen, side.id).pin), side);
+  assert.equal(firstTrialTransition(chosen, chosen, null).pin, null);
+  assert.equal(firstTrialTransition(won, { ...chosen, p0c: false }, null).pin, null);
+
+  const failed = { ...c, trial: { status: 'ready' }, breakthrough: { ...b, status: 'travel' },
+    trialResult: { result: 'failed', attemptId: 'a' } };
+  const feedback = (before, after, pin = side.id) => firstTrialTransition(before, after, pin).feedback;
+  assert.equal(feedback(c, failed), 'Trúng 2 đợt nước. Hãy ra khỏi cả hai vòng.');
+  assert.equal(feedback(failed, failed), undefined);
+  assert.equal(feedback(undefined, failed), undefined);
+  assert.equal(feedback(c, failed, null), undefined);
+  assert.equal(feedback(c, failed, 'missing'), undefined);
+  assert.equal(feedback(c, { ...failed, trialResult: { result: 'failed', attemptId: 'b' } }), undefined);
+  for (const result of ['left', 'disconnect']) {
+    assert.equal(feedback(c, { ...failed, trialResult: { result, attemptId: 'a' } }), undefined);
+  }
   c.realm = 1;
   assert.equal(firstTrialGuide(c), undefined);
   assert.equal(trialBand(c), undefined);

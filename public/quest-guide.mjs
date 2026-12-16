@@ -56,10 +56,26 @@ export function routeObjective(campaign, id) {
   return id === trialObjective ? firstTrialGuide(campaign) : campaign.quests.find(q => q.id === id);
 }
 
+function firstTrialResult(before, after) {
+  if (before?.p0c && after?.p0c && before.realm === 0 && before.trial?.status === 'active' &&
+      before.trial.attemptId && before.trial.attemptId === after.trialResult?.attemptId) {
+    return after.trialResult.result;
+  }
+}
+
 export function ascension(before, after) {
-  return Boolean(before?.p0c && after?.p0c && before.realm === 0 && after.realm === 1 &&
-    before.trial?.status === 'active' && after.trialResult?.result === 'won' &&
-    before.trial.attemptId && before.trial.attemptId === after.trialResult.attemptId);
+  return after?.realm === 1 && firstTrialResult(before, after) === 'won';
+}
+
+export function firstTrialTransition(before, after, pin) {
+  const pathChosen = after?.p0c && before?.pathAvailable && after.pathLocked;
+  if (pathChosen && pin === null) pin = undefined;
+  let feedback;
+  if (after?.realm === 0 && firstTrialResult(before, after) === 'failed') {
+    const card = fieldObjective(after, pin);
+    if (card?.side || card?.optional) feedback = 'Trúng 2 đợt nước. Hãy ra khỏi cả hai vòng.';
+  }
+  return { pathChosen, pin, feedback };
 }
 
 export function trialBand({ p0c, realm, trial }) {
