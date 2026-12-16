@@ -1,0 +1,201 @@
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.
+Critical loot: {"deaths":["m1","m2"],"ids":["loot-1","loot-3","loot-2","loot-4"],"fangs":[2,2,0]}
+All 100 repetitions of single and critical drops passed.

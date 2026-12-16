@@ -1,0 +1,1 @@
+Baseline 17958ca: 60 summary rows, 6000 seed records, all values match. Fields: seed, a, b, bKills, bHits.

@@ -1,0 +1,157 @@
+walk pinned clv_duoc_thuyen_patrol m2 walk
+walk lost m5 => m9 walk {
+  serverToSnapshot: 39,
+  serverToMarker: 40,
+  serverToButton: 40,
+  serverToAnimationFrame: 55,
+  frames: 0
+}
+walk verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+select pinned clv_duoc_thuyen_patrol m2 walk
+select lost m4 => m8 select {
+  serverToSnapshot: 63,
+  serverToMarker: 64,
+  serverToButton: 64,
+  serverToAnimationFrame: 71,
+  frames: 0
+}
+select verified {
+  A: {
+    xp: 24,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 24
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+pressed pinned clv_duoc_thuyen_patrol m2 walk
+pressed lost m5 => m8 walk {
+  serverToSnapshot: 73,
+  serverToMarker: 73,
+  serverToButton: 73,
+  serverToAnimationFrame: 84,
+  frames: 0
+}
+pressed verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+chosen pinned clv_duoc_thuyen_patrol m2 walk
+chosen lost m5 => m8 walk {
+  serverToSnapshot: 54,
+  serverToMarker: 55,
+  serverToButton: 55,
+  serverToAnimationFrame: 68,
+  frames: 0
+}
+chosen verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 24, kills: 1, quest: 0, step: 0, count: 1, credited: 24 }
+}
+empty pinned clv_duoc_thuyen_patrol m2 walk
+empty lost m7 => null walk {
+  serverToSnapshot: 66,
+  serverToMarker: 67,
+  serverToButton: 67,
+  serverToAnimationFrame: 75,
+  frames: 0
+}
+empty verified {
+  A: {
+    xp: 243,
+    kills: 9,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 243
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+elite pinned clv_main_04 m109 walk
+elite verified {
+  A: {
+    xp: 77,
+    kills: 2,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 77
+  },
+  B: {
+    xp: 470,
+    kills: 0,
+    quest: 3,
+    step: 1,
+    count: undefined,
+    credited: 0
+  }
+}
+held-stop pinned clv_duoc_thuyen_patrol m2 walk
+held-stop lost m5 => m8 walk {
+  serverToSnapshot: 53,
+  serverToMarker: 55,
+  serverToButton: 55,
+  serverToAnimationFrame: 68,
+  frames: 0
+}
+held-stop verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+held-walk pinned clv_duoc_thuyen_patrol m2 walk
+held-walk lost m5 => m8 walk {
+  serverToSnapshot: 71,
+  serverToMarker: 72,
+  serverToButton: 72,
+  serverToAnimationFrame: 78,
+  frames: 0
+}
+held-walk verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+controls pinned clv_duoc_thuyen_patrol m2 walk
+controls verified {
+  A: { xp: 0, kills: 0, quest: 0, step: 0, count: undefined, credited: 0 },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}

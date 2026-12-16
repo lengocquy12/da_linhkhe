@@ -1,5 +1,41 @@
 # Cốc Lam Vụ · Đổi mục tiêu khi người khác hạ quái
 
+## Nghiệm thu bổ sung sau review 17958ca
+
+**16/12/2026 · Mã đã kiểm `35bceb9218d16b28bf63a152e6f2a47b73904694`** · [Review](../game-design/Linh_Khe_Review_17958ca.md) · [Bản vá](../game-design/Linh_Khe_17958ca.patch) · [Tổng hợp ID, lệnh và XP](../hinh-anh/quest-race/review-17958ca/summary.csv)
+
+Đã kiểm tra `git apply --check` và áp dụng cả hai phần của bản vá trên `17958ca`. Chỉ [game.js](../../public/game.js) đổi hành vi khi chơi. Hai tệp còn lại là [kiểm thử rơi đồ](../../tests/loot-world.mjs) và [kiểm thử Chrome](../../tools/quest-race-browser.mjs). Máy chủ, công thức chiến đấu, XP và phần thưởng giữ nguyên.
+
+**Trạng thái Git khác lúc viết review.** `main` và `origin/main` ở `6a31d0c`, cùng commit với tag `v0.2.0-alpha`. Đã hoàn tác lần fast-forward cục bộ tới `17958ca` khi có yêu cầu hoãn tích hợp, trước khi push main. Nhánh thử tiếp tục trên `17958ca`. Chờ nghiệm thu trước khi fast-forward một lần từ main đến đầu nhánh thử.
+
+### Giữ nút khi A hạ mục tiêu
+
+B ghim Tế Dược Tuần Canh. A hạ Mộc Ảnh `m5` tại bãi tự nhiên, HUD của B chỉ tới Lang Sương `m8`. B giữ nút tới khi thấy Tự đi với ID mới rồi mới nhả. Cột thời gian tính từ nhấn xuống tới lúc máy chủ ghi nhận A hạ quái, vượt khoảng chặn bấm lại 350 ms. Cột lệnh ghi số thứ tự gói cuối của B ở lúc click cũ và sau 390 ms quan sát. Số tăng khi B phát lệnh mới.
+
+| Bản và thiết bị | Nút giữ | Giữ tới lúc hạ | Lệnh khi nhả → sau khi nhả | Bấm lại có chủ ý |
+|---|---|---:|---|---|
+| [Trước · chuột](../hinh-anh/quest-race/review-17958ca/before-held-stop.json) | Dừng | 421 ms | 3 → 4, đi nhầm | Dừng bài thử ở lỗi |
+| [Trước · chuột](../hinh-anh/quest-race/review-17958ca/before-held-walk.json) | Tự đi | 426 ms | 1 → 2, đi nhầm | Dừng bài thử ở lỗi |
+| [Sau · chuột](../hinh-anh/quest-race/review-17958ca/desktop-held-stop.json) | Dừng | 415 ms | 3 → 3 | Lệnh 4 tới m8 |
+| [Sau · chạm](../hinh-anh/quest-race/review-17958ca/touch-held-stop.json) | Dừng | 406 ms | 3 → 3 | Lệnh 4 tới m8 |
+| [Sau · chuột](../hinh-anh/quest-race/review-17958ca/desktop-held-walk.json) | Tự đi | 406 ms | 1 → 1 | Lệnh 2 tới m8 |
+| [Sau · chạm](../hinh-anh/quest-race/review-17958ca/touch-held-walk.json) | Tự đi | 408 ms | 1 → 1 | Lệnh 2 tới m8 |
+| [Sau · chuột](../hinh-anh/quest-race/review-17958ca/desktop-pressed.json) | Chọn quái | 407 ms | 1 → 1 | Không tự chọn hoặc đánh |
+| [Sau · chạm](../hinh-anh/quest-race/review-17958ca/touch-pressed.json) | Chọn quái | 400 ms | 1 → 1 | Không tự chọn hoặc đánh |
+
+Trong ca Dừng, lệnh 1 đưa B đến điểm bắt đầu, lệnh 2 bắt đầu đi tới m5. Lệnh 3 hủy tuyến tại đúng vị trí B ở snapshot báo m5 chết, trước khi nhả nút. Sau vá vị trí này là (296, 821) trên desktop và (299, 817) trên chạm. B đứng yên tới lần bấm mới. Cả sáu ca giữ nút sau vá đều ghi được click thật, B không chọn, không đánh, không nhận XP và vẫn 0/4. A nhận 33 XP.
+
+[Đối chứng chuột](../hinh-anh/quest-race/review-17958ca/desktop-controls.json) và [đối chứng chạm](../hinh-anh/quest-race/review-17958ca/touch-controls.json) xác nhận Dừng khi quái sống, Enter bắt đầu đi và Space dừng khi nút có tiêu điểm. Hủy thao tác không gửi lệnh. Desktop phát sự kiện `pointercancel` bằng kịch bản rồi nhả ngoài thẻ. Cảm ứng dùng `touchCancel` của Chrome. [Kiểm riêng hàm xử lý](../hinh-anh/quest-race/review-17958ca/handler.txt) dùng `questPlan` và trình xử lý thật trong Node, thay đổi kế hoạch giữa nhấn và nhả. Dừng vẫn dùng được khi chỉ đổi ID gần nhất trên cùng bước và cùng bản đồ. Đổi tiến độ hoặc bản đồ làm lần nhấn cũ mất hiệu lực.
+
+### Rơi đồ và hồi quy
+
+- [Tái hiện trước vá](../hinh-anh/quest-race/review-17958ca/before-loot.txt) bằng cách cấp giá trị cố định cho `combatRandom` trong bản thử trên bộ nhớ. Với 0, hai quái m1 và m2 chết, mỗi người đóng góp thấy hai túi. Với 0,5 chỉ m1 chết. Nguyên nhân là bài cũ chỉ cố định nguồn ngẫu nhiên rơi đồ, còn bạo kích có thể đổi số quái chết.
+- [100 lần chạy sau vá](../hinh-anh/quest-race/review-17958ca/loot.txt) đều đạt cả hai tình huống. Giữ điều kiện chính xác một túi ở ca thường. Ca bạo kích kiểm hai ID quái, bốn ID túi riêng, nhặt lặp không cộng thêm, mỗi người đóng góp nhận đúng hai Lang Nha. Người đứng ngoài tới tận vị trí từng túi vẫn không nhìn thấy hoặc nhặt được.
+- [npm.cmd test](../hinh-anh/quest-race/review-17958ca/npm.txt) đạt 73/73 tệp. [Mô phỏng](../hinh-anh/quest-race/review-17958ca/simulation.txt) đạt 4.800 lượt bầy dựng sẵn và 1.200 lượt điểm sinh gốc. [Đối chiếu](../hinh-anh/quest-race/review-17958ca/simulation-check.txt) khớp đủ 60 dòng tổng hợp và từng bản ghi của [6.000 seed theo tổ hợp](../hinh-anh/quest-race/logs/seeds.jsonl), gồm XP hai người, số hạ và số đòn trúng của B.
+- [Chrome desktop](../hinh-anh/quest-race/review-17958ca/desktop.txt) và [Chrome cảm ứng giả lập](../hinh-anh/quest-race/review-17958ca/touch.txt) đều đạt 9/9 ca. Các lệnh chạy trong phần hồi quy bên dưới bao gồm ba ca mới `held-stop`, `held-walk` và `controls`. [UI-03 --combined --checks 1366](../hinh-anh/quest-race/review-17958ca/ui03.txt) đạt với hai phiên thấy cùng đòn đánh. Đây là kiểm thử tự động, mỗi ca một lượt trên mỗi cấu hình. Chưa đo điện thoại thật, mạng xa hoặc hành vi người chơi mới.
+
+## Kết quả gốc tại 17958ca trước bản vá bổ sung
+
 **16/12/2026 · Nhánh thử `codex/quest-target-race`** · [Yêu cầu và báo cáo gốc](../game-design/Linh_Khe_Review_6a31d0c.md) · [Bảng đo trình duyệt](../hinh-anh/quest-race/logs/browser.csv) · [60 nhóm mô phỏng](../hinh-anh/quest-race/logs/summary.csv)
 
 - Nền tích hợp `6a31d0c32146398ead620f0c9bbecda49161aa30`. Mã và kiểm thử `835f8d34e6b18579138bebc67245bd8d7c4062d3`. Worktree riêng, không gộp vào main. Bản chơi 4178 vẫn ở `6a31d0c`, cùng PID 11812 trước và sau kiểm tra. Bản sửa chỉ có trên nhánh thử.

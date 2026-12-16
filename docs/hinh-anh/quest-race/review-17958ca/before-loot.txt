@@ -1,0 +1,7 @@
+{"roll":0,"kills":[2,2,0],"deaths":["m1","m2"],"bags":[[{"id":"loot-1","x":821,"y":398,"kind":"loot","name":"Lang Nha","rarity":"common","count":1},{"id":"loot-3","x":835,"y":436,"kind":"loot","name":"Lang Nha","rarity":"common","count":1}],[{"id":"loot-2","x":821,"y":398,"kind":"loot","name":"Lang Nha","rarity":"common","count":1},{"id":"loot-4","x":835,"y":436,"kind":"loot","name":"Lang Nha","rarity":"common","count":1}],[]]}
+Reproduced: A contributor sees their own drop.
+
+2 !== 1
+ actual 2 expected 1
+{"roll":0.5,"kills":[1,1,0],"deaths":["m1"],"bags":[[{"id":"loot-1","x":821,"y":398,"kind":"loot","name":"Lang Nha","rarity":"common","count":1}],[{"id":"loot-2","x":821,"y":398,"kind":"loot","name":"Lang Nha","rarity":"common","count":1}],[]]}
+Private loot appears on the map, checks owner and proximity, grants once and expires.

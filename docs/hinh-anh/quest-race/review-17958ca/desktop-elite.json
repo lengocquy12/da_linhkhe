@@ -1,0 +1,193 @@
+{
+  "mode": "elite",
+  "chrome": "159.0.8154.59",
+  "mobile": false,
+  "events": [
+    {
+      "at": 1797414823701,
+      "tickTime": 1797414823669,
+      "who": "A",
+      "type": "impact",
+      "skill": "pulse",
+      "species": "spirit",
+      "damage": 144,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797414823701,
+      "tickTime": 1797414823669,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "spirit",
+      "requested": 33,
+      "credited": 33,
+      "overflow": 0
+    },
+    {
+      "at": 1797414823701,
+      "tickTime": 1797414823669,
+      "who": "A",
+      "type": "impact",
+      "skill": "pulse",
+      "species": "ban-can-moc-anh",
+      "damage": 216,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797414823701,
+      "tickTime": 1797414823669,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "ban-can-moc-anh",
+      "requested": 44,
+      "credited": 44,
+      "overflow": 0
+    }
+  ],
+  "sites": [
+    {
+      "id": "m1",
+      "kind": "wolf",
+      "x": 824,
+      "y": 395
+    },
+    {
+      "id": "m2",
+      "kind": "wolf",
+      "x": 872,
+      "y": 495
+    },
+    {
+      "id": "m3",
+      "kind": "spirit",
+      "x": 920,
+      "y": 325
+    },
+    {
+      "id": "m4",
+      "kind": "wolf",
+      "x": 408,
+      "y": 357
+    },
+    {
+      "id": "m5",
+      "kind": "spirit",
+      "x": 459,
+      "y": 613
+    },
+    {
+      "id": "m6",
+      "kind": "wolf",
+      "x": 1000,
+      "y": 651
+    },
+    {
+      "id": "m7",
+      "kind": "spirit",
+      "x": 1136,
+      "y": 530
+    },
+    {
+      "id": "m8",
+      "kind": "wolf",
+      "x": 313,
+      "y": 462
+    },
+    {
+      "id": "m9",
+      "kind": "wolf",
+      "x": 726,
+      "y": 738
+    }
+  ],
+  "start": {
+    "tick": 33,
+    "received": 1797414821758,
+    "at": 1797414821759,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m109",
+    "species": "ban-can-moc-anh",
+    "story": "upper-valve",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 184,
+    "xp": 470,
+    "kills": 0,
+    "progress": 0,
+    "step": 2,
+    "quest": "clv_main_04",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": []
+  },
+  "publicId": "m10",
+  "after": {
+    "tick": 64,
+    "received": 1797414824134,
+    "at": 1797414824135,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m109",
+    "species": "ban-can-moc-anh",
+    "story": "upper-valve",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 184,
+    "xp": 470,
+    "kills": 0,
+    "progress": 0,
+    "step": 2,
+    "quest": "clv_main_04",
+    "alive": [
+      "m1",
+      "m2",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [
+      "m3"
+    ],
+    "raf": 1797414824138
+  },
+  "progress": {
+    "A": {
+      "xp": 77,
+      "kills": 2,
+      "quest": 0,
+      "step": 0,
+      "credited": 77
+    },
+    "B": {
+      "xp": 470,
+      "kills": 0,
+      "quest": 3,
+      "step": 1,
+      "credited": 0
+    }
+  },
+  "ok": true,
+  "commands": [],
+  "gestures": []
+}

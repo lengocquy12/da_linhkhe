@@ -1,0 +1,600 @@
+{
+  "mode": "controls",
+  "chrome": "159.0.8154.59",
+  "mobile": false,
+  "events": [],
+  "sites": [
+    {
+      "id": "m1",
+      "kind": "wolf",
+      "x": 824,
+      "y": 395
+    },
+    {
+      "id": "m2",
+      "kind": "wolf",
+      "x": 872,
+      "y": 495
+    },
+    {
+      "id": "m3",
+      "kind": "spirit",
+      "x": 920,
+      "y": 325
+    },
+    {
+      "id": "m4",
+      "kind": "wolf",
+      "x": 408,
+      "y": 357
+    },
+    {
+      "id": "m5",
+      "kind": "spirit",
+      "x": 459,
+      "y": 613
+    },
+    {
+      "id": "m6",
+      "kind": "wolf",
+      "x": 1000,
+      "y": 651
+    },
+    {
+      "id": "m7",
+      "kind": "spirit",
+      "x": 1136,
+      "y": 530
+    },
+    {
+      "id": "m8",
+      "kind": "wolf",
+      "x": 313,
+      "y": 462
+    },
+    {
+      "id": "m9",
+      "kind": "wolf",
+      "x": 726,
+      "y": 738
+    }
+  ],
+  "start": {
+    "tick": 84,
+    "received": 1797414636629,
+    "at": 1797414636630,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m2",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797414636638
+  },
+  "before": {
+    "tick": 128,
+    "received": 1797414640013,
+    "at": 1797414640014,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m5",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 210,
+    "y": 930,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797414640038
+  },
+  "cancelled": {
+    "tick": 134,
+    "received": 1797414640458,
+    "at": 1797414640458,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m5",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 210,
+    "y": 930,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797414640478
+  },
+  "pointer": {
+    "start": {
+      "tick": 134,
+      "received": 1797414640458,
+      "at": 1797414640458,
+      "label": "Tự đi",
+      "kind": "walk",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 210,
+      "y": 930,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": [],
+      "raf": 1797414640478
+    },
+    "during": {
+      "tick": 136,
+      "received": 1797414640615,
+      "at": 1797414640616,
+      "label": "Dừng",
+      "kind": "stop",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 221,
+      "y": 916,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": [],
+      "raf": 1797414640632
+    },
+    "after": {
+      "tick": 142,
+      "received": 1797414641062,
+      "at": 1797414641064,
+      "label": "Tự đi",
+      "kind": "walk",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 221,
+      "y": 916,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": []
+    }
+  },
+  "keyboard": {
+    "start": {
+      "tick": 142,
+      "received": 1797414641062,
+      "at": 1797414641064,
+      "label": "Tự đi",
+      "kind": "walk",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 221,
+      "y": 916,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": [],
+      "raf": 1797414641075
+    },
+    "during": {
+      "tick": 143,
+      "received": 1797414641136,
+      "at": 1797414641136,
+      "label": "Dừng",
+      "kind": "stop",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 232,
+      "y": 902,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": [],
+      "raf": 1797414641143
+    },
+    "after": {
+      "tick": 148,
+      "received": 1797414641524,
+      "at": 1797414641525,
+      "label": "Tự đi",
+      "kind": "walk",
+      "disabled": false,
+      "visible": true,
+      "id": "m5",
+      "species": "spirit",
+      "waiting": false,
+      "selected": null,
+      "x": 232,
+      "y": 902,
+      "hp": 166,
+      "xp": 0,
+      "kills": 0,
+      "progress": 0,
+      "quest": "clv_duoc_thuyen_patrol",
+      "alive": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6",
+        "m7",
+        "m8",
+        "m9"
+      ],
+      "gone": [],
+      "raf": 1797414641544
+    }
+  },
+  "after": {
+    "tick": 148,
+    "received": 1797414641524,
+    "at": 1797414641525,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m5",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 232,
+    "y": 902,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797414641544
+  },
+  "progress": {
+    "A": {
+      "xp": 0,
+      "kills": 0,
+      "quest": 0,
+      "step": 0,
+      "credited": 0
+    },
+    "B": {
+      "xp": 0,
+      "kills": 0,
+      "quest": 0,
+      "step": 0,
+      "count": 0,
+      "credited": 0
+    }
+  },
+  "ok": true,
+  "commands": [
+    {
+      "at": 1797414637129,
+      "destination": {
+        "x": 210,
+        "y": 930
+      },
+      "seq": 1
+    },
+    {
+      "at": 1797414640553,
+      "seq": 2,
+      "destination": {
+        "x": 417.7272655496473,
+        "y": 668.2636454074443
+      }
+    },
+    {
+      "at": 1797414640676,
+      "seq": 3,
+      "destination": {
+        "x": 221,
+        "y": 916
+      }
+    },
+    {
+      "at": 1797414641099,
+      "seq": 4,
+      "destination": {
+        "x": 417.7152055100144,
+        "y": 668.2540717216973
+      }
+    },
+    {
+      "at": 1797414641155,
+      "seq": 5,
+      "destination": {
+        "x": 232,
+        "y": 902
+      }
+    }
+  ],
+  "gestures": [
+    {
+      "at": 1797414640071,
+      "type": "pointerdown",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "walk",
+      "id": "m5",
+      "x": 210,
+      "y": 930,
+      "seq": 1
+    },
+    {
+      "at": 1797414640083,
+      "type": "pointercancel",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "walk",
+      "id": "m5",
+      "x": 210,
+      "y": 930,
+      "seq": 1
+    },
+    {
+      "at": 1797414640549,
+      "type": "pointerdown",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "walk",
+      "id": "m5",
+      "x": 210,
+      "y": 930,
+      "seq": 1
+    },
+    {
+      "at": 1797414640549,
+      "type": "pointerup",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "walk",
+      "id": "m5",
+      "x": 210,
+      "y": 930,
+      "seq": 1
+    },
+    {
+      "at": 1797414640550,
+      "type": "click",
+      "detail": 1,
+      "pointer": "mouse",
+      "kind": "walk",
+      "id": "m5",
+      "x": 210,
+      "y": 930,
+      "seq": 1
+    },
+    {
+      "at": 1797414640674,
+      "type": "pointerdown",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "stop",
+      "id": "m5",
+      "x": 221,
+      "y": 916,
+      "seq": 2
+    },
+    {
+      "at": 1797414640675,
+      "type": "pointerup",
+      "detail": 0,
+      "pointer": "mouse",
+      "kind": "stop",
+      "id": "m5",
+      "x": 221,
+      "y": 916,
+      "seq": 2
+    },
+    {
+      "at": 1797414640675,
+      "type": "click",
+      "detail": 1,
+      "pointer": "mouse",
+      "kind": "stop",
+      "id": "m5",
+      "x": 221,
+      "y": 916,
+      "seq": 2
+    },
+    {
+      "at": 1797414641097,
+      "type": "keydown",
+      "detail": 0,
+      "key": "Enter",
+      "kind": "walk",
+      "id": "m5",
+      "x": 221,
+      "y": 916,
+      "seq": 3
+    },
+    {
+      "at": 1797414641098,
+      "type": "click",
+      "detail": 0,
+      "pointer": "",
+      "kind": "walk",
+      "id": "m5",
+      "x": 221,
+      "y": 916,
+      "seq": 3
+    },
+    {
+      "at": 1797414641153,
+      "type": "keydown",
+      "detail": 0,
+      "key": " ",
+      "kind": "stop",
+      "id": "m5",
+      "x": 232,
+      "y": 902,
+      "seq": 4
+    },
+    {
+      "at": 1797414641154,
+      "type": "keyup",
+      "detail": 0,
+      "key": " ",
+      "kind": "stop",
+      "id": "m5",
+      "x": 232,
+      "y": 902,
+      "seq": 4
+    },
+    {
+      "at": 1797414641154,
+      "type": "click",
+      "detail": 0,
+      "pointer": "",
+      "kind": "stop",
+      "id": "m5",
+      "x": 232,
+      "y": 902,
+      "seq": 4
+    }
+  ]
+}
