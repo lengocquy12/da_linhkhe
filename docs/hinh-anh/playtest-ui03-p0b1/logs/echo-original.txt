@@ -1,0 +1,5 @@
+chrome 158.0.8127.108 tan-van restored
+msedge 159.0.4402.55 tu-phong restored
+pulse [ [ 10, 3, 390 ], [ 10, 3, 390 ] ]
+shared echo [ [ 17, 'm1', 10 ], [ 18, 'm2', 10 ], [ 19, 'm3', 10 ] ]
+Both browsers saw the same strike [ 29, 29 ]

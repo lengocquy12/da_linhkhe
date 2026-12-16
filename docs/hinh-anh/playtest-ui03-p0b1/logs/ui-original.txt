@@ -1,0 +1,31 @@
+1366 158.0.8127.108
+1366 496 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 1703 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+1366 2299 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Cốc Lam Vụ · Tự đi
+1366 3242 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Đã đến nơi · Kiểm tra
+1366 3802 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Lam Vụ Thôn · Tự đi
+1366 4486 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Đã đến nơi · Báo tin
+1366 5086 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Cốc Lam Vụ · Tự đi
+1366 6620 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Đã đến nơi · Trò chuyện
+1366 7164 Chính tuyến · Bước 2/3 · Chọn lối qua Cọc trắng · Chọn đường đi · Chọn lối
+1366 8525 Chính tuyến · Bước 2/3 · Dẫn Thợ Nêm qua Cọc trắng · Đã đến nơi · Qua cọc
+1366 9202 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 11299 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 11904 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+1366 12521 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Theo dấu vàng · Tự đi
+1366 14292 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Đã đến nơi · Trò chuyện
+1366 14824 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Cốc Lam Vụ · Tự đi
+1366 16910 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Đã đến nơi · Hái lá
+1366 17517 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Theo dấu vàng · Tự đi
+1366 18496 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Đã đến nơi · Lấy mẫu
+1366 19100 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+1366 22200 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+1366 23414 Chính tuyến · Bước 4/5 · Đến bàn rèn · Đã đến nơi · Mở lò
+1366 24096 Chính tuyến · Bước 5/5 · Chọn món để chế tác · Tự chọn món · Chế tác
+1366 25873 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi
+1366 28293 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi
+1366 29994 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Đã đến nơi · Kiểm tra
+1366 31009 Chính tuyến · Bước 2/3 · Hạ Bàn Căn Mộc Ảnh · Tới bãi quái · Tự đi
+1366 31758 Chính tuyến · Bước 2/3 · Hạ Bàn Căn Mộc Ảnh · Né vệt báo, đánh khi rễ hạ · Chọn quái
+1366 34406 Chính tuyến · Bước 3/3 · Gạt Van phụ trên · Đã đến nơi · Gạt van
+1366 completed, no journal, no duplicate interactions, HUD fits

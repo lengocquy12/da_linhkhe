@@ -1,0 +1,444 @@
+{
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "steps": [
+    {
+      "ms": 498,
+      "label": "Chính tuyến · Bước 1/3\nGặp Mộc Tầm\nTheo dấu vàng\nTự đi"
+    },
+    {
+      "ms": 1714,
+      "label": "Chính tuyến · Bước 1/3\nGặp Mộc Tầm\nĐã đến nơi\nTrò chuyện"
+    },
+    {
+      "ms": 2282,
+      "label": "Chính tuyến · Bước 2/3\nKiểm tra Bia đá\nCốc Lam Vụ\nTự đi"
+    },
+    {
+      "ms": 3226,
+      "label": "Chính tuyến · Bước 2/3\nKiểm tra Bia đá\nĐã đến nơi\nKiểm tra"
+    },
+    {
+      "ms": 4097,
+      "label": "Chính tuyến · Bước 3/3\nVề gặp Mộc Tầm\nLam Vụ Thôn\nTự đi"
+    },
+    {
+      "ms": 4901,
+      "label": "Chính tuyến · Bước 3/3\nVề gặp Mộc Tầm\nĐã đến nơi\nBáo tin"
+    },
+    {
+      "ms": 5502,
+      "label": "Chính tuyến · Bước 1/3\nTìm Thợ Nêm\nCốc Lam Vụ\nTự đi"
+    },
+    {
+      "ms": 7071,
+      "label": "Chính tuyến · Bước 1/3\nTìm Thợ Nêm\nĐã đến nơi\nTrò chuyện"
+    },
+    {
+      "ms": 7748,
+      "label": "Chính tuyến · Bước 2/3\nChọn lối qua Cọc trắng\nChọn đường đi\nChọn lối"
+    },
+    {
+      "ms": 9464,
+      "label": "Chính tuyến · Bước 2/3\nDẫn Thợ Nêm qua Cọc trắng\nĐã đến nơi\nQua cọc"
+    },
+    {
+      "ms": 10326,
+      "label": "Chính tuyến · Bước 3/3\nĐưa Thợ Nêm về gặp Mộc Tầm\nTheo dấu vàng\nTự đi"
+    },
+    {
+      "ms": 12521,
+      "label": "Chính tuyến · Bước 3/3\nĐưa Thợ Nêm về gặp Mộc Tầm\nTheo dấu vàng\nTự đi"
+    },
+    {
+      "ms": 13240,
+      "label": "Chính tuyến · Bước 3/3\nĐưa Thợ Nêm về gặp Mộc Tầm\nĐã đến nơi\nTrò chuyện"
+    },
+    {
+      "ms": 13901,
+      "label": "Chính tuyến · Bước 1/5\nGặp Bà Liên\nTheo dấu vàng\nTự đi"
+    },
+    {
+      "ms": 15683,
+      "label": "Chính tuyến · Bước 1/5\nGặp Bà Liên\nĐã đến nơi\nTrò chuyện"
+    },
+    {
+      "ms": 16362,
+      "label": "Chính tuyến · Bước 2/5\nHái Lam Diệp Thảo\nCốc Lam Vụ\nTự đi"
+    },
+    {
+      "ms": 18596,
+      "label": "Chính tuyến · Bước 2/5\nHái Lam Diệp Thảo\nĐã đến nơi\nHái lá"
+    },
+    {
+      "ms": 19145,
+      "label": "Chính tuyến · Bước 3/5\nLấy Thanh Thiết\nTheo dấu vàng\nTự đi"
+    },
+    {
+      "ms": 20153,
+      "label": "Chính tuyến · Bước 3/5\nLấy Thanh Thiết\nĐã đến nơi\nLấy mẫu"
+    },
+    {
+      "ms": 20762,
+      "label": "Chính tuyến · Bước 4/5\nĐến bàn rèn\nLam Vụ Thôn\nTự đi"
+    },
+    {
+      "ms": 23855,
+      "label": "Chính tuyến · Bước 4/5\nĐến bàn rèn\nLam Vụ Thôn\nTự đi"
+    },
+    {
+      "ms": 25039,
+      "label": "Chính tuyến · Bước 4/5\nĐến bàn rèn\nĐã đến nơi\nMở lò"
+    },
+    {
+      "ms": 25720,
+      "label": "Chính tuyến · Bước 5/5\nChọn món để chế tác\nTự chọn món\nChế tác"
+    },
+    {
+      "ms": 27596,
+      "label": "Chính tuyến · Bước 1/3\nKiểm tra Thềm cống\nCốc Lam Vụ\nTự đi"
+    },
+    {
+      "ms": 30609,
+      "label": "Chính tuyến · Bước 1/3\nKiểm tra Thềm cống\nCốc Lam Vụ\nTự đi"
+    },
+    {
+      "ms": 32305,
+      "label": "Chính tuyến · Bước 1/3\nKiểm tra Thềm cống\nĐã đến nơi\nKiểm tra"
+    },
+    {
+      "ms": 33447,
+      "label": "Chính tuyến · Bước 2/3\nHạ Bàn Căn Mộc Ảnh\nTới bãi quái\nTự đi"
+    },
+    {
+      "ms": 34159,
+      "label": "Chính tuyến · Bước 2/3\nHạ Bàn Căn Mộc Ảnh\nNé vệt báo, đánh khi rễ hạ\nChọn quái"
+    },
+    {
+      "ms": 37098,
+      "label": "Chính tuyến · Bước 3/3\nGạt Van phụ trên\nĐã đến nơi\nGạt van"
+    }
+  ],
+  "inputs": [
+    {
+      "ms": 626,
+      "destination": {
+        "x": 700.0025505649518,
+        "y": 422.5050247417682
+      }
+    },
+    {
+      "ms": 1781,
+      "action": "interact",
+      "target": "moc-tam"
+    },
+    {
+      "ms": 2356,
+      "action": "travel",
+      "target": "coc-lam-vu"
+    },
+    {
+      "ms": 2451,
+      "destination": {
+        "x": 669.6476515161809,
+        "y": 455.8102104259297
+      }
+    },
+    {
+      "ms": 3558,
+      "action": "interact",
+      "target": "bia-da"
+    },
+    {
+      "ms": 4239,
+      "action": "travel",
+      "target": "lam-vu-thon"
+    },
+    {
+      "ms": 4320,
+      "destination": {
+        "x": 790.992141086083,
+        "y": 450.6294318696453
+      }
+    },
+    {
+      "ms": 4984,
+      "action": "interact",
+      "target": "moc-tam"
+    },
+    {
+      "ms": 5571,
+      "action": "travel",
+      "target": "coc-lam-vu"
+    },
+    {
+      "ms": 5586,
+      "destination": {
+        "x": 578.9738518282243,
+        "y": 299.26005779071824
+      }
+    },
+    {
+      "ms": 7179,
+      "action": "interact",
+      "target": "tho-nem"
+    },
+    {
+      "ms": 8942,
+      "action": "chooseEscortRoute",
+      "target": "reed"
+    },
+    {
+      "ms": 9559,
+      "action": "interact",
+      "target": "coc-trang"
+    },
+    {
+      "ms": 10441,
+      "destination": {
+        "x": 809,
+        "y": 540
+      }
+    },
+    {
+      "ms": 12608,
+      "destination": {
+        "x": 790.992141086083,
+        "y": 450.6294318696453
+      }
+    },
+    {
+      "ms": 13340,
+      "action": "interact",
+      "target": "moc-tam"
+    },
+    {
+      "ms": 13956,
+      "destination": {
+        "x": 506.5833801580973,
+        "y": 520.1824210426249
+      }
+    },
+    {
+      "ms": 15757,
+      "action": "interact",
+      "target": "ba-lien"
+    },
+    {
+      "ms": 16460,
+      "action": "travel",
+      "target": "coc-lam-vu"
+    },
+    {
+      "ms": 16479,
+      "destination": {
+        "x": 968.0084349327963,
+        "y": 704.8576260580104
+      }
+    },
+    {
+      "ms": 18657,
+      "action": "interact",
+      "target": "luong-thao"
+    },
+    {
+      "ms": 19220,
+      "destination": {
+        "x": 862.767500677765,
+        "y": 694.8162097430095
+      }
+    },
+    {
+      "ms": 20219,
+      "action": "interact",
+      "target": "via-da"
+    },
+    {
+      "ms": 20827,
+      "destination": {
+        "x": 809,
+        "y": 540
+      }
+    },
+    {
+      "ms": 23910,
+      "action": "travel",
+      "target": "lam-vu-thon"
+    },
+    {
+      "ms": 23972,
+      "destination": {
+        "x": 744.8933759276658,
+        "y": 347.3626548417404
+      }
+    },
+    {
+      "ms": 25126,
+      "action": "interact",
+      "target": "ban-ren"
+    },
+    {
+      "ms": 26522,
+      "action": "loCraft",
+      "target": "phan-luu-doan-kiem"
+    },
+    {
+      "ms": 27687,
+      "action": "travel",
+      "target": "coc-lam-vu"
+    },
+    {
+      "ms": 27751,
+      "destination": {
+        "x": 896.9899825153157,
+        "y": 396.7737990720134
+      }
+    },
+    {
+      "ms": 28124,
+      "destination": {
+        "x": 741,
+        "y": 472
+      }
+    },
+    {
+      "ms": 29427,
+      "action": "travel",
+      "target": "lam-vu-thon"
+    },
+    {
+      "ms": 30661,
+      "action": "travel",
+      "target": "coc-lam-vu"
+    },
+    {
+      "ms": 30695,
+      "destination": {
+        "x": 896.9899825153157,
+        "y": 396.7737990720134
+      }
+    },
+    {
+      "ms": 32895,
+      "action": "interact",
+      "target": "them-cong"
+    },
+    {
+      "ms": 33511,
+      "destination": {
+        "x": 944.422918042374,
+        "y": 383.9901729264284
+      }
+    },
+    {
+      "ms": 35157,
+      "skill": "heal",
+      "target": "m109"
+    },
+    {
+      "ms": 35400,
+      "skill": "pulse",
+      "target": "m109"
+    },
+    {
+      "ms": 35778,
+      "skill": "strike",
+      "target": "m109"
+    },
+    {
+      "ms": 36228,
+      "skill": "basic",
+      "target": "m109"
+    },
+    {
+      "ms": 36640,
+      "skill": "strike",
+      "target": "m109"
+    },
+    {
+      "ms": 37658,
+      "action": "interact",
+      "target": "van-tren"
+    }
+  ],
+  "journalOpens": 0,
+  "combat": {
+    "deathsBeforeValve": 0,
+    "heals": 1,
+    "echoMs": 390,
+    "dodgeHint": "Né vệt báo, đánh khi rễ hạ"
+  },
+  "paint": {
+    "mode": "c",
+    "sluice": 1172,
+    "composites": 56,
+    "c": [
+      30
+    ],
+    "pixel": [],
+    "cue": 0,
+    "circles": 0,
+    "echo": 0
+  },
+  "layout": [
+    {
+      "label": "start",
+      "hits": [],
+      "buttons": [
+        [
+          193,
+          73.421875
+        ],
+        [
+          49,
+          73.421875
+        ]
+      ]
+    },
+    {
+      "label": "village",
+      "hits": [],
+      "buttons": [
+        [
+          193,
+          73.421875
+        ],
+        [
+          49,
+          73.421875
+        ]
+      ]
+    },
+    {
+      "label": "arrived",
+      "hits": [],
+      "buttons": [
+        [
+          193,
+          73.421875
+        ],
+        [
+          49,
+          73.421875
+        ]
+      ]
+    },
+    {
+      "label": "elite",
+      "hits": [],
+      "buttons": [
+        [
+          193,
+          75.609375
+        ],
+        [
+          49,
+          75.609375
+        ]
+      ]
+    }
+  ],
+  "completedMs": 39004
+}

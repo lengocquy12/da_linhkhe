@@ -1,0 +1,4 @@
+shared echo [ [ 15, 'm1', 10 ], [ 16, 'm2', 10 ], [ 17, 'm3', 10 ] ]
+paint c {"sluice":997,"composites":28,"c":[9],"pixel":[],"cue":0,"circles":0,"echo":156}
+paint c {"sluice":284,"composites":46,"c":[9],"pixel":[],"cue":0,"circles":0,"echo":180}
+AssertionError [ERR_ASSERTION]: Thiếu cảnh báo nhịp hai Tán Vân

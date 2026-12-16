@@ -1,0 +1,335 @@
+{
+  "config": "p0b",
+  "commit": "43ab70077d84b9ae8b461d00aa79660311a33ff1",
+  "status": "?? docs/game-design/Linh_Khe_Review_UI03_P0b1.md",
+  "count": 100,
+  "quests": [
+    3,
+    4,
+    5,
+    6
+  ],
+  "groups": [
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "late",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "idle",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "late",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "idle",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "late",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "idle",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "BA",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "late",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "idle",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "conserve"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "spirit",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "conserve"
+    },
+    {
+      "kind": "ban-can-moc-anh",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "ban-can-moc-anh",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "conserve"
+    },
+    {
+      "kind": "ham-toa-suong-lang",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "ham-toa-suong-lang",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "conserve"
+    },
+    {
+      "kind": "lam-giac-trach-thu",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "lam-giac-trach-thu",
+      "layout": [
+        0
+      ],
+      "order": "solo",
+      "rotation": "conserve"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        35,
+        -35,
+        70,
+        -70
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "wolf",
+      "layout": [
+        0,
+        45,
+        -45,
+        90,
+        -90
+      ],
+      "order": "solo",
+      "rotation": "full"
+    },
+    {
+      "kind": "ham-toa-suong-lang",
+      "layout": [
+        0
+      ],
+      "order": "AB",
+      "rotation": "full"
+    },
+    {
+      "kind": "lam-giac-trach-thu",
+      "layout": [
+        0
+      ],
+      "order": "AB",
+      "rotation": "full"
+    }
+  ],
+  "map": "coc-lam-vu",
+  "tick": 65,
+  "gear": "phan-luu-doan-kiem",
+  "skills": [
+    "pulse",
+    "strike",
+    "basic"
+  ],
+  "distance": 48
+}

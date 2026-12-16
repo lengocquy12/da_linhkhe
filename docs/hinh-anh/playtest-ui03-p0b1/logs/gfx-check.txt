@@ -1,0 +1,6 @@
+Projected CSS px 216 worst 0.6598
+base Canvas atlas draws 60 WebGL composites 0 peak orbs 0
+low Canvas atlas draws 60 WebGL composites 0 peak orbs 0
+b Canvas atlas draws 0 WebGL composites 60 peak orbs 1
+c Canvas atlas draws 0 WebGL composites 60 peak orbs 1
+PASS: camera, duplicate cast, 10 returns, suspend, lost context, low/economy, blocked import and no WebGL.

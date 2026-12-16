@@ -1,0 +1,7 @@
+chrome 158.0.8127.108 tan-van restored
+msedge 159.0.4402.55 tu-phong restored
+pulse [ [ 13, 3, 390 ], [ 13, 3, 390 ] ]
+shared echo [ [ 19, 'm1', 10 ], [ 20, 'm3', 10 ] ]
+Both browsers saw the same strike [ 37, 37 ]
+paint c {"sluice":560,"composites":51,"c":[13],"pixel":[],"cue":7,"circles":7,"echo":122}
+paint c {"sluice":1491,"composites":41,"c":[13],"pixel":[],"cue":2,"circles":2,"echo":120}

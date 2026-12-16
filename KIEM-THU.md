@@ -1,5 +1,28 @@
 # Kiểm thử Linh Khê Online
 
+## Bản chơi thử chung ở 4178
+
+Chạy từ gốc worktree `codex/playtest-ui03-p0b1`. [Biên bản và log](docs/ba/PLAYTEST-UI03-P0B1.md) phân biệt phiên cục bộ có lưu với những lượt chạy trên cổng tạm. Để thử trực tiếp, chạy `npm.cmd run playtest:p0b1` rồi mở [bản B + C](http://127.0.0.1:4178/?gfx=c). Trình duyệt cần WebGL2 để xác nhận C.
+
+Các lệnh trình duyệt bên dưới cần Node có Playwright, Chrome và Edge. Để ghi video cần FFmpeg của Playwright. Chỉ lệnh `--live` dùng máy chủ 4178 đã mở và tạo hai hồ sơ thử. Những lệnh còn lại dùng máy chủ tạm, lưu bằng chứng ở `.linh-khe/ui03-p0b1/`. Bỏ `--combined` để dùng lại bài thử của từng nhánh gốc.
+
+```powershell
+npm.cmd test
+node tools/ui03-browser.mjs --live --checks 1366
+node tools/ui03-browser.mjs --combined --video
+node tools/ui03-browser.mjs --combined --checks
+node tools/ui03-browser.mjs --combined --side 390
+node tools/p0b1-browser.mjs --combined
+node tools/p0b1-browser.mjs --combined --pixel
+node tools/gfx-check.mjs
+node tools/act-two-seeds.mjs
+node tests/p0b1-balance.mjs --confirm
+node tests/p0b1-balance.mjs --p0b1 --confirm
+node tests/p0b1-acceptance.mjs
+```
+
+Để chẩn đoán riêng, chạy `node tests/act-two.mjs --seed=8 --control` ở vị trí cũ rồi bỏ `--control` để so với vị trí mới. `node tools/act-two-seeds.mjs --control` chạy lại đối chứng cũ từ seed 0 đến 99. Hai lệnh đối chứng này chủ đích tái hiện lỗi và trả mã khác 0 khi bắt gặp lỗi, nằm ngoài `npm.cmd test`. Dòng JSON khi hết hạn ghi HP, vùng tia, số đòn trúng và tiến trình.
+
 ## Kiểm tra GFX-01
 
 `npm.cmd test` gồm [đối chiếu GFX với cùng seed](tests/gfx-01.mjs). Các lệnh tùy chọn bên dưới cần Chrome và Node có thể nạp Playwright qua `require` (đã thử Node 24.22.1, Playwright 1.62.1). Quay phim cần FFmpeg của Playwright. Mỗi lệnh mở máy chủ loopback cổng tạm. Chạy tuần tự, không đo lúc đang quay phim. Kết quả ở `.linh-khe/gfx/`.

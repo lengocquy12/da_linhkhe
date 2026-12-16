@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linh Khê Online · Chơi thử ở Cốc Lam Vụ</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0e1a1b;color:#f2eee2;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{width:min(1160px,94%);margin:auto;padding:2rem 0 4rem}
+header{border-top:2px solid #b99556;padding:1.25rem 0}
+h1,h2{font-family:Georgia,serif;line-height:1.2;color:#ffdfa3}
+h1{font-size:clamp(2rem,5vw,3.8rem);margin:.4rem 0}
+h2{margin:2.2rem 0 .8rem;font-size:1.7rem}
+p{max-width:78ch;margin:.45rem 0 1rem}
+small{letter-spacing:.08em;color:#afddca}
+a{color:#83e2cd;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #ffdfa3}
+video,img{width:100%;height:auto;display:block;border:1px solid #465754}
+figure{margin:0}
+figcaption{padding:.65rem 0;color:#d3e1dd}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mobile{grid-template-columns:repeat(3,minmax(0,1fr))}
+nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.mobile figure{max-width:390px;margin:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>LINH KHÊ ONLINE · KIỂM THỬ TỰ ĐỘNG · 15/12/2026</small>
+<h1>Gõ nhịp qua cống</h1>
+<p>Ba nhân vật mới đi từ Lam Vụ Thôn đến nhiệm vụ 05 bằng thẻ nhiệm vụ. Cả ba lượt đều không mở nhật ký tìm đường. Chưa đo người chơi mới hay điện thoại thật.</p>
+<nav><a href="http://127.0.0.1:4178/?gfx=c">Vào bản thử 4178</a><a href="#mobile">Màn hình nhỏ</a><a href="#echo">Hai nhịp Tán Vân</a><a href="../../ba/PLAYTEST-UI03-P0B1.md">Biên bản</a></nav>
+</header>
+<video controls playsinline preload="metadata" poster="1366-elite.png" aria-label="Hành trình Chrome từ nhân vật mới tới Gài nêm">
+<source src="ui03-p0b1.webm" type="video/webm">
+</video>
+<figcaption><a href="ui03-p0b1.webm">Video 1366 × 768</a> · 42,72 giây · Kịch bản tự bấm chọn lối, chế tác, tung chiêu và gạt van. <a href="logs/1366-journey.json">Xem các thao tác</a></figcaption>
+<h2 id="mobile">Từ bàn rèn tới van phụ</h2>
+<p>Chạm ảnh để xem toàn kích thước. Tại bàn rèn, cần quan sát thêm xem gợi ý so sánh kiếm có khiến người mới bỏ qua Tự đi hay không.</p>
+<div class="grid mobile">
+<figure><a href="390-village.png"><img src="390-village.png" alt="Gợi ý so sánh kiếm ngay dưới công pháp và nhiệm vụ"></a><figcaption>01 · Rời bàn rèn, chọn Tự đi. <a href="logs/390-journey.json">390 × 844</a></figcaption></figure>
+<figure><a href="360-arrived.png"><img src="360-arrived.png" alt="Nhân vật vừa tới Thềm cống đã bị quái đánh"></a><figcaption>02 · Nút Kiểm tra khi đến nơi. <a href="logs/360-journey.json">360 × 740</a></figcaption></figure>
+<figure><a href="390-completed.png"><img src="390-completed.png" alt="Thông báo hoàn thành Gõ nhịp qua cống, thẻ hiện Gài nêm"></a><figcaption>03 · Gạt van xong, hiện nhiệm vụ 05.</figcaption></figure>
+</div>
+<h2 id="echo">Cùng một cảnh báo, hai chế độ vẽ</h2>
+<p>Hai trận riêng ở Cốc Lam Vụ. Chrome chọn Tán Vân, Edge cảm ứng chọn Tụ Phong. Vòng xanh đánh dấu vị trí sẽ nhận nhịp hai sau 390 ms.</p>
+<div class="grid">
+<figure><a href="c-signal.png"><img src="c-signal.png" alt="Bánh xe nước và chiêu B + C với nhãn Tán Vân"></a><figcaption>B + C · <a href="logs/c-shared.json">Đối chiếu hai máy</a> · <a href="c-echo-chrome.png">Sát thương nhịp hai</a></figcaption></figure>
+<figure><a href="pixel-signal.png"><img src="pixel-signal.png" alt="Canvas và PixelFX với vòng xanh nét đứt"></a><figcaption>Sau F8 về Gốc · <a href="logs/pixel-shared.json">Đối chiếu hai máy</a> · <a href="pixel-echo-chrome.png">Sát thương nhịp hai</a></figcaption></figure>
+</div>
+<h2>Kiểm tra riêng</h2>
+<nav><a href="1366-journal-after.png">Nhật ký desktop</a><a href="390-journal-after.png">Nhật ký cảm ứng</a><a href="390-rune-hint.png">Ghim việc phụ</a><a href="390-cancel.png">Dừng qua vùng</a><a href="logs/gfx-check.txt">Camera</a><a href="logs/regression.txt">Hồi quy</a></nav>
+</main>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # Linh Khê Online
 
-**Chơi thử P0b.1** trên nhánh `codex/p0b-1-balance` bằng `npm run playtest:p0b1`, sau đó mở [127.0.0.1:4178](http://127.0.0.1:4178/). Tạo nhân vật thử riêng, hoàn thành nhiệm vụ chính 03 rồi chọn công pháp ở Luyện Khí ngoài giao tranh. [Hướng dẫn so sánh với P0b và kết quả kiểm thử](docs/ba/P0B1-NGHIEM-THU.md). `npm start` vẫn chạy cấu hình chính.
+**Chơi thử UI-03, GFX-01 và P0b.1** trên nhánh `codex/playtest-ui03-p0b1`. Chạy `npm.cmd run playtest:p0b1` trong thư mục nhánh rồi mở [127.0.0.1:4178/?gfx=c](http://127.0.0.1:4178/?gfx=c). Tạo nhân vật thử riêng. Cảnh B và chiêu C xuất hiện ở Cốc Lam Vụ. Sau nhiệm vụ 03, có thể đổi công pháp ở Luyện Khí ngoài giao tranh. [Báo cáo tích hợp, ảnh và video](docs/ba/PLAYTEST-UI03-P0B1.md).
+
+Giữ [P0b.1 riêng](docs/ba/P0B1-NGHIEM-THU.md) ở nhánh `codex/p0b-1-balance`. Hai worktree có thư mục lưu riêng và cùng dùng cổng 4178, chỉ chạy một bản trên cổng đó. Lệnh `npm.cmd run playtest:p0b` vẫn mở đối chứng trên 4175. `npm start` giữ cấu hình chính.
 
 Game nhập vai tu tiên pixel 2D nhiều người chơi. Tuyến Phàm giới đi qua 11 vùng săn rộng 2.304 × 1.536 và hai bản đồ khu dân cư, với 24 nhiệm vụ chính và chín lượt thử thách cảnh giới. Bắt đầu tại Lam Vụ Thôn và đi tới Kiếp Phi Thăng.
 

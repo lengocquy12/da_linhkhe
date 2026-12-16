@@ -1,0 +1,12 @@
+p0b 3 180 groups 18000 wins
+p0b 4 360 groups 36000 wins
+p0b 5 540 groups 54000 wins
+p0b 6 720 groups 72000 wins
+p0b1 3 180 groups 18000 wins
+p0b1 4 360 groups 36000 wins
+p0b1 5 540 groups 54000 wins
+p0b1 6 720 groups 72000 wins
+AB 100 -> 0 control 0
+BA 0 -> 0 control 0
+late 100 -> 0 control 0
+Verified 144000 paired runs, including 24000 identical control pairs and 19200 idle peers.
