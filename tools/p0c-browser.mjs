@@ -12,6 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const before = args.includes('--before');
 const edges = args.includes('--edges');
+const pin = args.includes('--pin');
 const out = '.linh-khe/p0c-browser';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
@@ -27,6 +28,7 @@ async function scenario(width, height, stage) {
   const character = { ...newProgress(name, 'coc-lam-vu'), quest: 6, xp: 1240,
     inventory: { 'an-thu-mach': 1, 'ho-mach-dan': 1, 'phan-luu-doan-kiem': 1 },
     equipment: { weapon: 'phan-luu-doan-kiem' }, earlyPractice: 'tan-van' };
+  if (pin) character.side.clv_side_phu_tin = { step: 1, count: 0 };
   if (stage === 'story') {
     Object.assign(character, { quest: 5, step: 3 });
     delete character.inventory['an-thu-mach'];
@@ -67,7 +69,7 @@ async function scenario(width, height, stage) {
   }, { name, saveKey });
   const press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
   const shot = async label => {
-    const path = out + '/' + (before ? 'before-' : 'after-') + width + '-' + label + '.png';
+    const path = out + '/' + (pin ? 'pin-' : before ? 'before-' : 'after-') + width + '-' + label + '.png';
     await page.screenshot({ path });
     console.log(width, label, (await page.locator(['low', 'wave'].includes(label) ? '#trial-band' : '#quest-card').innerText()).replaceAll('\n', ' · '));
   };
@@ -207,10 +209,29 @@ async function scenario(width, height, stage) {
       console.log('Voluntary leave, manual stop, Đường tu routing, active reload, resume passed');
       return;
     }
-    await shot('guide');
-    await walk();
-    await shot('ready');
-    await start();
+    if (pin) {
+      await press('#quest-journal');
+      const sides = '#panel-journal .side-quests';
+      await press(sides + ' > summary');
+      await press(sides + ' .quest-row > summary:has-text("Phù tín bờ lau")');
+      await press(sides + ' .quest-row[open] button:has-text("Ghim mục tiêu")');
+      await press('#close-journey');
+      if (touch) await press('#toggle-functions');
+      await press('[data-open-journey=paths]');
+      await press('#panel-paths .detail-row:first-child button');
+      await wait(() => latest.breakthrough.status === 'ready');
+      assert.match(await page.locator('#quest-step').innerText(), /Việc phụ/);
+      await page.waitForTimeout(450);
+      if (touch) await press('#toggle-functions');
+      await press('[data-open-journey=paths]');
+      await press('#panel-paths .detail-row:first-child button:has-text("Vào ải")');
+      await wait(() => latest.trial?.status === 'active');
+    } else {
+      await shot('guide');
+      await walk();
+      await shot('ready');
+      await start();
+    }
     await wait(() => latest.trial?.round === 2 && latest.trial.hazards.length === 2);
     if (!before) {
       assert.match(await page.locator('#trial-warning').innerText(), /thêm 1/);
@@ -221,6 +242,15 @@ async function scenario(width, height, stage) {
     if (!before) assert.equal(await page.evaluate(() => latest.trialResult.result), 'failed');
     await page.waitForTimeout(350);
     await shot('loss');
+    if (pin) {
+      assert.match(await page.locator('#quest-step').innerText(), /Việc phụ/);
+      assert.match(await page.locator('#field-feedback:visible').innerText(), /Trúng 2 đợt nước/);
+      await press('#quest-journal');
+      await press('#panel-journal button:has-text("Gỡ ghim")');
+      await press('#close-journey');
+      assert.equal(await page.locator('#quest-cta').innerText(), 'Về bia');
+      console.log('Side objective preserved through failure, reason visible, unpin returns to guide');
+    }
     await walk();
     if (!before) assert.equal(await page.locator('#quest-cta').innerText(), 'Thử lại');
     await page.waitForTimeout(380);
