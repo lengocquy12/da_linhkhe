@@ -25,7 +25,15 @@ const browser = await chromium.launch({channel:'chrome', headless:true,
 async function observe(page, key, name, questId) {
   await page.addInitScript(({key,name,questId}) => {
     localStorage.setItem('linh-khe-characters-v1', JSON.stringify([{name,saveKey:key}]));
-    window.qa = {questId, rows:[], commands:[], seq:0};
+    window.qa = {questId, rows:[], commands:[], gestures:[], seq:0};
+    for (const type of ['pointerdown','pointerup','pointercancel','click','keydown','keyup']) {
+      document.addEventListener(type, e=>{
+        if (!e.target.closest?.('#open-journey')) return;
+        const row=qa.rows.at(-1);
+        qa.gestures.push({at:Date.now(),type,detail:e.detail,key:e.key,pointer:e.pointerType,
+          kind:document.querySelector('#open-journey').dataset.kind,id:row?.id,x:row?.x,y:row?.y,seq:qa.seq});
+      },true);
+    }
     const send = window.fetch;
     window.fetch = (url, options) => {
       if (url === '/api/input') {
@@ -64,6 +72,75 @@ async function observe(page, key, name, questId) {
       };
       return renderer;
     }`}));
+}
+
+// Record the browser's actual click (including detail === 0 for keyboard).
+// A gesture that never produces a click must not make a stale-click test pass.
+async function holdHud(b) {
+  const box = await b.p.locator(hud).boundingBox();
+  const x = box.x + 25, y = box.y + 25;
+  if (mobile) {
+    const cdp = await b.p.context().newCDPSession(b.p);
+    await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+    return async (cancel = false) => {
+      await cdp.send('Input.dispatchTouchEvent', {type:cancel?'touchCancel':'touchEnd', touchPoints:[]});
+      await cdp.detach();
+    };
+  }
+  await b.p.mouse.move(x,y);
+  await b.p.mouse.down();
+  return async (cancel = false) => {
+    if (cancel) {
+      // The mouse API has no cancel primitive. Deliver pointercancel, then release off the card.
+      await b.p.locator(hud).dispatchEvent('pointercancel', {pointerType:'mouse',pointerId:1});
+      await b.p.mouse.move(1,1);
+    }
+    await b.p.mouse.up();
+  };
+}
+
+const gestures = b => b.p.evaluate(() => qa.gestures);
+const moves = b => b.p.evaluate(() => qa.commands.filter(c => c.destination));
+async function controls(b, result) {
+  await b.move(210,930);
+  result.before = await b.current();
+  assert.equal(result.before.kind,'walk');
+  const release = await holdHud(b);
+  await release(true);
+  await b.p.waitForTimeout(380);
+  const cancelled = await gestures(b);
+  assert.ok(cancelled.some(e => e.type==='pointercancel'));
+  assert.ok(!cancelled.some(e => e.type==='click'));
+  assert.equal((await moves(b)).length,1,'Cancelling the pointer must not start travel');
+  result.cancelled = await b.current();
+
+  // Exercise the normal pointer path, then Enter and Space on the focused button.
+  for (const keyboard of [false,true]) {
+    const start = await b.current();
+    assert.equal(start.kind,'walk');
+    const count = (await moves(b)).length;
+    if (keyboard) await b.p.locator(hud).press('Enter');
+    else await b.press(hud);
+    await b.p.waitForFunction(y => qa.rows.at(-1).kind==='stop' && qa.rows.at(-1).y<y, start.y);
+    const during = await b.current();
+    assert.equal(during.id,start.id);
+    if (keyboard) await b.p.locator(hud).press('Space');
+    else await b.press(hud);
+    await b.p.waitForFunction(() => qa.rows.at(-1).kind!=='stop');
+    await b.p.waitForTimeout(380);
+    const after = await b.current();
+    const clicks = (await gestures(b)).filter(e=>e.type==='click').slice(-2);
+    assert.deepEqual(clicks.map(e=>e.kind),['walk','stop']);
+    assert.ok(clicks.every(e=>keyboard ? e.detail===0 : e.detail>0));
+    const commands = (await moves(b)).slice(count);
+    assert.equal(commands.length,2,'Exactly one start and one stop');
+    assert.deepEqual(commands[1].destination,{x:clicks[1].x,y:clicks[1].y});
+    assert.ok(after.alive.includes(start.id));
+    assert.equal(after.selected,null);
+    result[keyboard?'keyboard':'pointer'] = {start,during,after};
+  }
+  result.after = await b.current();
+  await b.shot('after');
 }
 
 async function scenario(mode) {
@@ -228,13 +305,20 @@ async function scenario(mode) {
       assert.ok(['walk','select'].includes(result.respawn.kind));
       await b.shot('returned');
       await beforeSkill();
+    }else if(mode==='controls'){
+      await controls(b,result);
+      await beforeSkill();
     }else{
       await a.move(573,411);
-      const walking=mode==='walk';
-      if(walking)await b.move(627,535);
+      const heldStop=mode==='held-stop', heldWalk=mode==='held-walk';
+      const walking=mode==='walk'||heldStop;
+      const pressed=mode==='pressed'||heldStop||heldWalk;
+      // Start far enough from m5 for a real long press, outside the 350 ms click guard.
+      if(heldStop||heldWalk)await b.move(210,930);
+      else if(walking)await b.move(627,535);
       else if(mode==='select')await b.move(411,368);
       else await b.move(475,619);
-      await b.p.waitForFunction(kind=>qa.rows.at(-1).kind===kind,walking?'walk':'select');
+      await b.p.waitForFunction(kind=>qa.rows.at(-1).kind===kind,walking||heldWalk?'walk':'select');
       const target=await b.current();
       assert.ok(target.alive.includes(target.id));
       assert.ok((await a.monsters()).some(m=>m.id===target.id));
@@ -243,43 +327,60 @@ async function scenario(mode) {
         await b.p.waitForFunction(id=>qa.rows.at(-1).selected===id,target.id);
       }
       await b.shot('before');
-      const pressed=mode==='pressed';
-      let touchSession;
-      if(pressed){
-        const box=await b.p.locator(hud).boundingBox();
-        const x=box.x+25,y=box.y+25;
-        if(mobile){
-          touchSession=await b.p.context().newCDPSession(b.p);
-          await touchSession.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
-        }else{
-          await b.p.mouse.move(x,y);
-          await b.p.mouse.down();
-        }
-      }
       if(walking){
         await b.press(hud);
-        await b.p.waitForFunction(()=>qa.rows.at(-1).kind==='stop'&&qa.rows.at(-1).x<626);
+        await b.p.waitForFunction(({x,y})=>{
+          const row=qa.rows.at(-1);
+          return row.kind==='stop' && Math.hypot(row.x-x,row.y-y)>4;
+        },target);
       }
+      const release=pressed ? await holdHud(b) : null;
+      if(pressed)await b.p.waitForTimeout(390);
       result.before=await b.current();
       assert.equal(result.before.id,target.id);
-      assert.equal(result.before.kind,walking?'stop':mode==='chosen'?'wait':'select');
+      assert.equal(result.before.kind,walking?'stop':heldWalk?'walk':mode==='chosen'?'wait':'select');
       const kill=await victim(target.id);
       await observeDelay(target.id,kill);
-      if(touchSession)await touchSession.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-      else if(pressed)await b.p.mouse.up();
+      if(pressed){
+        const down=(await gestures(b)).filter(e=>e.type==='pointerdown').at(-1);
+        assert.equal(down.id,target.id);
+        assert.equal(down.kind,result.before.kind);
+        assert.equal(result.next.kind,'walk');
+        result.holdToKillMs=kill.at-down.at;
+        assert.ok(result.holdToKillMs>350);
+        await release();
+        await b.p.waitForFunction(at=>qa.gestures.some(e=>e.type==='click'&&e.at>=at&&e.detail>0),kill.at);
+        const click=(await gestures(b)).filter(e=>e.type==='click').at(-1);
+        assert.equal(click.id,result.next.id);
+        assert.equal(click.kind,'walk');
+      }
       await b.p.waitForTimeout(390);
       result.after=await b.current();
       await b.shot('after');
       await beforeSkill();
       if(pressed){
-        assert.equal(result.after.kind,result.next.kind,'Releasing an obsolete selection started a new action');
-        assert.equal((await b.p.evaluate(()=>qa.commands.filter(c=>c.destination))).length,1);
+        assert.equal(result.after.selected,null);
+        assert.equal(result.after.kind,result.next.kind,'Releasing an obsolete press started a new action');
+        assert.equal((await moves(b)).length,heldStop?3:1,'No movement toward the replacement on release');
       }
       if(walking){
         assert.equal(result.first.kind,result.next.kind,'HUD still directing B to a defeated target');
-        const destinations=await b.p.evaluate(()=>qa.commands.filter(c=>c.destination).map(c=>c.destination));
-        assert.equal(destinations.length,3,'Setup, walk, cancel exactly once');
-        assert.deepEqual(destinations[2],{x:result.first.x,y:result.first.y});
+        const commands=await moves(b);
+        assert.equal(commands.length,3,'Setup, walk, cancel exactly once');
+        assert.deepEqual(commands[2].destination,{x:result.first.x,y:result.first.y});
+        if(heldStop)assert.ok(commands[2].at<=(await gestures(b)).filter(e=>e.type==='pointerup').at(-1).at);
+      }
+      if(heldStop||heldWalk){
+        const count=(await moves(b)).length;
+        await b.press(hud);
+        await b.p.waitForFunction(()=>qa.rows.at(-1).kind==='stop');
+        result.retry=await b.current();
+        assert.equal(result.retry.id,result.next.id);
+        assert.equal(result.retry.selected,null);
+        const commands=await moves(b);
+        assert.equal(commands.length,count+1,'Fresh press must start a new route once');
+        assert.notDeepEqual(commands.at(-1).destination,{x:result.after.x,y:result.after.y});
+        await beforeSkill();
       }
       if(mode==='chosen'){
         if(result.after.kind==='walk')await b.press(hud);
@@ -325,7 +426,10 @@ async function scenario(mode) {
     if(b)await b.shot('error');
     throw e;
   }finally{
-    if(b)result.commands=await b.p.evaluate(()=>qa.commands);
+    if(b){
+      result.commands=await b.p.evaluate(()=>qa.commands);
+      result.gestures=await gestures(b);
+    }
     await writeFile(prefix+'.json',JSON.stringify(result,null,2)+'\n');
     await Promise.all(contexts.map(c=>c.close()));
     await new Promise(resolve=>server.close(resolve));
@@ -334,5 +438,9 @@ async function scenario(mode) {
 }
 try {
   const cases = args.filter(a=>!a.startsWith('--'));
-  for(const mode of cases.length?cases:['walk','select','pressed','chosen','empty','elite'])await scenario(mode);
+  const modes=['walk','select','pressed','chosen','empty','elite','held-stop','held-walk','controls'];
+  for(const mode of cases.length?cases:modes){
+    assert.ok(modes.includes(mode),'Unknown case: '+mode);
+    await scenario(mode);
+  }
 }finally{await browser.close()}

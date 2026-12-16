@@ -2009,13 +2009,17 @@ byId('resume').addEventListener('click', () => {
 // A kill may replace "Chọn quái" with a different target or action before release.
 let pressedHunt;
 questLauncher.addEventListener('pointerdown', () => {
-  pressedHunt = hudPlan?.kind === 'select' ? hudPlan : undefined;
+  pressedHunt = ['select', 'walk', 'stop'].includes(hudPlan?.kind) ? hudPlan : undefined;
 });
 questLauncher.addEventListener('pointercancel', () => { pressedHunt = undefined; });
 questLauncher.addEventListener('click', event => {
   const pressed = pressedHunt;
   pressedHunt = undefined;
-  if (event.detail && pressed && !sameAction(pressed, hudPlan)) return;
+  if (event.detail && pressed && !sameAction(pressed, hudPlan)) {
+    // Keep Stop available when the nearest monster changes along the same route.
+    if (pressed.kind !== 'stop' || hudPlan?.kind !== 'stop' ||
+        pressed.key !== hudPlan.key || pressed.map !== hudPlan.map) return;
+  }
   if (!hudPlan) return setPanel('journal', true);
   if (pinnedQuest(state.campaign.quests, pinnedQuestId)?.id === hudPlan.id) actOnQuest(hudPlan);
 });
