@@ -1,0 +1,435 @@
+{
+  "mode": "empty",
+  "chrome": "159.0.8154.59",
+  "mobile": false,
+  "events": [
+    {
+      "at": 1797411162766,
+      "tickTime": 1797411162751,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "spirit",
+      "damage": 144,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411162766,
+      "tickTime": 1797411162751,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "spirit",
+      "requested": 33,
+      "credited": 33,
+      "overflow": 0
+    },
+    {
+      "at": 1797411163696,
+      "tickTime": 1797411163670,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411163696,
+      "tickTime": 1797411163670,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411164642,
+      "tickTime": 1797411164609,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411164642,
+      "tickTime": 1797411164609,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411166035,
+      "tickTime": 1797411166004,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411166035,
+      "tickTime": 1797411166004,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411167516,
+      "tickTime": 1797411167489,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411167517,
+      "tickTime": 1797411167489,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411168459,
+      "tickTime": 1797411168428,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411168459,
+      "tickTime": 1797411168428,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411169402,
+      "tickTime": 1797411169368,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "spirit",
+      "damage": 144,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411169402,
+      "tickTime": 1797411169368,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "spirit",
+      "requested": 33,
+      "credited": 33,
+      "overflow": 0
+    },
+    {
+      "at": 1797411170350,
+      "tickTime": 1797411170306,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "wolf",
+      "damage": 106,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411170350,
+      "tickTime": 1797411170306,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "wolf",
+      "requested": 24,
+      "credited": 24,
+      "overflow": 0
+    },
+    {
+      "at": 1797411171663,
+      "tickTime": 1797411171629,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "spirit",
+      "damage": 144,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797411171664,
+      "tickTime": 1797411171629,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "spirit",
+      "requested": 33,
+      "credited": 33,
+      "overflow": 0
+    }
+  ],
+  "sites": [
+    {
+      "id": "m1",
+      "kind": "wolf",
+      "x": 824,
+      "y": 395
+    },
+    {
+      "id": "m2",
+      "kind": "wolf",
+      "x": 872,
+      "y": 495
+    },
+    {
+      "id": "m3",
+      "kind": "spirit",
+      "x": 920,
+      "y": 325
+    },
+    {
+      "id": "m4",
+      "kind": "wolf",
+      "x": 408,
+      "y": 357
+    },
+    {
+      "id": "m5",
+      "kind": "spirit",
+      "x": 459,
+      "y": 613
+    },
+    {
+      "id": "m6",
+      "kind": "wolf",
+      "x": 1000,
+      "y": 651
+    },
+    {
+      "id": "m7",
+      "kind": "spirit",
+      "x": 1136,
+      "y": 530
+    },
+    {
+      "id": "m8",
+      "kind": "wolf",
+      "x": 313,
+      "y": 462
+    },
+    {
+      "id": "m9",
+      "kind": "wolf",
+      "x": 726,
+      "y": 738
+    }
+  ],
+  "start": {
+    "tick": 47,
+    "received": 1797411161381,
+    "at": 1797411161381,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m2",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797411161386
+  },
+  "before": {
+    "tick": 174,
+    "received": 1797411171244,
+    "at": 1797411171244,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m7",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m7"
+    ],
+    "gone": [
+      "m6"
+    ],
+    "raf": 1797411171252
+  },
+  "first": {
+    "tick": 180,
+    "received": 1797411171712,
+    "at": 1797411171713,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": null,
+    "waiting": true,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [],
+    "gone": [
+      "m7"
+    ],
+    "raf": 1797411171723
+  },
+  "next": {
+    "tick": 180,
+    "received": 1797411171712,
+    "at": 1797411171713,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": null,
+    "waiting": true,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [],
+    "gone": [
+      "m7"
+    ],
+    "raf": 1797411171723
+  },
+  "timing": {
+    "serverToSnapshot": 48,
+    "serverToMarker": 49,
+    "serverToButton": 49,
+    "serverToAnimationFrame": 59,
+    "frames": 0
+  },
+  "empty": {
+    "tick": 196,
+    "received": 1797411172951,
+    "at": 1797411172952,
+    "label": "Chờ",
+    "kind": "wait",
+    "disabled": true,
+    "visible": true,
+    "id": null,
+    "waiting": true,
+    "selected": null,
+    "x": 1000,
+    "y": 651,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [],
+    "gone": [
+      "m7"
+    ],
+    "raf": 1797411172965
+  },
+  "respawn": {
+    "tick": 200,
+    "received": 1797411173259,
+    "at": 1797411173259,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m109",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 1000,
+    "y": 651,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m109"
+    ],
+    "gone": [],
+    "raf": 1797411173280
+  },
+  "progress": {
+    "A": {
+      "xp": 243,
+      "kills": 9,
+      "quest": 0,
+      "step": 0,
+      "credited": 243
+    },
+    "B": {
+      "xp": 0,
+      "kills": 0,
+      "quest": 0,
+      "step": 0,
+      "count": 0,
+      "credited": 0
+    }
+  },
+  "ok": true,
+  "commands": [
+    {
+      "at": 1797411171902,
+      "seq": 1,
+      "destination": {
+        "x": 1000,
+        "y": 651
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+1366 159.0.8154.59
+1366 467 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 1673 Chính tuyến · Bước 1/3 · Gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+1366 2192 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Cốc Lam Vụ · Tự đi
+1366 3040 Chính tuyến · Bước 2/3 · Kiểm tra Bia đá · Đã đến nơi · Kiểm tra
+1366 3598 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Lam Vụ Thôn · Tự đi
+1366 4276 Chính tuyến · Bước 3/3 · Về gặp Mộc Tầm · Đã đến nơi · Báo tin
+1366 4818 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Cốc Lam Vụ · Tự đi
+1366 6357 Chính tuyến · Bước 1/3 · Tìm Thợ Nêm · Đã đến nơi · Trò chuyện
+1366 6888 Chính tuyến · Bước 2/3 · Chọn lối qua Cọc trắng · Chọn đường đi · Chọn lối
+1366 8400 Chính tuyến · Bước 2/3 · Dẫn Thợ Nêm qua Cọc trắng · Đã đến nơi · Qua cọc
+1366 9156 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 11176 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Theo dấu vàng · Tự đi
+1366 11851 Chính tuyến · Bước 3/3 · Đưa Thợ Nêm về gặp Mộc Tầm · Đã đến nơi · Trò chuyện
+1366 12393 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Theo dấu vàng · Tự đi
+1366 14208 Chính tuyến · Bước 1/5 · Gặp Bà Liên · Đã đến nơi · Trò chuyện
+1366 14748 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Cốc Lam Vụ · Tự đi
+1366 16833 Chính tuyến · Bước 2/5 · Hái Lam Diệp Thảo · Đã đến nơi · Hái lá
+1366 17426 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Theo dấu vàng · Tự đi
+1366 18341 Chính tuyến · Bước 3/5 · Lấy Thanh Thiết · Đã đến nơi · Lấy mẫu
+1366 18876 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+1366 21960 Chính tuyến · Bước 4/5 · Đến bàn rèn · Lam Vụ Thôn · Tự đi
+1366 23099 Chính tuyến · Bước 4/5 · Đến bàn rèn · Đã đến nơi · Mở lò
+1366 23779 Chính tuyến · Bước 5/5 · Chọn món để chế tác · Tự chọn món · Chế tác
+1366 25608 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi
+1366 28298 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Cốc Lam Vụ · Tự đi
+1366 29918 Chính tuyến · Bước 1/3 · Kiểm tra Thềm cống · Đã đến nơi · Kiểm tra
+1366 30918 Chính tuyến · Bước 2/3 · Hạ Bàn Căn Mộc Ảnh · Tới bãi quái · Tự đi
+1366 31591 Chính tuyến · Bước 2/3 · Hạ Bàn Căn Mộc Ảnh · Né vệt báo, đánh khi rễ hạ · Chọn quái
+dodge hint Né vệt báo, đánh khi rễ hạ visible true
+1366 33426 Chính tuyến · Bước 3/3 · Gạt Van phụ trên · Đã đến nơi · Gạt van
+paint c {"sluice":1178,"composites":54,"c":[28],"pixel":[],"cue":0,"circles":0,"echo":0}
+combat {"deathsBeforeValve":0,"heals":1,"echoMs":390,"dodgeHint":"Né vệt báo, đánh khi rễ hạ"}
+1366 completed, no journal, no duplicate interactions, HUD fits

@@ -1,0 +1,276 @@
+{
+  "mode": "pressed",
+  "chrome": "159.0.8154.59",
+  "mobile": false,
+  "events": [
+    {
+      "at": 1797410702632,
+      "tickTime": 1797410702577,
+      "who": "A",
+      "type": "impact",
+      "skill": "strike",
+      "species": "spirit",
+      "damage": 144,
+      "hpAfter": 0
+    },
+    {
+      "at": 1797410702633,
+      "tickTime": 1797410702577,
+      "who": "A",
+      "type": "xp_granted",
+      "sourceId": "spirit",
+      "requested": 33,
+      "credited": 33,
+      "overflow": 0
+    }
+  ],
+  "sites": [
+    {
+      "id": "m1",
+      "kind": "wolf",
+      "x": 824,
+      "y": 395
+    },
+    {
+      "id": "m2",
+      "kind": "wolf",
+      "x": 872,
+      "y": 495
+    },
+    {
+      "id": "m3",
+      "kind": "spirit",
+      "x": 920,
+      "y": 325
+    },
+    {
+      "id": "m4",
+      "kind": "wolf",
+      "x": 408,
+      "y": 357
+    },
+    {
+      "id": "m5",
+      "kind": "spirit",
+      "x": 459,
+      "y": 613
+    },
+    {
+      "id": "m6",
+      "kind": "wolf",
+      "x": 1000,
+      "y": 651
+    },
+    {
+      "id": "m7",
+      "kind": "spirit",
+      "x": 1136,
+      "y": 530
+    },
+    {
+      "id": "m8",
+      "kind": "wolf",
+      "x": 313,
+      "y": 462
+    },
+    {
+      "id": "m9",
+      "kind": "wolf",
+      "x": 726,
+      "y": 738
+    }
+  ],
+  "start": {
+    "tick": 60,
+    "received": 1797410699464,
+    "at": 1797410699465,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m2",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 776,
+    "y": 552,
+    "hp": 166,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797410699499
+  },
+  "before": {
+    "tick": 101,
+    "received": 1797410702583,
+    "at": 1797410702584,
+    "label": "Chọn quái",
+    "kind": "select",
+    "disabled": false,
+    "visible": true,
+    "id": "m5",
+    "species": "spirit",
+    "waiting": false,
+    "selected": null,
+    "x": 476,
+    "y": 619,
+    "hp": 151,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m5",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [],
+    "raf": 1797410702594
+  },
+  "first": {
+    "tick": 102,
+    "received": 1797410702657,
+    "at": 1797410702658,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m8",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 476,
+    "y": 619,
+    "hp": 151,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [
+      "m5"
+    ],
+    "raf": 1797410702726
+  },
+  "next": {
+    "tick": 102,
+    "received": 1797410702657,
+    "at": 1797410702658,
+    "label": "Tự đi",
+    "kind": "walk",
+    "disabled": false,
+    "visible": true,
+    "id": "m8",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 476,
+    "y": 619,
+    "hp": 151,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [
+      "m5"
+    ],
+    "raf": 1797410702726
+  },
+  "timing": {
+    "serverToSnapshot": 24,
+    "serverToMarker": 25,
+    "serverToButton": 25,
+    "serverToAnimationFrame": 93,
+    "frames": 0
+  },
+  "after": {
+    "tick": 110,
+    "received": 1797410703260,
+    "at": 1797410703261,
+    "label": "Dừng",
+    "kind": "stop",
+    "disabled": false,
+    "visible": true,
+    "id": "m8",
+    "species": "wolf",
+    "waiting": false,
+    "selected": null,
+    "x": 400,
+    "y": 546,
+    "hp": 151,
+    "xp": 0,
+    "kills": 0,
+    "progress": 0,
+    "quest": "clv_duoc_thuyen_patrol",
+    "alive": [
+      "m1",
+      "m2",
+      "m3",
+      "m4",
+      "m6",
+      "m7",
+      "m8",
+      "m9"
+    ],
+    "gone": [
+      "m5"
+    ]
+  },
+  "error": "Releasing an obsolete selection started a new action\n\n'stop' !== 'walk'\n",
+  "commands": [
+    {
+      "at": 1797410700769,
+      "destination": {
+        "x": 475,
+        "y": 619
+      },
+      "seq": 1
+    },
+    {
+      "at": 1797410702845,
+      "seq": 2,
+      "destination": {
+        "x": 361.9762139231206,
+        "y": 509.17340850263764
+      }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+walk pinned clv_duoc_thuyen_patrol m2 walk
+walk lost m5 => m9 walk {
+  serverToSnapshot: 12,
+  serverToMarker: 14,
+  serverToButton: 14,
+  serverToAnimationFrame: 31,
+  frames: 0
+}
+walk verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+select pinned clv_duoc_thuyen_patrol m2 walk
+select lost m4 => m8 select {
+  serverToSnapshot: 65,
+  serverToMarker: 67,
+  serverToButton: 67,
+  serverToAnimationFrame: 162,
+  frames: 0
+}
+select verified {
+  A: {
+    xp: 24,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 24
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+pressed pinned clv_duoc_thuyen_patrol m2 walk
+pressed lost m5 => m8 walk {
+  serverToSnapshot: 90,
+  serverToMarker: 92,
+  serverToButton: 92,
+  serverToAnimationFrame: 115,
+  frames: 0
+}
+pressed verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+chosen pinned clv_duoc_thuyen_patrol m2 walk
+chosen lost m5 => m8 walk {
+  serverToSnapshot: 49,
+  serverToMarker: 51,
+  serverToButton: 51,
+  serverToAnimationFrame: 60,
+  frames: 0
+}
+chosen verified {
+  A: {
+    xp: 33,
+    kills: 1,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 33
+  },
+  B: { xp: 24, kills: 1, quest: 0, step: 0, count: 1, credited: 24 }
+}
+empty pinned clv_duoc_thuyen_patrol m2 walk
+empty lost m7 => null walk {
+  serverToSnapshot: 5,
+  serverToMarker: 6,
+  serverToButton: 6,
+  serverToAnimationFrame: 13,
+  frames: 0
+}
+empty verified {
+  A: {
+    xp: 243,
+    kills: 9,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 243
+  },
+  B: { xp: 0, kills: 0, quest: 0, step: 0, count: 0, credited: 0 }
+}
+elite pinned clv_main_04 m109 walk
+elite verified {
+  A: {
+    xp: 77,
+    kills: 2,
+    quest: 0,
+    step: 0,
+    count: undefined,
+    credited: 77
+  },
+  B: {
+    xp: 470,
+    kills: 0,
+    quest: 3,
+    step: 1,
+    count: undefined,
+    credited: 0
+  }
+}
